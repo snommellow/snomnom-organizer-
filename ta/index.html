@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<meta charset=UTF-8>
+<!-- ==================== SHARED PARTS — INDEX ====================
+ Reuse these. Do not build a new popup, dropdown, text box or button style.
+ Search the name in quotes to jump to it.
+
+ SMALL POPUP (anchored to a cell or button)
+ frame ....... el.style.cssText = "_popCss(width, {hidden, z, extra})"
+ + add its id to the glass list ("--glass-bg")
+ header ...... div.pop-hd (flex row, space-between, 6px below): icon + coloured title span (add the id to the ">.pop-hd" list)
+ open ........ "_anchorPop(el, anchor, {anim})" close outside: "_outside(el, fn, {capture, keep})"
+ clear ....... button.pt with ti-trash close: button.rnx with &times;
+ BIG PANEL ....... ".cfm" + ".hhead" / ".hhead-t" + ".hclose", registered in "_PANELS"
+ DROPDOWN ........ ".sdrop" > ".sdrop-btn" (+ ".caret" / ".dd-car")
+ menu ".sdrop-menu": ".sdrop-hdr", ".sdrop-item" (--c circle colour, icon first,
+ ".sdi-lbl", ".sdi-hint", ".on", ".dis"), ".sdrop-sep". Plain style inside .cfm is automatic.
+ TEXT BOX ........ input.tbx + style "_tbxS" (icon via --rn-ico) or div.tbx + "_tbxW" with a bare input.
+ Colour with --tc. Size comes from :root --tb-h / --tb-font / --tb-pad (".rnin,input.tbx").
+ APPLY BUTTON .... button.btn.p.acc-apply.apl + "_aplIc()". Size lives in "button.btn.apl"; no inline font-size or padding.
+ BUTTONS ......... ".btn" (.p primary, .d danger), ".pt" icon button, ".tbn" toolbar button
+ TOGGLE .......... ".stog" > ".stog-track" > ".stog-thumb"
+ SWITCH .......... ".hpx-seg.sseg" > button.hpx-b (.on). The sliding pill is automatic ("_SEG_SEL").
+ Every switch: 7px corners, 2px inset, 7% tint; pill 5px corners.
+ SECTION LABEL ... small uppercase label in popups and menus: 9.5px / 700 / .06em (".sdrop-hdr")
+ PANEL SEARCH .... ".hsrch" (label > svg + input)
+ TAG PILL ........ ".tca-tag" with --tc. Height: 18px in columns, 15px inside the name cell (".snw").
+ COLOUR PICKER ... "_cpOpen(anchor, {color, title, def, presets, onApply})"
+ ICON PICKER ..... "_openIconPick(...)" / "_icLib"
+ TOOLTIP ......... data-tip (title="" is converted automatically) -> "_ftt"
+ FEEDBACK ........ "btnFlash(el, 'i'|'e')", "ticFlash", toast "showInf(msg, type)", undo "pushUndo(label)"
+ POINTER ......... "_sncApply" / CSS var --snc
+ HIGHLIGHTS ...... rows: "SHARED: row highlight" (--hl colour; tint + 1px frame + left pill)
+ columns: ".cr-band" (resize), "#cd-hl" (drag) folders: "fd-over"
+ CLOSE BUTTON .... "SHARED: close button" (.rnx 16px in popups, .hclose 18px in panels)
+ DELETE BUTTON ... button.bkmk-act.bka-delete > svg.si-a-lid data-ic=app:bookmark-delete
+ LOADING ......... pulsing placeholder bars "#scanpop .scn-sk" (keyframes scn-skp)
+ EMPTY STATE ..... "_empHtml(title, hint, {sm, ico, cls})" -> ".emp.lg" in panels, ".emp.sm" in popups/menus
+ CONFIRM DIALOG .. ".cfm.ask" (+ .danger) with ".ask-hd", ".ask-ico", ".ask-tt", ".ask-warn", ".ask-ft"; register in "_PANELS"
+ Never use the browser's confirm() / alert() / prompt().
+ COUNT PILL ...... "SHARED: count pill"
+ EASING .......... var(--e-out | --e-soft | --e-glide | --e-std | --e-in) in CSS; the same curves written out in JS animations
+ MOBILE KEYBOARD . "_kbHint" sets inputmode / enterkeyhint on every text box automatically
+ LINE ICON ....... <svg viewBox="0 0 24 24" fill=none> gets stroke, width 2 and round ends from CSS ("SHARED: line icon"). Only write what differs.
+ SCROLLBARS ...... thin everywhere by default; to hide one add it to "SHARED: scrollbars"
+ DEBUG ........... "DEBUG:" switch in Help > Contact, options in the Settings > Debug tab ("_dbgTabHtml"). _dbg(key) checks one; _dlog() writes the live scan log.
+ NOTE ............ the companion easter egg (#snompop / .snd-*) keeps its own style on purpose. Leave it out of shared clean-ups.
+ ============================================================== -->
+<!-- THE VERSION. This is the one place it lives: the tab title, the Settings footer, Help and
+     every export read it from here. Major.minor (3.0, 4.2...) or major.minor.patch (3.1.4). -->
+<meta name="app-version" content="4.0">
+<meta name="color-scheme" content="dark light">
+<meta name="darkreader-lock">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snomnom">
+<!-- Without this a phone lays the page out at 980px and scales it down, so
+     every control renders about a third of its real size. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google's file window checks which site it was opened from; send the origin (never the path) even in browsers with a stricter default -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* 4.0 preview: keep its own saved data so testing never touches the 3.x copy on the same site. On first open it starts from a copy of the 3.x data. */(function(){var P="s4:";function wrap(name,seed){var real;try{real=window[name]}catch(e){return}if(!real)return;function own(){var o=[];for(var i=0;i<real.length;i++){var k=real.key(i);k&&k.indexOf(P)===0&&k!==P+"__seeded"&&!(window._S4H&&window._S4H[k.slice(P.length)])&&o.push(k.slice(P.length))}return o}if(seed)try{if(!real.getItem(P+"__seeded")){for(var i=0;i<real.length;i++){var k=real.key(i);k&&k.indexOf(P)!==0&&k.indexOf("snomnom")===0&&real.setItem(P+k,real.getItem(k))}real.setItem(P+"__seeded",String(Date.now()))}}catch(e){}var st={getItem:function(k){return real.getItem(P+k)},setItem:function(k,v){real.setItem(P+k,String(v))},removeItem:function(k){real.removeItem(P+k)},key:function(i){var o=own();return i<o.length?o[i]:null},clear:function(){own().forEach(function(k){real.removeItem(P+k)})}};Object.defineProperty(st,"length",{get:function(){return own().length}});try{Object.defineProperty(window,name,{configurable:!0,get:function(){return st}})}catch(e){}}wrap("localStorage",1);wrap("sessionStorage",0);window._S4=1})()</script>
+<script id=dt-keys>window._dtKeys=["snomnom__dbgw", "snomnom__dbgw", "snomnom_acc", "snomnom_acc", "snomnom_acc_pos", "snomnom_acc_pos", "snomnom_accent_auto", "snomnom_accent_auto", "snomnom_accent_grades", "snomnom_accent_grades", "snomnom_accent_mode", "snomnom_accent_mode", "snomnom_accent_scale", "snomnom_accent_scale", "snomnom_accent_scale_c", "snomnom_accent_scale_c", "snomnom_active_preset", "snomnom_active_preset", "snomnom_active_profile", "snomnom_active_profile", "snomnom_allow_dup_ranks", "snomnom_allow_dup_ranks", "snomnom_allow_dup_scores", "snomnom_allow_dup_scores", "snomnom_api_key", "snomnom_api_key", "snomnom_auto_assign_emote", "snomnom_auto_assign_emote", "snomnom_auto_cat_icon", "snomnom_auto_cat_icon", "snomnom_auto_hide_ov", "snomnom_auto_hide_ov", "snomnom_auto_pick_emote", "snomnom_auto_pick_emote", "snomnom_auto_rank_score", "snomnom_auto_rank_score", "snomnom_auto_rg", "snomnom_auto_rg", "snomnom_auto_tr", "snomnom_auto_tr", "snomnom_autocopy", "snomnom_autocopy", "snomnom_autosave_enabled", "snomnom_autosave_enabled", "snomnom_avg_score", "snomnom_avg_score", "snomnom_badges", "snomnom_badges", "snomnom_bar_arrange", "snomnom_bar_arrange", "snomnom_bg", "snomnom_bg", "snomnom_bk_src", "snomnom_bk_src", "snomnom_bkmk_0", "snomnom_bkmk_0", "snomnom_bkmk_1", "snomnom_bkmk_1", "snomnom_bkmk_2", "snomnom_bkmk_2", "snomnom_bkmk_earn", "snomnom_bkmk_earn", "snomnom_bkmk_emo", "snomnom_bkmk_emo", "snomnom_bkmk_gone", "snomnom_bkmk_gone", "snomnom_bkmk_icon_", "snomnom_bkmk_icon_", "snomnom_bkmk_icon_1", "snomnom_bkmk_icon_1", "snomnom_bkmk_icon_2", "snomnom_bkmk_icon_2", "snomnom_bkmk_slots", "snomnom_bkmk_slots", "snomnom_bkmk_timer", "snomnom_bkmk_timer", "snomnom_cap_ranks", "snomnom_cap_ranks", "snomnom_care_count", "snomnom_care_count", "snomnom_cat_icon_only", "snomnom_cat_icon_only", "snomnom_cfg", "snomnom_cfg", "snomnom_col_order", "snomnom_col_order", "snomnom_col_w", "snomnom_col_w", "snomnom_collapse_hidden", "snomnom_collapse_hidden", "snomnom_confirm_del", "snomnom_confirm_del", "snomnom_copy_fb", "snomnom_copy_fb", "snomnom_copy_hd", "snomnom_copy_hd", "snomnom_copy_kind", "snomnom_copy_kind", "snomnom_cover_tilt", "snomnom_cover_tilt", "snomnom_cp_recent", "snomnom_cp_recent", "snomnom_cursor_hints", "snomnom_cursor_hints", "snomnom_cursor_size", "snomnom_cursor_size", "snomnom_custom_cursor", "snomnom_custom_cursor", "snomnom_custom_genres", "snomnom_custom_genres", "snomnom_custom_preset", "snomnom_custom_preset", "snomnom_dbg", "snomnom_dbg", "snomnom_dbg_", "snomnom_dbg_", "snomnom_den", "snomnom_den", "snomnom_den_wx", "snomnom_den_wx", "snomnom_detail_check", "snomnom_detail_check", "snomnom_df_evcache", "snomnom_df_evcache", "snomnom_df_evlink", "snomnom_df_evlink", "snomnom_df_meta", "snomnom_df_meta", "snomnom_df_note", "snomnom_df_note", "snomnom_emo_web", "snomnom_emo_web", "snomnom_emo_web_cache", "snomnom_emo_web_cache", "snomnom_emo_web_cache2", "snomnom_emo_web_cache2", "snomnom_ev_goals", "snomnom_ev_goals", "snomnom_ev_sheet", "snomnom_ev_sheet", "snomnom_ev_tabs", "snomnom_ev_tabs", "snomnom_evx", "snomnom_evx", "snomnom_fd_in_pl", "snomnom_fd_in_pl", "snomnom_fd_nf", "snomnom_fd_nf", "snomnom_fd_progress", "snomnom_fd_progress", "snomnom_folders", "snomnom_folders", "snomnom_font", "snomnom_font", "snomnom_gd_token", "snomnom_gd_token", "snomnom_genre_hidden", "snomnom_genre_hidden", "snomnom_genre_overrides", "snomnom_genre_overrides", "snomnom_goals", "snomnom_goals", "snomnom_goals_def", "snomnom_goals_def", "snomnom_got", "snomnom_got", "snomnom_happy", "snomnom_happy", "snomnom_hat", "snomnom_hat", "snomnom_hat_pos", "snomnom_hat_pos", "snomnom_hidden_to_bottom", "snomnom_hidden_to_bottom", "snomnom_hide_empty_tags", "snomnom_hide_empty_tags", "snomnom_hide_hints", "snomnom_hide_hints", "snomnom_hide_id_only", "snomnom_hide_id_only", "snomnom_hide_pb", "snomnom_hide_pb", "snomnom_hide_rank", "snomnom_hide_rank", "snomnom_hide_score", "snomnom_hide_score", "snomnom_hide_stats_row", "snomnom_hide_stats_row", "snomnom_hide_status_dot", "snomnom_hide_status_dot", "snomnom_hp_delay", "snomnom_hp_delay", "snomnom_hp_size", "snomnom_hp_size", "snomnom_ic_recent", "snomnom_ic_recent", "snomnom_ic_twins_v1", "snomnom_ic_twins_v1", "snomnom_indep_rank_score", "snomnom_indep_rank_score", "snomnom_journal", "snomnom_journal", "snomnom_last_region", "snomnom_last_region", "snomnom_last_visit", "snomnom_last_visit", "snomnom_lock_rank_type", "snomnom_lock_rank_type", "snomnom_log", "snomnom_log", "snomnom_muted", "snomnom_muted", "snomnom_nickname", "snomnom_nickname", "snomnom_no_anim", "snomnom_no_anim", "snomnom_olk", "snomnom_olk", "snomnom_olk_auto", "snomnom_olk_auto", "snomnom_olk_cr", "snomnom_olk_cr", "snomnom_olk_cr2", "snomnom_olk_cr2", "snomnom_olk_on", "snomnom_olk_on", "snomnom_olk_pl", "snomnom_olk_pl", "snomnom_olk_rk", "snomnom_olk_rk", "snomnom_opt", "snomnom_opt", "snomnom_opt_full_names", "snomnom_opt_full_names", "snomnom_out", "snomnom_out", "snomnom_pets", "snomnom_pets", "snomnom_pin_errs", "snomnom_pin_errs", "snomnom_pl_fold", "snomnom_pl_fold", "snomnom_pl_fresh", "snomnom_pl_fresh", "snomnom_pl_goals", "snomnom_pl_goals", "snomnom_profiles", "snomnom_profiles", "snomnom_pzoom", "snomnom_pzoom", "snomnom_rc_row", "snomnom_rc_row", "snomnom_rcv_off", "snomnom_rcv_off", "snomnom_recall_notify", "snomnom_recall_notify", "snomnom_recovery", "snomnom_recovery", "snomnom_rem_rg", "snomnom_rem_rg", "snomnom_remember_opt", "snomnom_remember_opt", "snomnom_rule_set_on", "snomnom_rule_set_on", "snomnom_rule_sets", "snomnom_rule_sets", "snomnom_rw", "snomnom_rw", "snomnom_scan_auto", "snomnom_scan_auto", "snomnom_scan_langs", "snomnom_scan_langs", "snomnom_scan_lauto", "snomnom_scan_lauto", "snomnom_scan_replace_name", "snomnom_scan_replace_name", "snomnom_scan_skip_cv", "snomnom_scan_skip_cv", "snomnom_scan_skip_dr", "snomnom_scan_skip_dr", "snomnom_scan_skip_gr", "snomnom_scan_skip_gr", "snomnom_scan_skip_id", "snomnom_scan_skip_id", "snomnom_scan_skip_name", "snomnom_scan_skip_name", "snomnom_scan_skip_nt", "snomnom_scan_skip_nt", "snomnom_scan_skip_pl", "snomnom_scan_skip_pl", "snomnom_scan_skip_tr", "snomnom_scan_skip_tr", "snomnom_scores_", "snomnom_scores_", "snomnom_scroll_top", "snomnom_scroll_top", "snomnom_settab", "snomnom_settab", "snomnom_shiny", "snomnom_shiny", "snomnom_show_all_genres", "snomnom_show_all_genres", "snomnom_show_all_rg", "snomnom_show_all_rg", "snomnom_show_covers", "snomnom_show_covers", "snomnom_show_global_chip", "snomnom_show_global_chip", "snomnom_show_rank", "snomnom_show_rank", "snomnom_show_score", "snomnom_show_score", "snomnom_sk", "snomnom_sk", "snomnom_skg", "snomnom_skg", "snomnom_sp_ignore", "snomnom_sp_ignore", "snomnom_sp_told", "snomnom_sp_told", "snomnom_sprite_mode", "snomnom_sprite_mode", "snomnom_stats_completion", "snomnom_stats_completion", "snomnom_sticky_tb", "snomnom_sticky_tb", "snomnom_strict_prog", "snomnom_strict_prog", "snomnom_tag_clicks", "snomnom_tag_clicks", "snomnom_tag_clicks_v3", "snomnom_tag_clicks_v3", "snomnom_tag_col", "snomnom_tag_col", "snomnom_tb_hidden", "snomnom_tb_hidden", "snomnom_theme", "snomnom_theme", "snomnom_theme_pers", "snomnom_theme_pers", "snomnom_thm_ck", "snomnom_thm_ck", "snomnom_thm_dr", "snomnom_thm_dr", "snomnom_thm_gr", "snomnom_thm_gr", "snomnom_thm_ic", "snomnom_thm_ic", "snomnom_thm_pg", "snomnom_thm_pg", "snomnom_thm_pl", "snomnom_thm_pl", "snomnom_thm_rg", "snomnom_thm_rg", "snomnom_timer", "snomnom_timer", "snomnom_timer_dl", "snomnom_timer_dl", "snomnom_timer_lbl", "snomnom_timer_lbl", "snomnom_timer_set", "snomnom_timer_set", "snomnom_timer_total", "snomnom_timer_total", "snomnom_tr_cache", "snomnom_tr_cache", "snomnom_tr_mark", "snomnom_tr_mark", "snomnom_tr_packs", "snomnom_tr_packs", "snomnom_unsaved", "snomnom_unsaved", "snomnom_upd_notice", "snomnom_upd_notice", "snomnom_web_about", "snomnom_web_about", "snomnom_web_genre", "snomnom_web_genre", "snomnom_web_sp", "snomnom_web_sp", "snomnom_web_spell", "snomnom_web_spell", "snomnom_web_writing", "snomnom_web_writing", "snomnom_ws", "snomnom_ws", "snomnom_ws_", "snomnom_ws_", "snomnom_ws_cmp", "snomnom_ws_cmp", "snomnom_ws_custom", "snomnom_ws_custom", "snomnom_ws_f", "snomnom_ws_f", "snomnom_ws_k", "snomnom_ws_k", "snomnom_ws_rnd", "snomnom_ws_rnd", "snomnom_wsx_", "snomnom_wsx_"]</script><script src="js/store.js?v=29376b9867"></script>
+<link rel=preconnect href=https://fonts.googleapis.com><script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.4.5/dist/html2canvas-pro.min.js" defer>
+</script>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans:wght@400;500&family=Geist:wght@400;500&family=Dancing+Script:wght@400;500&family=Orbitron:wght@400;500&family=Creepster&family=Righteous&family=Syne:wght@400;500&family=Space+Grotesk:wght@400;500&family=Abril+Fatface&family=Permanent+Marker&family=Press+Start+2P&family=Cinzel:wght@400;500&family=Bebas+Neue&family=Pacifico&family=VT323&display=swap">
+<title id=app-title>Snomnom Organizer Tool v4.0 preview</title>
+<meta name=description content="Rank, score and organize game stages in one page. A single HTML file that runs in your browser.">
+<meta property=og:title content="Snomnom Organizer Tool">
+<meta property=og:description content="Rank, score and organize game stages in one page. A single HTML file that runs in your browser.">
+<meta property=og:type content=website>
+<meta property=og:url content="https://snommellow.github.io/snomnom-organizer-/">
+<meta property=og:image content="https://snommellow.github.io/snomnom-organizer-/docs/images/social.png">
+<meta name=twitter:card content=summary_large_image>
+<script src="js/frame.js?v=5fc6f59aa8"></script><link rel=stylesheet href="css/base.css?v=7accd0962b"><link rel=stylesheet href="css/main.css?v=c18531d8f7">
+<div id=si-wrap class="si si-fetch">
+<div class=si-box>
+<svg class=si-ico id=si-icon viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:paste-box-table></svg>
+<textarea id=si rows=1 placeholder="" spellcheck=false aria-label="Paste a stage list or region table" oninput="_siOnInput()" onfocus="_siOnFocus()" onblur="_siOnBlur()" ondragover="_siOnDragOver(event)" ondragleave="_siOnDragLeave(event)" ondrop="_siOnDrop(event)" onkeydown='"Escape"===event.key?(event.preventDefault(),this.blur()):"Enter"!==event.key||event.shiftKey||this.value.includes("\n")||(event.preventDefault(),loadStages())'></textarea>
+<div id=si-overlay class=si-ph><span>Paste a stage list, a region table or screenshots</span><kbd id=si-kbd>Ctrl V</kbd></div>
+<button id=si-box-add class=si-btn onmousedown="event.preventDefault()" onclick="loadStages()" data-tip="Add a blank stage" data-tt-d="300" aria-label="Add a blank stage"><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:action-step></svg></button><button id=si-box-paste class=si-btn onmousedown="event.preventDefault()" onclick="_siPasteFromClipboard()" data-tip="Paste from clipboard" data-tt-d="300" aria-label="Paste from clipboard"><svg width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:paste-from-clipboard></svg></button><button id=si-box-scan class=si-btn onmousedown="event.preventDefault()" onclick="_scanPick()" data-tip="Scan screenshots" data-tt-d="300" aria-label="Scan screenshots"><svg width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:scan-screenshots></svg></button><button id=si-box-fetch class=si-btn onmousedown="event.preventDefault()" onclick="openFetch()" data-tip="Fetch stage info" data-tt-d="300" aria-label="Fetch stage info"><svg width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=ext:cloud></svg></button><button id=si-box-recall class=si-btn onmousedown="event.preventDefault()" onclick="openRecall()" data-tip="Recall past work" data-tt-d="300" aria-label="Recall past work"><svg width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=1.8><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-3.6L6 21V4a1 1 0 0 1 1-1z"/><path d="M9.5 9.5H13a2 2 0 0 1 0 4h-1.5"/><path d="M11 7.5 9 9.5l2 2"/></svg></button>
+
+</div>
+<div class=si-strip id=si-strip><span class=si-grp><span id=si-badge class=si-kind></span><span id=si-chips class=si-chips></span></span><span id=si-dup class=si-more></span><span class=si-acts><button class="btn pill" id=si-add data-pulse="i" onmousedown="event.preventDefault()" onclick="loadStages()"><i class="ti ti-plus"></i> <span id=si-add-lbl>Blank stage</span></button><button class="btn pill si-pst" id=si-paste-btn data-pulse="i" onmousedown="event.preventDefault()" onclick="_siPasteFromClipboard()" data-tip="Paste from clipboard" data-tt-d="300"><svg viewBox="0 0 24 24" fill=none data-ic=app:paste-from-clipboard></svg> Paste</button><button class="btn pill si-scan" id=si-scan data-pulse="i" onmousedown="event.preventDefault()" onclick="_scanPick()" data-tip="Read stages from screenshots" data-tt-d="300"><svg viewBox="0 0 24 24" fill=none data-ic=app:scan-screenshots></svg> Scan</button><button class="btn pill si-fch" id=si-fetch-btn data-pulse="i" onmousedown="event.preventDefault()" onclick="openFetch()" data-tip="Fetch stage info from miliastra.world" data-tt-d="300"><svg viewBox="0 0 24 24" fill=none data-ic=ext:cloud></svg> Fetch</button><button class="btn pill si-rcl" id=si-recall data-pulse="i" onmousedown="event.preventDefault()" onclick="openRecall()" data-tip="Bring back past work from your bookmarks" data-tt-d="300"><svg viewBox="0 0 24 24" fill=none><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-3.6L6 21V4a1 1 0 0 1 1-1z"/><path d="M9.5 9.5H13a2 2 0 0 1 0 4h-1.5"/><path d="M11 7.5 9 9.5l2 2"/></svg> Recall</button><button class="btn pill si-clr" id=si-clr data-pulse="i" onclick="_siClear()"><i class="ti ti-trash"></i> Clear</button></span></div>
+</div>
+<input type=file id=import-json-inp accept=.json style=display:none onchange=doImportJSON(this)>
+<div class=bar id=mainbar>
+<button class=btn id=undobtn onclick=doUndo() disabled=disabled aria-label=Undo data-tip=Undo>
+<svg width=12 height=12 viewBox="0 -3 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round style=display:inline-block;vertical-align:middle data-ic=app:undo-button></svg></button> <button class=btn id=redobtn onclick=doRedo() disabled=disabled aria-label=Redo data-tip=Redo>
+<svg width=12 height=12 viewBox="0 -3 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round style=display:inline-block;vertical-align:middle data-ic=app:redo-button></svg></button> <button class=btn id=bkmkbtn onclick=openBookmarks()>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;margin-right:2px data-ic=app:shortcut-open-bookmarks></svg> Bookmarks</button>
+<div class=sdrop id=savedrop>
+<button class=sdrop-btn id=filebtn onclick=togSaveDrop(event)>
+<i class="ti ti-device-floppy"></i> File <span class=caret>▾</span>
+</button>
+<div class=sdrop-menu id=savedrop-menu>
+<div class=sdm-h>Export</div>
+<div class=sdm-fmt>
+<button class="btn sdm-btn" style="--bc:#1fa88c" data-tip="Full session, to restore later" data-tt-d=500 aria-label="JSON, Full session, to restore later" onclick=exportJSON(),closeSaveDrop()><svg viewBox="0 0 24 24" fill=none stroke-width=1.9 data-ic=app:setting-auto-save-enabled></svg><span class=sdi-lbl>JSON</span><span class=sdm-eye role=button tabindex=0 aria-label="Preview the JSON first" data-tip="Preview the JSON first" onclick="event.stopPropagation();openPrev('json'),closeSaveDrop()"><svg viewBox="0 0 24 24" fill=none data-ic=app:eye-open></svg></span></button>
+<button class="btn sdm-btn" style="--bc:#3b9de0" data-tip="Full table, for sheets" data-tt-d=500 aria-label="TSV, Full table, for sheets" onclick=exportTSV(),closeSaveDrop()><svg viewBox="0 0 24 24" fill=none stroke-width=1.9 data-ic=app:export-tsv></svg><span class=sdi-lbl>TSV</span><span class=sdm-eye role=button tabindex=0 aria-label="Preview the TSV first" data-tip="Preview the TSV first" onclick="event.stopPropagation();openPrev('tsv'),closeSaveDrop()"><svg viewBox="0 0 24 24" fill=none data-ic=app:eye-open></svg></span></button>
+<button class="btn sdm-btn" style="--bc:#e0873b" data-tip="Table as an image" data-tt-d=500 aria-label="PNG, Table as an image" onclick=_presDownloadPng(),closeSaveDrop()><svg viewBox="0 0 24 24" fill=none stroke-width=1.9 data-ic=app:export-png></svg><span class=sdi-lbl>PNG</span></button>
+<button class="btn sdm-btn" style="--bc:#d9607f" data-tip="Table as a PDF" data-tt-d=500 aria-label="PDF, Table as a PDF" onclick=_presDownloadPdf(),closeSaveDrop()><svg viewBox="0 0 24 24" fill=none stroke-width=1.9 data-ic=app:export-pdf></svg><span class=sdi-lbl>PDF</span></button>
+</div>
+<div class=sdm-h>Import &amp; share</div>
+<div class=sdrop-item style="--c:#c8901f" onclick=trigImportJSON(),closeSaveDrop()><span class=sdm-ic><svg viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:import-json></svg></span><span class=sdi-lbl>Import JSON</span><span class=sdi-hint>Restore</span></div>
+<div class=sdrop-item style="--c:#5b86e5" onclick=openPresentMode(),closeSaveDrop()><span class=sdm-ic><svg viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:present-view></svg></span><span class=sdi-lbl>Present</span><span class=sdi-hint>Clean view</span></div>
+</div>
+</div>
+<span class=bsep></span> <button class=btn id=logbtn onclick=openLog()>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;margin-right:2px data-ic=app:ui-log></svg> Log</button> <button class=btn id=settingsbtn onclick=openSettings()>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;margin-right:2px data-ic=app:shortcut-open-settings></svg> Settings</button> <button class=btn id=helpbtn onclick=openHelp()>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;margin-right:2px data-ic=app:help></svg> Help</button> <button class=btn id=snombtn onclick=openSnom() style="font-size:13px;padding:2px 6px" title=Snom!>❄️</button>
+</div>
+<div class=ov id=rwov onclick=closeReward() style=display:none;z-index:494></div>
+<div class=cfm id=rwpop style=width:min(460px,94vw);max-height:min(640px,88vh);display:none;flex-direction:column;overflow-y:auto;z-index:495>
+<div style=display:flex;justify-content:space-between;align-items:center;margin-bottom:10px>
+<span style=font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;opacity:.8 data-ic=app:calculation-panel></svg>Calculation</span> <span style=display:inline-flex;align-items:center;gap:8px><span id=rs-drop-container></span><button onclick=closeReward() class=hclose aria-label=Close>&times;</button></span>
+</div>
+<div class=srow style="padding:6px 0 8px">
+<div class=slbl>Earn trigger<div class=skdesc>What counts as a completed stage</div>
+</div>
+<div style=display:flex;gap:4px;flex-shrink:0>
+<button id=rw-trig-score onclick='setRwTrigger("score")' data-pulse="amber" class="btn sm">
+All scores</button> <button id=rw-trig-ck data-pulse="emerald" onclick='setRwTrigger("ck")' class="btn sm">✓ Checkmark</button>
+</div></div>
+<div style="display:flex;align-items:baseline;gap:6px;padding:8px 0;border-bottom:.5px solid var(--color-border-tertiary);margin-bottom:8px">
+<span style=font-size:18px;font-weight:700;color:#f59e0b;font-variant-numeric:tabular-nums id=rw-pop-total>
+0</span> <span style=font-size:11px;color:var(--color-text-tertiary)>/ <span id=rw-pop-max>—</span> max</span> <span style=font-size:11px;color:var(--color-text-tertiary);margin-left:2px>
+<span id=rw-pop-earned-stages>0</span> stages earned</span>
+</div>
+<div style=display:flex;justify-content:space-between;align-items:center;margin-bottom:6px>
+<span style=font-size:11px;font-weight:500;color:var(--color-text-secondary)>Rules</span> <button onclick=addRwRule() class="btn sm">+ Add rule</button>
+</div>
+<div id=rw-rules-list style=display:flex;flex-direction:column;gap:0;width:100%></div>
+<div id=rw-empty class="emp sm"><span class=emp-t>No rules yet</span><span class=emp-h>Click + Add rule to start</span></div>
+</div>
+<div class=ov id=snom-ov onclick=closeSnom() style=display:none;z-index:9995></div>
+<div id=snompop class=snd style="display:none;position:fixed;z-index:9996;top:50%;left:50%;transform:translate(-50%,-50%);flex-direction:column;align-items:stretch">
+<div class=snd-hd>
+<span class=snd-title><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:snom-den></svg><b id=snd-name>Snom</b><span id=snom-hat-display class=snd-hat></span><span id=snom-shiny-badge class=snd-shiny style=display:none>&#10024; shiny</span><span id=snom-mood-display class=snd-mood></span></span>
+<span class=snd-cry id=snd-cry onclick='snomSwitchTab("shop")' data-tip="Snow crystals &#8212; earned by caring, playing and finishing stages. Click to open the Shop" data-tt-d="300"><i>&#10052;&#65039;</i><b id=snd-cry-n>0</b></span>
+<span class=snd-tools>
+<button id=snd-form-btn class=snd-ib onclick=snomToggleForm() style=display:none title="Change form">&#129419;</button>
+<button id=snom-shiny-btn class=snd-ib onclick=toggleSnomShiny() title="Shiny OFF &#8212; click to turn on" style=opacity:.4></button>
+<button id=snd-out-btn class=snd-ib onclick=_sncSheet() title="Out &amp; about &#8212; how Snom spends time on the page">&#128062;</button><button id=snd-photo-btn class=snd-ib onclick=snomPhoto() title="Take a photo">&#128248;</button>
+<button id=snom-sprite-btn class=snd-ib onclick=toggleSnomSprite() title="Switch to pixel sprite">&#127912;</button>
+<button id=snom-mute-btn class=snd-ib onclick=toggleSnomMute() title="Mute Snom">&#128266;</button>
+<button class="snd-ib snd-x" onclick=closeSnom() aria-label=Close>&times;</button>
+</span></div>
+<div class=snd-tabs>
+<button class="stab on" id=snom-tab-main onclick='snomSwitchTab("main")'>&#10052;&#65039; Den</button><button class=stab id=snom-tab-hats onclick='snomSwitchTab("hats")'>&#127913; Wardrobe</button><button class=stab id=snom-tab-bg onclick='snomSwitchTab("bg")'>&#127748; Scenes</button><button class=stab id=snom-tab-shop onclick='snomSwitchTab("shop")'>&#128717;&#65039; Shop</button><button class=stab id=snom-tab-badges onclick='snomSwitchTab("badges")'>&#127885; Badges</button><button class=stab id=snom-tab-journal onclick='snomSwitchTab("journal")'>&#128214; Journal</button>
+</div>
+<div id=snom-pane-main class=snd-main>
+<div class=snd-scene id=snd-scene>
+<div class=snd-sky></div><div class=snd-aurora></div><div id=snd-fx></div>
+<canvas id=snd-snow></canvas>
+<div class=snd-ground></div><div class=snd-shadow></div>
+<span class=snd-chip id=snd-time></span>
+<span class="snd-chip snd-chip-r" id=snd-best style=display:none></span>
+<div id=snom-stage onclick=petSnom(event)>
+<img src=https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/872.png id=snom-img width=150 height=150 style=object-fit:contain;image-rendering:auto draggable=false onerror='this.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAIVBMVEXw/P////8QEBBpXnd7i5usw8yzp8LY6fDt6uD1/f/9/fsfGQNtAAAAAnRSTlMAAHaTzTgAAAEeSURBVHja7dZVoiMxDETRWFZZ7ux/wVO2w/AV9TyqGyadUMOh7JwAAQIECPihgAABAgQIECBAgLvvCiACviOAYAugkw8A2xQOxXnNEwEA82JbQPHYIhPgvA1r7GxeyQUozLFnINIBEgiGkQPhLA2gMMMld/BDOcsDanWGm8KJWApQvHpfNVwbbhJQ+/HYHwnHnJ8AeD2y/igQcM8AHAT6Tef5gJH4GHDUfl87z0cwywc6VjQygFL7Y34Rwqx8CnB+fQPAEv5FY3hr6+wK+AkoOUC/fopmPDOchLAEoE2g9pUZkQEMITIAa8w49xxvgblZpADF2HA6WxgQgM1HSgJwcdrIRsEsf6Nvo8s17ToKECBAgAABAgQIECDgLwL/AKRlLzD2FIr/AAAAAElFTkSuQmCC",this.onerror=null'>
+<div id=snom-hat-overlay-main style="position:absolute;top:55px;left:50%;transform:translateX(5%);font-size:30px;line-height:1;pointer-events:none;transition:top .15s;user-select:none"></div>
+<div id=snom-acc-overlay-main style=position:absolute;top:100px;left:50%;transform:translateX(-50%);font-size:28px;line-height:1;pointer-events:none;user-select:none></div>
+<div id=snom-particles style=position:absolute;inset:0;pointer-events:none;overflow:visible></div>
+</div>
+<div id=snd-bubble class=snd-bubble></div>
+<div id=snd-zz class=snd-zz>z<i>z</i><b>z</b></div>
+<div id=snd-game class=snd-game><div class=snd-ghud><span>&#10052;&#65039; <b id=snd-gscore>0</b></span><span id=snd-gtime>15</span></div></div>
+<button id=snd-evolve class=snd-evolve onclick=snomEvolve()>&#10024; Snom is glowing&#8230; <b>Evolve</b></button>
+</div>
+<div id=snom-msg class=snd-msg></div>
+<div class=snd-needs>
+<div class=snd-need data-k=food><svg viewBox="0 0 36 36"><circle class=nk cx=18 cy=18 r=15 /><circle class=nv cx=18 cy=18 r=15 pathLength=100 /></svg><i>&#127850;</i><span><b>Food</b><em id=snd-n-food>0%</em></span></div>
+<div class=snd-need data-k=energy><svg viewBox="0 0 36 36"><circle class=nk cx=18 cy=18 r=15 /><circle class=nv cx=18 cy=18 r=15 pathLength=100 /></svg><i>&#9889;</i><span><b>Energy</b><em id=snd-n-energy>0%</em></span></div>
+<div class=snd-need data-k=fun><svg viewBox="0 0 36 36"><circle class=nk cx=18 cy=18 r=15 /><circle class=nv cx=18 cy=18 r=15 pathLength=100 /></svg><i>&#127880;</i><span><b>Fun</b><em id=snd-n-fun>0%</em></span></div>
+</div>
+<div class=snd-dock>
+<button onclick='snomCare("cookie")' id=snom-btn-cookie class=snd-act data-l=Cookie title="Give a cookie">&#127850;</button>
+<button onclick='snomCare("ice")' id=snom-btn-ice class=snd-act data-l=Ice title="Give ice (Snom&#8217;s fave!)">&#129704;</button>
+<button onclick='snomCare("sleep")' id=snom-btn-sleep class=snd-act data-l=Nap title="Tuck Snom in">&#128164;</button>
+<button onclick='snomCare("bath")' id=snom-btn-bath class=snd-act data-l=Bath title="Give Snom a bath">&#128705;</button>
+<button onclick='snomCare("song")' id=snom-btn-song class=snd-act data-l=Sing title="Sing to Snom">&#127925;</button>
+<button onclick=snomPlay() id=snom-btn-play class="snd-act snd-act-play" data-l=Play title="Play Snowflake Catch">&#127918;</button>
+<button onclick=snomTreat() id=snom-btn-sundae class="snd-act snd-act-gold" data-l="&#10052;&#65039;8" title="Snow sundae &#8212; fills everything up (8 crystals)">&#127848;</button>
+</div>
+<div class=snd-stats>
+<div class=snd-stat><span class=snd-sl>Friendship</span><span id=snom-happy-lbl class=snd-sv>0</span><div class=snd-bar><div id=snom-happy-bar></div></div></div>
+<div class=snd-stat><span class=snd-sl><span id=snom-level>&#10052;&#65039; Chilly</span></span><span class=snd-sv><b id=snom-count>0</b> pets</span><div class=snd-bar id=snom-bar-wrap><div id=snom-bar></div></div></div>
+</div>
+<div class=snd-foot>
+<div id=snom-nickname-row style=display:none>Snom calls you <span id=snom-nickname-lbl></span></div>
+<button class=snd-release onclick=snomReleaseBack() title="Release Snom back into the wild (resets friendship)">Release into the wild &#127784;&#65039;</button>
+</div>
+</div>
+<div id=snom-pane-hats class=snd-pane style=display:none>
+<div class=snd-wscene id=snd-wscene>
+<div class=snd-sky></div><div class=snd-ground></div><div class=snd-shadow></div>
+<div id=snom-wardrobe-stage>
+<img id=snom-wardrobe-img src=https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/872.png width=120 height=120 style=object-fit:contain;image-rendering:auto;pointer-events:none draggable=false onerror='this.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAIVBMVEXw/P////8QEBBpXnd7i5usw8yzp8LY6fDt6uD1/f/9/fsfGQNtAAAAAnRSTlMAAHaTzTgAAAEeSURBVHja7dZVoiMxDETRWFZZ7ux/wVO2w/AV9TyqGyadUMOh7JwAAQIECPihgAABAgQIECBAgLvvCiACviOAYAugkw8A2xQOxXnNEwEA82JbQPHYIhPgvA1r7GxeyQUozLFnINIBEgiGkQPhLA2gMMMld/BDOcsDanWGm8KJWApQvHpfNVwbbhJQ+/HYHwnHnJ8AeD2y/igQcM8AHAT6Tef5gJH4GHDUfl87z0cwywc6VjQygFL7Y34Rwqx8CnB+fQPAEv5FY3hr6+wK+AkoOUC/fopmPDOchLAEoE2g9pUZkQEMITIAa8w49xxvgblZpADF2HA6WxgQgM1HSgJwcdrIRsEsf6Nvo8s17ToKECBAgAABAgQIECDgLwL/AKRlLzD2FIr/AAAAAElFTkSuQmCC",this.onerror=null'>
+<div id=snom-hat-overlay style="position:absolute;top:44px;left:50%;transform:translateX(5%);font-size:24px;line-height:1;pointer-events:auto;transition:top .15s;cursor:grab;user-select:none" title="Drag to reposition hat">
+</div>
+<div id=snom-acc-overlay style=position:absolute;top:80px;left:50%;transform:translateX(-50%);font-size:22px;line-height:1;pointer-events:auto;cursor:grab;user-select:none title="Drag to reposition accessory">
+</div>
+</div>
+<span class=snd-chip id=snd-wchip title="Each form keeps its own hat and accessory spots">&#9995; Drag to fit</span>
+<span class=snd-wreset><button onclick=snomResetHatPos() title="Put the hat back in its spot">&#8634; Hat</button><button onclick=snomResetAccPos() title="Put the accessory back in its spot">&#8634; Accessory</button></span>
+</div>
+<div class=snd-seg id=snd-wseg><span class=snd-seg-ind></span><button class=on data-w=hat onclick='_sndWTab("hat")'>&#127913; Hats <b id=snd-wc-hat></b></button><button data-w=acc onclick='_sndWTab("acc")'>&#127873; Accessories <b id=snd-wc-acc></b></button></div>
+<div id=snom-hat-grid class=snd-igrid></div>
+<div id=snom-acc-grid class=snd-igrid style=display:none></div>
+<div id=snd-next class=snd-next></div>
+<div class=snd-sec><b>Outfits</b><i>Save a hat, accessory and scene together &#8212; tap a look to wear it</i></div>
+<div id=snd-outfits class=snd-ogrid></div>
+</div>
+<div id=snom-pane-bg class=snd-pane style=display:none>
+<div class=snd-hint>Pick the Den&#8217;s backdrop. <b>Live sky</b> follows the time of day. Each scene comes alive in the Den &#8212; unlock more by petting, visiting each season, or in the Shop.</div>
+<div id=snom-bg-grid class=snd-sgrid></div>
+</div>
+<div id=snom-pane-shop class=snd-pane style=display:none>
+<div class=snd-wallet><span class=snd-wl-i>&#10052;&#65039;</span><span class=snd-wl-t><b id=snd-shop-n>0</b><i>snow crystals</i></span><span class=snd-wl-h>Earn them by petting, caring, playing Snowflake Catch and finishing stages in the table.</span></div>
+<div class=snd-sec><b>Treats</b><i>Fill a need right away</i></div>
+<div id=snd-shop-snacks class=snd-snacks></div>
+<div class=snd-sec><b>Boutique</b><i>Yours to keep &#8212; they show up in the Wardrobe and Scenes</i></div>
+<div id=snd-shop-items class="snd-igrid c3"></div>
+</div>
+<div id=snom-pane-badges class=snd-pane style=display:none>
+<div class=snd-bsum><span class=snd-bring><svg viewBox="0 0 36 36"><circle class=k cx=18 cy=18 r=15 /><circle class=v id=snd-b-ring cx=18 cy=18 r=15 pathLength=100 /></svg><span id=snd-b-pct>0%</span></span><span class=snd-bsum-t><b id=snd-b-n>0 / 0</b><i>badges earned &#8212; care, play and explore to find them all</i></span></div>
+<div class=snd-seg id=snd-bseg><span class=snd-seg-ind></span><button class=on data-w=all onclick='_sndBF("all")'>All</button><button data-w=got onclick='_sndBF("got")'>Earned</button><button data-w=todo onclick='_sndBF("todo")'>To do</button></div>
+<div id=snom-badges-grid class=snd-bgrid></div>
+</div>
+<div id=snom-pane-journal class=snd-pane style=display:none>
+<div class=snd-jhd><div class=snd-seg id=snd-jseg><span class=snd-seg-ind></span><button class=on data-w=all onclick='_sndJF("all")'>All</button><button data-w=care onclick='_sndJF("care")'>Care</button><button data-w=play onclick='_sndJF("play")'>Play</button><button data-w=moment onclick='_sndJF("moment")'>Moments</button></div><button id=snd-jclear class=snd-jclr onclick=snomClearJournal() title="Clear the journal">Clear</button></div>
+<div id=snom-journal-list class=snd-tl></div>
+</div>
+<div id=snd-unlock></div><div id=snd-toast></div><div id=snd-outs class=snd-outs></div></div></div>
+<div id=snom-roam class=snr style=display:none tabindex=0 role=button aria-label="Snom &#8212; click to pet, drag to move">
+<div class=snr-acts><button onclick="event.stopPropagation();_sncAct('pet')" title="Pet Snom">&#128062;</button><button id=snr-feed onclick="event.stopPropagation();_sncAct('feed')" title="Give Snom a cookie">&#127850;</button><button onclick="event.stopPropagation();_sncAct('den')" title="Open the Den">&#127968;</button><button onclick="event.stopPropagation();_sncAct('bye')" title="Shoo &#8212; Snom comes back in 10 minutes">&#128075;</button></div>
+<div class=snr-bub id=snom-roam-msg></div>
+<div class=snr-sh></div>
+<div class=snr-body><div class=snr-flip><img id=snr-img alt="" draggable=false onerror=_sncImgNext(this) onload=_sncFeet(this)><span class=snr-hat id=snr-hat></span><span class=snr-acc id=snr-acc></span></div><div class=snr-zz>z<i>z</i><b>z</b></div></div>
+</div><div id=snr-gifts></div><link rel=stylesheet href="css/popups.css?v=b27175c4fb"><script defer src="js/core.js?v=43f341f98a"></script>
+<div class="bar hbar" id=ssnbar>
+<span class="lbl lbl-arrange" onclick='_openBarPop("ssn",this)' title="Arrange the Session bar">Session</span>
+<div id=ssn-prof-drop style=display:none;align-items:center;flex-shrink:0></div>
+<span class=bsep></span> <button class="btn pill" id=golbtn data-pulse="lime" draggable=true data-bar=ssn data-bar-id=golbtn onclick=openGoals() title=Goals><svg width=12 height=12 viewBox="0 0 24 24" fill=none style=flex-shrink:0 data-ic=app:session-goals></svg> Goals</button> <span id=tmr-arc-wrap>
+<button class="btn pill" id=timerbtn data-pulse="gold" draggable=true data-bar=ssn data-bar-id=timerbtn onclick=openTimer() title="Timer" style="position:relative;overflow:hidden">
+<span id=tmr-fill style="display:none"></span>
+<svg id=tmr-ring viewBox="0 0 24 24" aria-hidden=true><circle class=tr-tk cx=12 cy=12 r=10.5 /><circle class=tr-pg cx=12 cy=12 r=10.5 pathLength=100 /></svg>
+<svg id=tmr-hg width=12 height=12 viewBox="0 0 24 24" fill=none style="display:inline-block;vertical-align:middle;margin-right:2px;position:relative;z-index:1">
+<path class=hg-st d="M8.4 5.6h7.2L12 11z" fill=currentColor stroke=none />
+<path class=hg-sb d="M12 13.2l4.2 5.6H7.8z" fill=currentColor stroke=none />
+<path class=hg-fl d="M12 11.4v5.2" stroke-width=1.2 />
+<path d="M5 22h14"/>
+<path d="M5 2h14"/>
+<path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+<path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg> <span id=timer-bar-lbl style="font-variant-numeric:tabular-nums;letter-spacing:.01em;position:relative;z-index:1">Timer</span>
+</button></span> <button class="btn pill" id=rwcountbtn data-pulse="gold" draggable=true data-bar=ssn data-bar-id=rwcountbtn onclick=openReward() title=Calculation>
+<span id=rw-btn-icon style=display:inline-flex;align-items:center;font-size:12px;line-height:1>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=flex-shrink:0 data-ic=app:calculation-button></svg></span>
+<span id=rw-total style=font-variant-numeric:tabular-nums>Calculation</span>
+</button> <button class="btn pill" id=wsbtn data-pulse="teal" draggable=true data-bar=ssn data-bar-id=wsbtn onclick=openWs() title=Workspace><svg width=12 height=12 viewBox="0 0 24 24" fill=none style=flex-shrink:0><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M9.5 4v5"/><path d="M7 13.5h6M7 16.5h4"/></svg> Workspace</button> <span class=bsep></span> <button class="btn pill" id=cpyallbtn draggable=true data-bar=ssn data-bar-id=cpyallbtn onclick=cpyDo() title="Copy">
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:copy-scores></svg> <span id=cpy-lbl>Copy scores</span><span class="cpy-caret" onclick="togCpyDrop(event)" title="What to copy"></span></button> <button class="btn d pill" id=clearallbtn data-pulse="d" draggable=true data-bar=ssn data-bar-id=clearallbtn onclick=showCfm()>
+<i class="ti ti-trash"></i> Clear all</button>
+</div>
+<div class="bar hbar" id=mbar>
+<span class="lbl lbl-arrange" onclick='_openBarPop("mode",this)' title="Arrange the Mode bar">Mode</span> <button class="tbn pill" id=bN data-pulse="i" draggable=true data-bar=mode data-bar-id=bN onclick='setM("n")'>
+<span class=d></span>
+<i class="ti ti-layout-list"></i> Normal</button> <button class="tbn pill" id=bX data-pulse="sky" draggable=true data-bar=mode data-bar-id=bX onclick='setM("x")'>
+<span class=d></span>
+<i class="ti ti-layout-cards"></i> Extend</button> <button class="tbn pill ms" id=bS data-pulse="amber" draggable=true data-bar=mode data-bar-id=bS onclick='setM("s")'>
+<span class=d></span>
+<i class="ti ti-checkbox"></i> Select</button> <button class="tbn pill me" id=bE data-pulse="purple" draggable=true data-bar=mode data-bar-id=bE onclick='setM("e")'>
+<span class=d></span>
+<i class="ti ti-pencil"></i> Edit</button> <button class="tbn pill mi" id=bR data-pulse="indigo" draggable=true data-bar=mode data-bar-id=bR onclick=cycRank()>
+<span class=d></span>
+<i class="ti ti-sort-ascending"></i> Order
+</button> <button class="tbn pill mpl" id=bPl data-pulse="pink" draggable=true data-bar=mode data-bar-id=bPl onclick='setM("p")' aria-label="Playlist">
+<span class=d></span>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none><path d="M4 6h11M4 12h11M4 18h7"/><path d="M16 15.5v5l4.5-2.5z" fill=currentColor /></svg> Playlist
+</button></div>
+<div class="bar hbar" id=obar>
+<span class="lbl lbl-arrange" onclick='_openBarPop("opt",this)' title="Arrange the Optional bar">Optional</span> <button class="tbn mrk" id=oRk data-pulse="indigo" draggable=true data-bar=opt data-bar-id=oRk onclick='togO("rk")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=app:setting-strict-progression></svg> Rank</button> <button class="tbn msc" id=oSc data-pulse="teal" draggable=true data-bar=opt data-bar-id=oSc onclick='togO("sc")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=app:ui-score></svg> Score</button> <button class="tbn mfd" id=oFd data-pulse="fuchsia" draggable=true data-bar=opt data-bar-id=oFd onclick='togO("fd")'> <span class=d></span> <i class="ti ti-folder"></i> Folders</button> <button class="tbn mh" id=oHd data-pulse="gold" draggable=true data-bar=opt data-bar-id=oHd onclick='togO("hd")'>
+<span class=d></span>
+<i class="ti ti-eye-off"></i> Hide stage</button> <button class="tbn mlk" id=oLk data-pulse="blue" draggable=true data-bar=opt data-bar-id=oLk onclick='togO("lk")'>
+<span class=d></span>
+<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" style="vertical-align:middle" data-ic=app:note-link></svg> Link</button> <button class="tbn mnt" id=oNt data-pulse="amber" draggable=true data-bar=opt data-bar-id=oNt onclick='togO("nt")'>
+<span class=d></span>
+<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" style="vertical-align:middle" data-ic=fi:notes></svg> Note</button> <button class="tbn mic" id=oIc data-pulse="rose" draggable=true data-bar=opt data-bar-id=oIc onclick='togO("ic")'>
+<span class=d></span>
+<i class="ti ti-mood-smile"></i> Emote</button> <button class="tbn mtr" id=oTr data-pulse="sky" draggable=true data-bar=opt data-bar-id=oTr onclick='togO("tr")'>
+<span class=d></span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="vertical-align:middle" data-ic=app:tag-translation></svg> Translate</button> <button class="tbn mfb" id=oFb data-pulse="purple" draggable=true data-bar=opt data-bar-id=oFb onclick='togO("fb")'>
+<span class=d></span>
+<i class="ti ti-message"></i> Feedback</button> <button class="tbn mrg" id=oRg data-pulse="blue" draggable=true data-bar=opt data-bar-id=oRg onclick='togO("rg")'>
+<span class=d></span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" data-ic=app:tag-region></svg> Region</button> <button class="tbn mpl" id=oPl data-pulse="pink" draggable=true data-bar=opt data-bar-id=oPl onclick='togO("pl")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=tag:coop></svg> Players</button> <button class="tbn mnt" id=oDr data-pulse="orange" draggable=true data-bar=opt data-bar-id=oDr onclick='togO("dr")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=app:setting-round-minutes></svg> Duration</button> <button class="tbn mgr" id=oGr data-pulse="teal" draggable=true data-bar=opt data-bar-id=oGr onclick='togO("gr")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=_default_></svg> Genre</button> <button class="tbn mck" id=oCk data-pulse="emerald" draggable=true data-bar=opt data-bar-id=oCk onclick='togO("ck")'>
+<span class=d></span>
+<i class="ti ti-checkbox"></i> Checkmark</button> <button class="tbn mpg" id=oPg data-pulse="cyan" draggable=true data-bar=opt data-bar-id=oPg onclick='togO("pg")'>
+<span class=d></span>
+<svg width=11 height=11 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle data-ic=app:tag-progress></svg> Progress</button> <button class="tbn mhe" id=oHideEmpty data-pulse="s" draggable=true data-bar=opt data-bar-id=oHideEmpty onclick='togHideEmpty()'>
+<span class=d></span>
+<i class="ti ti-tag-off"></i> Hide empty</button>
+</div>
+<script defer src="js/toolbar-cards.js?v=cc38acae8d"></script>
+<div id=_x9k2 style=display:none></div>
+<div id=tw style=display:none>
+<div class=mstrip id=mstrip data-m=n hidden>
+<span class=ms-chip><span class=ms-ico id=ms-ico></span><b id=ms-name>Normal</b></span><span class=ms-cats id=ms-cats role=group aria-label=Category hidden></span><span class=ms-hint id=ms-hint></span><span class=ms-acts id=sbar><button class=btn onclick=bkCpy()><i class="ti ti-copy"></i> Copy</button><button class=btn onclick="_plAdd([...selSet],'')" title="Add selected stages to the Playlist"><svg viewBox="0 0 24 24" width=12 height=12 fill=none><path d="M4 6h11M4 12h11M4 18h7"/><path d="M16 15.5v5l4.5-2.5z" fill=currentColor /></svg> Today</button><button class=btn id=fdmove-btn onclick="event.stopPropagation(),_fdMoveMenu(this)" title="Move selected stages to a folder" style=display:none><i class="ti ti-folder"></i> Move to</button><button class=btn onclick=dupSel() title="Duplicate selected stages"><svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:11px;height:11px;pointer-events:none data-ic=app:edit-tool-copy></svg> Duplicate</button><button class=btn onclick=bkHide() title="Hide or unhide selected stages" id=bkhide-btn><i class="ti ti-eye-off"></i> Hide</button><button class=btn onclick=bkClrScores() title="Clear scores for selected stages"><svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:11px;height:11px;pointer-events:none data-ic=app:edit-tool-clear></svg> Clear scores</button><button class=btn id=olk-btn onclick=_olkSel() title="Fetch info for the selected stages" style=display:none><svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:11px;height:11px;pointer-events:none data-ic=ext:cloud></svg> Fetch</button><button class="btn d" onclick=bkDel()><i class="ti ti-trash"></i> Delete</button><span class=ms-sep></span><button class=btn onclick=selAll()><i class="ti ti-layout-list"></i> All</button><button class=btn onclick=desAll()><i class="ti ti-square-x"></i> None</button></span><span class=ms-acts id=ebar></span><span class=ms-acts id=pbar></span>
+</div>
+<div class=tw>
+<div class=tw-inner>
+<table id=mt>
+<thead id=mth>
+<tbody id=mtb></table>
+</div>
+</div>
+<div class=cb>
+<span class=toast id=toast>
+<i class="ti ti-check"></i> Copied!</span>
+</div></div>
+<div id=score-view style=display:none></div>
+<div class=prwrap id=prwrap>
+<div class="pr pr-ck" id=pr data-pulse="emerald" onclick='highlightMissing("ck")' style=display:none data-tip="Highlight unchecked stages" data-tt-d="300">
+<span class=pr-ico><svg viewBox="0 0 24 24" fill=none stroke-width=2.6 data-ic=app:action-toggle></svg></span><span class=pr-name>Checked</span>
+<div class=pbw><div class=pb id=pb></div></div>
+<span class=pr-num id=prl><b class=pr-n>0</b><i class=pr-d>/0</i></span><span class=pr-pct><svg class=pr-tick viewBox="0 0 20 20" data-ic=app:progress-plus></svg><span class=pr-pv>0%</span></span>
+</div>
+<div class="pr pr-sc" id=prs data-pulse="teal" onclick='highlightMissing("sc")' style=display:none data-tip="Highlight missing scores" data-tt-d="300">
+<span class=pr-ico><svg viewBox="0 0 24 24" fill=none stroke-width=2.4 data-ic=app:action-step></svg></span><span class=pr-name>Scored</span>
+<div class=pbw><div class=pb id=psb></div></div>
+<span class=pr-num id=prsl><b class=pr-n>0</b><i class=pr-d>/0</i></span><span class=pr-pct><svg class=pr-tick viewBox="0 0 20 20" data-ic=app:progress-plus></svg><span class=pr-pv>0%</span></span>
+</div>
+<div class="pr pr-pg" id=prp data-pulse="cyan" onclick='highlightMissing("pg")' style=display:none data-tip="Highlight stages under 100%" data-tt-d="300">
+<span class=pr-ico><svg viewBox="0 0 24 24" fill=none stroke-width=2.4 data-ic=app:tag-progress></svg></span><span class=pr-name>Progress</span>
+<div class=pbw><div class=pb id=ppb></div></div>
+<span class=pr-num id=prpl><b class=pr-n>0</b><i class=pr-d>/0</i></span><span class=pr-pct><svg class=pr-tick viewBox="0 0 20 20" data-ic=app:progress-plus></svg><span class=pr-pv>0%</span></span>
+</div>
+</div>
+<div class=ov id=ov onclick=clsCfm()></div>
+<div class=ov id=restore-ov onclick=clsRestoreCfm() style=display:none;z-index:496></div>
+<div class="cfm ask" id=restore-cfm style=z-index:497 role=alertdialog aria-labelledby=restore-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=app:import-json></svg></span><span class=ask-tt><b id=restore-t>Restore this backup?</b><i id=restore-d></i></span></div>
+<div class=ask-warn>Your current data is <b>replaced</b> and the page reloads.</div>
+<div class=ask-ft><button class=btn onclick=clsRestoreCfm()>Cancel</button><button class="btn p ask-yes" onclick=doRestoreBackup()><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:import-json></svg> Restore</button></div>
+</div>
+<div class=ov id=df-ov onclick=_dfClose() style=display:none;z-index:496></div>
+<div class="cfm ask" id=df-cfm style=z-index:497 role=alertdialog aria-labelledby=df-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=ext:git-merge></svg></span><span class=ask-tt><b id=df-t>Your data file changed too</b><i id=df-d></i></span></div>
+<div class=ask-warn><b>Merge</b> keeps bookmarks, profiles and rule sets from both, plus both logs. The table and settings come from the newer side. The other table is saved as a bookmark.</div>
+<div id=df-skip-w style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;color:var(--color-text-secondary)"></div>
+<div class=ask-ft><button class=btn onclick="_dfChoose('file')"><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=ext:cloud></svg> Use file</button><button class=btn onclick="_dfChoose('mine')"><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:setting-auto-save-enabled></svg> Keep mine</button><button class="btn p ask-yes" onclick="_dfChoose('merge')"><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=ext:git-merge></svg> Merge</button></div>
+</div>
+<div class=ov id=erase-ov onclick=clsEraseCfm() style=display:none;z-index:496></div>
+<div class="cfm ask danger" id=erase-cfm style=z-index:497 role=alertdialog aria-labelledby=erase-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=app:erase-warning></svg></span><span class=ask-tt><b id=erase-t>Erase all data</b><i>Everything this tool keeps in this browser goes:</i></span></div>
+<div class=ask-list><span>Current session</span><span>Bookmarks</span><span>Settings</span><span>Log</span></div>
+<div class=ask-warn>This <b>cannot be undone</b> &#8212; not even with Undo.</div>
+<div class=ask-ft><button class=btn onclick=clsEraseCfm()>Cancel</button><button class="btn ask-yes" onclick=doEraseAllData()><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:ui-delete></svg> Erase everything</button></div>
+</div>
+<div class=ov id=reset-ov onclick=clsResetCfm() style=display:none;z-index:496></div>
+<div class="cfm ask" id=reset-cfm style=z-index:497 role=alertdialog aria-labelledby=reset-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=app:ui-reset></svg></span><span class=ask-tt><b id=reset-t>Reset settings</b><i>Every setting goes back to its default:</i></span></div>
+<div class=ask-list><span>Every Settings tab</span><span>Column order</span><span>Grades</span><span>Region order</span></div>
+<div class=ask-warn>Your <b>stages, bookmarks and log stay</b>. Undo can&#8217;t bring old settings back; a saved profile can.</div>
+<div class=ask-ft><button class=btn onclick=clsResetCfm()>Cancel</button><button class="btn ask-yes" onclick=doResetSettings()><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:ui-reset></svg> Reset settings</button></div>
+</div>
+<div class="cfm ask" id=cfm role=dialog aria-labelledby=cfm-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=app:ui-delete></svg></span><span class=ask-tt><b id=cfm-t>Clear data</b><i>Pick what to clear. Undo brings it back.</i></span></div>
+<div class=ask-opts>
+<button class=ask-opt id=cfm-o-rk style=--oc:#818cf8 onclick=clearRanks()><span class=ask-oi><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:ui-rank></svg></span><span class=ask-ot><b>Clear all ranks</b><i id=cfm-n-rk></i></span><svg class=ask-go width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=2.2 data-ic=app:clear-scores-option></svg></button>
+<button class=ask-opt id=cfm-o-sc style=--oc:#22d3ee onclick=clearScores()><span class=ask-oi><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:ui-score></svg></span><span class=ask-ot><b>Clear all scores</b><i id=cfm-n-sc></i></span><svg class=ask-go width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=2.2 data-ic=app:clear-scores-option></svg></button>
+<button class="ask-opt bad" id=cfm-o-all style=--oc:#f43f5e onclick=clearAll()><span class=ask-oi><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:clear-everything></svg></span><span class=ask-ot><b>Clear everything</b><i id=cfm-n-all></i></span><svg class=ask-go width=12 height=12 viewBox="0 0 24 24" fill=none stroke-width=2.2 data-ic=app:clear-scores-option></svg></button>
+</div>
+<div class=ask-ft><button class=btn onclick=clsCfm()>Cancel</button></div>
+</div>
+<div id=prev-ov class=ov onclick=closePrev()></div>
+<div class=cfm id=prevpop style="width:min(680px,96vw);height:min(560px,80vh);display:none;flex-direction:column;z-index:9998">
+<div class=lgh>
+<span class=lgh-t><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:setting-copy-include-hidden></svg>Preview</span>
+
+<button class=hclose onclick=closePrev() aria-label=Close>&times;</button>
+</div>
+<div class="stabs pv-tabs">
+<button class="stab on" id=ptab-scores data-pulse="i" onclick='switchPrevTab("scores")'><svg class="stab-ico si-a-pulse" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic=app:copy-scores></svg><span class=stab-lbl>Scores</span></button>
+<button class=stab id=ptab-tsv data-pulse="i" onclick='switchPrevTab("tsv")'><svg class="stab-ico si-a-turn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic=app:export-tsv></svg><span class=stab-lbl>Full table</span></button>
+<button class=stab id=ptab-json data-pulse="i" onclick='switchPrevTab("json")'><svg class="stab-ico si-a-turn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic=app:import-json></svg><span class=stab-lbl>JSON</span></button>
+</div>
+<div class="scard pv-card"><div class=pv-meta><span class=pv-hint id=prev-hint></span><span id=pv-seg></span></div>
+<div class=pv-box id=pv-box><div id=pv-view></div><textarea id=prev-body class=pv-body readonly=readonly spellcheck=false></textarea></div></div>
+<div class=pv-foot><button class=btn onclick=prevDownload()><svg width=12 height=12 viewBox="0 0 24 24" fill=none><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span id=pv-dl-l>Download</span></button><button class=btn onclick=prevCopy()><svg width=12 height=12 viewBox="0 0 24 24" fill=none><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div></div>
+<div class=ov id=lov onclick=closeLog()></div>
+<div class=cfm id=logpop style="width:min(640px,92vw);max-height:min(600px,82vh);display:none;flex-direction:column">
+<div class=lgh>
+<span class=lgh-t><svg width=13 height=13 viewBox="0 0 24 24" fill=none data-ic=app:ui-log></svg>Log<span id=log-count class=lgh-n></span></span>
+<label class=lg-srch><svg width=11 height=11 viewBox="0 0 24 24" fill=none stroke-linejoin=miter data-ic=app:log-search></svg><input id=log-srch type=search placeholder="Search the log" autocomplete=off spellcheck=false oninput=renderLog()></label>
+<span id=ldatefmt></span>
+<span id=ltogbtn></span>
+<button class="pt lg lg-clr" onclick=clearLog() data-tip="Clear the log" data-tt-d="300"><i class="ti ti-trash"></i></button>
+<button class=hclose onclick=closeLog() aria-label="Close log">&times;</button>
+</div>
+<div class=lg-f>
+<button id=lf-s class="lfbtn on" data-k=s data-tt-d="400" data-pulse="s" onclick='togLF("s")'></button><button id=lf-i class="lfbtn on" data-k=i data-tt-d="400" data-pulse="i" onclick='togLF("i")'></button><button id=lf-w class="lfbtn on" data-k=w data-tt-d="400" data-pulse="w" onclick='togLF("w")'></button><button id=lf-e class="lfbtn on" data-k=e data-tt-d="400" data-pulse="d" onclick='togLF("e")'></button>
+<span class=lg-keep>Kept between visits</span>
+</div>
+<div id=loglist></div>
+</div>
+<div class=ov id=wsov onclick=closeWs()></div><div class=ov id=golov onclick=closeGoals()></div><div class=ov id=wdov onclick=_wdClose()></div><div class=cfm id=wdpop role=dialog style=width:min(620px,94vw);height:min(640px,88vh);display:none;flex-direction:column;overflow:hidden><div class="hhead"><span class="hhead-t"><span id="wd-ico"></span><span id="wd-ttl"></span></span><button class="hclose" onclick="_wdClose()" aria-label="Close">×</button></div><div id="wdbody"></div><div class="pnl-ft"><span>Snomnom Organizer Tool</span><span class=app-ver>v4.0 preview</span></div></div>
+<div class=cfm id=golpop style=width:min(600px,94vw);height:min(620px,86vh);display:none;flex-direction:column;overflow:hidden>
+<div class=hhead>
+<span class=hhead-t><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:session-goals></svg>Goals</span>
+<button class=hclose onclick=closeGoals() aria-label="Close goals">&times;</button>
+</div>
+<div id=golbody><div id=gol-pane></div></div>
+<div class=pnl-ft><span>Snomnom Organizer Tool</span><span class=app-ver>v4.0 preview</span></div>
+</div>
+<div class=cfm id=wspop style=width:min(820px,94vw);height:min(680px,86vh);display:none;flex-direction:column;overflow:hidden>
+<div class=hhead>
+<span class=hhead-t><span id=ws-ico></span>Workspace</span>
+<button class=hclose onclick=closeWs() aria-label="Close workspace">&times;</button>
+</div>
+<div id=wsbody><div class=stabs id=ws-tabs role=tablist></div><div id=ws-pane></div></div>
+<div class=pnl-ft><span>Snomnom Organizer Tool</span><span class=app-ver>v4.0 preview</span></div>
+</div>
+<div class=ov id=hov onclick=closeHelp()></div>
+<div class=cfm id=helppop style=width:min(600px,94vw);height:min(680px,86vh);display:none;flex-direction:column;overflow:hidden>
+<div class=hhead>
+<span class=hhead-t><span id=h-ico-help></span>Help</span>
+<label class=hsrch><span id=h-ico-srch></span><input id=help-q type=search placeholder="Search help" autocomplete=off spellcheck=false oninput=_helpSearch(this.value)></label>
+<button class=hclose onclick=closeHelp() aria-label="Close help">&times;</button>
+</div>
+<div id=helpbody></div>
+<div class=pnl-ft><span>Snomnom Organizer Tool</span><span class=app-ver>v4.0 preview</span></div>
+</div>
+<div class=ov id=sov onclick=tryCloseSettings()></div>
+<div class=cfm id=setpop style=width:min(580px,92vw);height:min(660px,85vh);display:none;flex-direction:column;overflow:hidden>
+<div class=sh-head style=display:flex;align-items:center;gap:6px;margin-bottom:10px>
+<span style=font-size:12.5px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px;flex-shrink:0;margin-right:4px>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=flex-shrink:0;opacity:.8 data-ic=app:shortcut-open-settings></svg>Settings</span>
+<div id=set-srch-pill style="display:flex;align-items:center;gap:3px;background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:2px 6px;transition:background .15s,border-color .15s;flex:1;min-width:0;cursor:text" onmouseenter=_setThiHover(!0) onmouseleave=_setThiHover(!1) onclick='document.getElementById("set-srch").focus()'>
+<svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:11px;height:11px;color:var(--color-text-tertiary);flex-shrink:0;pointer-events:none data-ic=app:settings-search></svg>
+<span class=srch id=set-srch contenteditable=true spellcheck=false oninput=_setSrchInput(this) onblur=_srchClean(this) role=searchbox style=font-size:11px;flex:1;min-width:0;max-width:none>
+</span>
+</div>
+<div style=display:flex;gap:4px;align-items:center;flex-shrink:0>
+<div id=prof-drop-container style="display:inline-flex;align-items:center;"></div>
+<button class=hclose onclick=tryCloseSettings() aria-label="Close settings">&times;</button>
+</div></div>
+<div id=setbody></div>
+<div class=pnl-ft><span>Snomnom Organizer Tool</span><span id=set-ver-lbl class=app-ver>v4.0 preview</span></div></div><script defer src="js/app.js?v=bbcae48626"></script>
+<script defer src="js/card.js?v=4d26a6fe0e" id=spd-js></script>
+<div id=del-cfm-ov class=ov onclick=closeDelCfm() style=display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:9996></div>
+<div id=del-cfm-pop class="cfm ask danger" style="display:none;z-index:9997" role=alertdialog aria-labelledby=del-t>
+<div class=ask-hd><span class=ask-ico><svg width=16 height=16 viewBox="0 0 24 24" fill=none data-ic=app:ui-delete></svg></span><span class=ask-tt><b id=del-t>Delete stage?</b><i>Its ranks, scores and tags go with it. Undo brings it back.</i></span></div>
+<div class=ask-name id=del-cfm-name></div>
+<div class=ask-ft><span class=ask-note>Enter deletes · Esc cancels</span><button class=btn onclick=closeDelCfm()>Cancel</button><button class="btn ask-yes" onclick=confirmDelS()><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:ui-delete></svg> Delete</button></div>
+</div>
+<div class=ov id=tov onclick=closeTimer()></div>
+<div class=cfm id=timerpop style=width:min(380px,94vw);display:none;flex-direction:column>
+<div style=display:flex;align-items:center;justify-content:space-between;margin-bottom:10px>
+<span style=font-size:12px;font-weight:500;display:flex;align-items:center>
+<svg width=12 height=12 viewBox="0 0 24 24" fill=none style=display:inline-block;vertical-align:middle;margin-right:4px;opacity:.8 data-ic=app:hourglass-button></svg>Timer</span> <button onclick=closeTimer() class=hclose aria-label=Close>&times;</button>
+</div>
+<div id=timer-display style=text-align:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--color-text-primary);font-family:var(--font-mono)>—</div>
+<div id=timer-label-display style=text-align:center;font-size:10px;color:var(--color-text-tertiary);min-height:14px;margin-top:2px;margin-bottom:6px></div>
+<div id=timer-times style="display:none;text-align:center;font-size:10px;color:var(--color-text-tertiary);margin-bottom:8px;line-height:1.6">
+<span id=timer-start-lbl></span><span style="margin:0 6px;opacity:.4">→</span><span id=timer-end-lbl></span>
+</div>
+<div style=height:.5px;background:var(--color-border-tertiary);margin-bottom:10px></div>
+<div style=font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;font-weight:500>Deadline</div>
+<div style=display:flex;align-items:center;gap:4px;margin-bottom:8px>
+<span id=tmr-dt-wrap style="display:inline-flex;align-items:center;gap:0;background:var(--color-background-primary);border:.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:3px 6px;flex:1" onfocusin='this.style.borderColor="var(--color-border-info)"' onfocusout='this.style.borderColor="var(--color-border-secondary)"'>
+<button id=tmr-cal-btn onclick=_tmrToggleCal() title="Pick date" style="background:0 0;border:none;cursor:pointer;padding:0;margin-right:4px;line-height:1;display:inline-flex;align-items:center;flex-shrink:0">
+<svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:13px;height:13px;color:var(--color-text-tertiary) onmouseover='this.style.color="var(--color-text-info)"' onmouseout='this.style.color="var(--color-text-tertiary)"' data-ic=app:pick-date></svg></button> <input id=tmr-mo type=text inputmode=numeric maxlength=2 placeholder=MM style="border:none;background:0 0;outline:0;font-family:inherit;font-size:11px;font-weight:500;color:var(--color-text-primary);text-align:center;width:20px;padding:0;-moz-appearance:textfield" oninput='_tmrDwInput(this,2,1,12,"tmr-dy")' onkeydown='_tmrDwKey(event,this,2,"tmr-dy")' onfocus=this.select() onblur=_tmrDwBlur(this,2,1,12)> <span style="font-size:11px;color:var(--color-text-tertiary);padding:0 1px;user-select:none">/</span> <input id=tmr-dy type=text inputmode=numeric maxlength=2 placeholder=DD style="border:none;background:0 0;outline:0;font-family:inherit;font-size:11px;font-weight:500;color:var(--color-text-primary);text-align:center;width:20px;padding:0;-moz-appearance:textfield" oninput='_tmrDwInput(this,2,1,31,"tmr-yr")' onkeydown='_tmrDwKey(event,this,2,"tmr-yr")' onfocus=this.select() onblur=_tmrDwBlur(this,2,1,31)> <span style="font-size:11px;color:var(--color-text-tertiary);padding:0 1px;user-select:none">/</span> <input id=tmr-yr type=text inputmode=numeric maxlength=4 placeholder=YYYY style="border:none;background:0 0;outline:0;font-family:inherit;font-size:11px;font-weight:500;color:var(--color-text-primary);text-align:center;width:36px;padding:0;-moz-appearance:textfield" oninput='_tmrDwInput(this,4,2024,2099,"tmr-h")' onkeydown='_tmrDwKey(event,this,4,"tmr-h")' onfocus=this.select() onblur=_tmrDwBlur(this,4,2024,2099)> <span style="font-size:11px;color:var(--color-text-tertiary);padding:0 3px;user-select:none">·</span> <button id=tmr-clk-btn onclick=_tmrToggleClk() title="Pick time" style="background:0 0;border:none;cursor:pointer;padding:0;margin-right:3px;line-height:1;display:inline-flex;align-items:center;flex-shrink:0">
+<svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:13px;height:13px;color:var(--color-text-tertiary) onmouseover='this.style.color="var(--color-text-info)"' onmouseout='this.style.color="var(--color-text-tertiary)"' data-ic=app:pick-time></svg></button> <input id=tmr-h type=text inputmode=numeric maxlength=2 placeholder=HH style="border:none;background:0 0;outline:0;font-family:inherit;font-size:11px;font-weight:500;color:var(--color-text-primary);text-align:center;width:20px;padding:0;-moz-appearance:textfield" oninput='_tmrDwInput(this,2,0,23,"tmr-mn")' onkeydown='_tmrDwKey(event,this,2,"tmr-mn")' onfocus=this.select() onblur=_tmrDwBlurH(this)> <span style="font-size:11px;color:var(--color-text-tertiary);padding:0 1px;user-select:none">:</span> <input id=tmr-mn type=text inputmode=numeric maxlength=2 placeholder=MM style="border:none;background:0 0;outline:0;font-family:inherit;font-size:11px;font-weight:500;color:var(--color-text-primary);text-align:center;width:20px;padding:0;-moz-appearance:textfield" oninput=_tmrDwInput(this,2,0,59,null) onkeydown=_tmrDwKey(event,this,2,null) onfocus=this.select() onblur=_tmrDwBlurM(this)> <span id=tmr-ampm-lbl style="font-size:9px;font-weight:600;color:var(--color-text-tertiary);padding:0 0 0 3px;flex-shrink:0;display:none;cursor:pointer" onclick=_tmrToggleDeadlineAmPm() title="Toggle AM/PM"></span> </span>
+<button class="btn p sm" onclick=timerSetDeadline() style="white-space:nowrap;flex-shrink:0">Set</button>
+</div>
+<div style=display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px>
+<button class=btn onclick=timerAddMin(30) style=font-size:10px>
++30m</button> <button class=btn onclick=timerAddMin(60) style=font-size:10px>+1h</button> <button class=btn onclick=timerAddMin(120) style=font-size:10px>+2h</button> <button class=btn onclick=timerAddMin(1440) style=font-size:10px>+1d</button> <button id=tmr-custom-btn onclick=_tmrToggleCustomPop() title="Custom duration" style="background:0 0;border:none;cursor:pointer;padding:0;line-height:1;display:inline-flex;align-items:center;flex-shrink:0">
+<svg viewBox="0 0 24 24" fill=none stroke-width=1.8 style=width:14px;height:14px;color:var(--color-text-tertiary) onmouseover='this.style.color="var(--color-text-info)"' onmouseout='this.style.color="var(--color-text-tertiary)"' data-ic=app:custom-duration></svg></button> <span id=tmr-custom-lbl style=font-size:10px;color:var(--color-text-tertiary)>Custom</span> <button class="btn p sm" id=tmr-custom-add onclick=timerAddCustom() style="display:none">Add</button>
+</div>
+<input id=timer-label-inp type=text maxlength=40 placeholder="Label (optional)" style="font-size:11px;background:var(--color-background-primary);color:var(--color-text-primary);border:.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:3px 5px;outline:0;font-family:inherit;width:100%;margin-bottom:10px" onkeydown="if(event.key==='Enter'){event.preventDefault();timerSetDeadline()}">
+<div style=height:.5px;background:var(--color-border-tertiary);margin-bottom:10px></div>
+<div style=display:flex;justify-content:flex-end;gap:5px>
+<button class="btn d sm" onclick=timerClear()>Clear</button>
+</div></div><script defer src="js/timer.js?v=9763409b9e"></script>
+<div class=ov id=bkmkov onclick=closeBookmarks()></div>
+<div class=cfm id=bkmkpop style=width:min(600px,94vw);height:min(620px,86vh);display:none;flex-direction:column;overflow:hidden>
+<div class=hhead>
+<span class=hhead-t><svg width=12 height=12 viewBox="0 0 24 24" fill=none data-ic=app:shortcut-open-bookmarks></svg>Bookmarks</span>
+<label class=hsrch><svg width=11 height=11 viewBox="0 0 24 24" fill=none stroke-width=1.8 data-ic=app:settings-search></svg><input id=bk-q type=search placeholder="Search bookmarks" autocomplete=off spellcheck=false></label>
+<button onclick=closeBookmarks() class=hclose aria-label=Close>&times;</button>
+</div>
+<div id=bkbody><div class=stabs id=bk-tabs role=tablist></div><div id=bk-pane><div id=bkmk-slots></div><div id=bkmk-eval style=display:none></div></div></div>
+<div class=pnl-ft><span>Snomnom Organizer Tool</span><span class=app-ver>v4.0 preview</span></div>
+</div>
+<div id=pres-exit style="display:none;position:fixed;bottom:16px;right:16px;z-index:9999;align-items:center;gap:8px;padding:6px 12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);box-shadow:0 4px 16px rgba(0,0,0,.5);font-size:11px;color:var(--color-text-tertiary);">
+<span style="display:inline-flex;align-items:center;gap:4px;opacity:0.6;">
+<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic=app:present-view></svg>Present</span>
+<span style="opacity:0.3;margin:0 2px;">·</span>
+<button onclick=_presDownloadPng() style="background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary);cursor:pointer;font-size:11px;padding:2px 8px;display:inline-flex;align-items:center;gap:4px;font-family:inherit;">
+<svg width="11" height="11" viewBox="0 0 24 24" fill="none" data-ic=app:export-png></svg>Save PNG</button>
+<button onclick=_presDownloadPdf() style="background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary);cursor:pointer;font-size:11px;padding:2px 8px;display:inline-flex;align-items:center;gap:4px;font-family:inherit;">
+<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic=app:export-pdf></svg>Save PDF</button>
+<span style="opacity:0.3;margin:0 2px;">·</span>
+<button onclick=closePresentMode() style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--color-text-tertiary);font-family:inherit;padding:2px 4px;">Esc</button>
+</div>
+<div class=tstack id=tstack></div><script defer src="js/bookmarks.js?v=48d4c8daef"></script>
+<button id=scroll-top-btn onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" aria-label="Scroll to top">
+<svg width=14 height=14 viewBox="0 0 24 24" fill=none stroke-width=2.5 data-ic=app:scroll-to-top></svg></button>
+<script defer src="js/recall.js?v=d158b0fae8"></script>
+<script defer src="js/playlist.js?v=62c72ac6b9"></script>
+<link rel=stylesheet href="css/workspace.css?v=7c20d4a6a7" id=ws-css><script defer src="js/workspace.js?v=68c9abdc6b" id=ws-js></script><style id=cur-css>html.cur-on,html.cur-on *,html.cur-on *::before,html.cur-on *::after{cursor:var(--snc,var(--snc0,auto))!important}html.cur-on input[type=range]::-webkit-slider-thumb,html.cur-on input[type=range]::-webkit-slider-runnable-track,html.cur-on input::-webkit-inner-spin-button,html.cur-on input::-webkit-outer-spin-button,html.cur-on input::-webkit-search-cancel-button,html.cur-on input::-webkit-calendar-picker-indicator{cursor:var(--snc,var(--snc0,auto))!important}html.cur-on input[type=range]::-moz-range-thumb,html.cur-on input[type=range]::-moz-range-track{cursor:var(--snc,var(--snc0,auto))!important}.snc-rip{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid var(--cc);pointer-events:none;z-index:2147483646}</style><script defer src="js/resize-quiet.js?v=0a817c8682"></script><script defer src="js/cursor.js?v=e5c635dbdf" id=cur-js></script><script defer src="js/table-fit.js?v=a893eba012"></script><script defer src="js/color.js?v=a47ba94cd3" id=cp-js></script><script defer src="js/folders.js?v=6f16242505" id=fd-js></script><style id=cp-css>#_cppop_global .cp-hd{color:var(--rn-fg)}#_cppop_global .cp-sv{position:relative;height:104px;border-radius:6px;cursor:crosshair;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--cp-h))}#_cppop_global .cp-k{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;border:1.5px solid var(--color-background-primary);box-sizing:border-box;box-shadow:0 0 0 .5px rgba(0,0,0,.35);pointer-events:none}#_cppop_global .pgx-row{margin:9px 0 2px}#_cppop_global .cp-hue{width:100%;flex:1;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)!important}#_cppop_global .icl-h{margin-top:6px}#_cppop_global .cp-sw{display:flex;flex-wrap:wrap;gap:9px;padding:3px 3px 2px}#_cppop_global .cp-sw .sct-dot.on{box-shadow:0 0 0 1.5px var(--color-background-primary),0 0 0 3px var(--c)}#_cppop_global .cp-ok-btn{--bp-bg:var(--rn-bg);--bp-fg:var(--rn-fg);--bp-br:var(--rn-bd)}</style><link rel=stylesheet href="css/folders.css?v=c3bf322b2f" id=fd-css>
+<script defer src="js/type-guard.js?v=e810dbea82" id=type-guard></script>
+<script defer src="js/datafile.js?v=96474589e9" id=data-file-js></script>
+<script defer src="js/switches.js?v=0ad1ddbc57" id=stog-js></script>
+<script defer src="js/frame-once.js?v=7df3975e16" id=frame-once></script><script defer src="js/touch-hover.js?v=246ac7c8c1"></script><script defer src="js/offline.js?v=ea561668f2"></script><script defer src="js/bookmark-sources.js?v=0e94d91611"></script>
+
+<style id=gol-css>#golbody{display:flex;flex-direction:column;min-height:0;flex:1}
+#gol-pane{position:relative;z-index:1;overflow-y:auto;overflow-x:hidden;min-height:0;flex:1;padding:1px 2px 6px;overscroll-behavior:contain}
+#ssnbar #golbtn{--tb-c:#a3e635;--bc:#a3e635}</style>
+<script defer src="js/goals.js?v=9f9f11416f" id=gol-js></script>
+
+<script defer src="js/sync.js?v=3b2a5aa25e" id=side-js></script>
+
+<script defer src="js/update-notice.js?v=b676aa0c50" id=upd-js></script>
+
+<script defer src="js/share-in.js?v=fa8fcebf60" id=share-js></script>
+
+<script defer src="js/online.js?v=5e0d0801e8" id=olk-js></script>
+
+<script defer src="js/fetch.js?v=0c56a6c041" id=fetch-js></script>
+<script defer src="js/pinch.js?v=5eeb23f226" id=pz-js></script>
+
+<div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;font:600 12px system-ui;color:#fff;background:#b4232a;padding:3px 10px;border-radius:6px">Test A</div>
