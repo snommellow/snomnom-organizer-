@@ -21,7 +21,14 @@ def stamp(m):
 h = ref.sub(stamp, h)
 keys.update(re.findall(r'snomnom_[a-z0-9_]+', h))
 kl = sorted(k.decode() if isinstance(k, bytes) else k for k in keys)
-tag = '<script id=dt-keys>window._dtKeys=' + json.dumps(kl) + '</script>'
+import subprocess, datetime
+try:
+    # build number: how many times this page has been published, counting the one being stamped now
+    n = int(subprocess.run(['git', 'rev-list', '--count', 'HEAD', '--', root], capture_output=True, text=True).stdout.strip() or 0) + 1
+except Exception:
+    n = 0
+bld = {'n': n, 'at': datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}
+tag = '<script id=dt-keys>window._dtKeys=' + json.dumps(kl) + ';window._BUILD=' + json.dumps(bld) + '</script>'
 h = re.sub(r'<script id=dt-keys>.*?</script>', '', h)
 i = re.search(r'<script (?:defer )?src="js/', h).start()
 h = h[:i] + tag + h[i:]
