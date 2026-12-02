@@ -65,3 +65,5 @@ html.no-anim #mtb tr>td{animation:none!important}
 :is(.rnchip,.ec.tg-fill,.tic.fbon,.stchip.st-total,.stchip:is(.bkc-date,.bkc-tmr,.bkc-earn),.ctag:is(.ck-prog,.ck-inc)),#mtb .tic.ti-message.fbon{background:color-mix(in srgb,var(--tgc) var(--tg-bg),var(--tg-gr));border-color:color-mix(in srgb,var(--tgc) var(--tg-bd),var(--tg-gr))}
 /* SHARED: rows held on their first frame until the table is drawn (see _rowsGo) */#mtb tr.rw-in.rw-hold,#mtb tr.rw-in.rw-hold>td{animation-play-state:paused}
 /* debug: version and build number pinned to the top right corner */#dbg-bld{position:fixed;top:6px;right:8px;z-index:9000;pointer-events:none}
+
+html.dbg-nodrift .spk-cv{animation:none!important}html.dbg-nofilt .spk-cv{filter:none!important}html.dbg-nocv .spk-cv{background-image:none!important}
