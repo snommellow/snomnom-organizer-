@@ -62,6 +62,5 @@ html.no-anim #mtb tr[data-si]{transition:none!important}
 html.no-anim #mtb tr>td{animation:none!important}
 /* ==== /SHARED: row highlight ==== */
 /* SHARED: tag fill. Every coloured tag is a solid tint of its own colour over the tag ground, with a stronger mix for the border, the same in every theme. A place only names its colour (--tgc); the strength comes from --tg-bg / --tg-bd. Add new coloured tags to this list instead of writing their own fill */
-:is(.rnchip,.tic.fbon,.stchip.st-total,.stchip:is(.bkc-date,.bkc-tmr,.bkc-earn),.ctag:is(.ck-prog,.ck-inc)),#mtb .tic.ti-message.fbon{background:color-mix(in srgb,var(--tgc) var(--tg-bg),var(--tg-gr));border-color:color-mix(in srgb,var(--tgc) var(--tg-bd),var(--tg-gr))}
+:is(.rnchip,.ec.tg-fill,.tic.fbon,.stchip.st-total,.stchip:is(.bkc-date,.bkc-tmr,.bkc-earn),.ctag:is(.ck-prog,.ck-inc)),#mtb .tic.ti-message.fbon{background:color-mix(in srgb,var(--tgc) var(--tg-bg),var(--tg-gr));border-color:color-mix(in srgb,var(--tgc) var(--tg-bd),var(--tg-gr))}
 /* SHARED: rows held on their first frame until the table is drawn (see _rowsGo) */#mtb tr.rw-in.rw-hold,#mtb tr.rw-in.rw-hold>td{animation-play-state:paused}
-/* SHARED: flat table icons (see icon-flat.js): the icon draws its shapes as one mask in its own colour */#mtb svg[data-icf]{background-color:currentColor;-webkit-mask:var(--icf) center/100% 100% no-repeat;mask:var(--icf) center/100% 100% no-repeat}
