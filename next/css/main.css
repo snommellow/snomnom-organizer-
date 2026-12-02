@@ -67,3 +67,4 @@ html.no-anim #mtb tr>td{animation:none!important}
 /* debug: version and build number pinned to the top right corner */#dbg-bld{position:fixed;top:6px;right:8px;z-index:9000;pointer-events:none}
 
 html.dbg-nodrift .spk-cv{animation:none!important}html.dbg-nofilt .spk-cv{filter:none!important}html.dbg-nocv .spk-cv{background-image:none!important}
+html.dbg-noblur #prwrap{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.dbg-nofade .sf-page{display:none!important}html.dbg-nostk #mth :is(.ses-row,.thi){position:static!important}
