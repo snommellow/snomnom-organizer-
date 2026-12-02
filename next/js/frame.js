@@ -16,6 +16,6 @@ var go=function(){requestAnimationFrame((function(){requestAnimationFrame((funct
 try{e="1"===localStorage.getItem("snomnom_no_anim")||matchMedia("(prefers-reduced-motion: reduce)").matches}catch(t){}if(e)return
 t.classList.add("intro","intro-hold")
 var rel=function(){if(!t.classList.contains("intro-hold"))return
-t.classList.remove("intro-hold"),setTimeout((function(){t.classList.remove("intro")}),1900)}
+window._introIdx&&_introIdx(1),t.classList.remove("intro-hold"),setTimeout((function(){t.classList.remove("intro"),window._introIdx&&_introIdx(0)}),1900)}
 var idle=function(){var a=performance.now(),b=a,n=0;(function f(){requestAnimationFrame((function(){var c=performance.now();n=c-b<34?n+1:0,b=c,n>=3||c-a>1200?rel():f()}))})()}
 "complete"===document.readyState?idle():addEventListener("load",idle),setTimeout(rel,3e3)}()
