@@ -2,6 +2,24 @@
 
 Every version of Snomnom Organizer Tool, newest first. Older versions can still be opened or downloaded from the [Versions](README.md#versions) table.
 
+## 3.1
+
+Goals, plus fixes and a smoother feel. [Release notes](https://github.com/snommellow/snomnom-organizer-/releases/tag/v3.1)
+
+### New
+- Goals, in the Session bar: max rank, grades and targets for this session (stages to score, checkmarks, ranked stages only). Each session and its bookmark keep their own, and new sessions start from your default
+- Help has a GitHub card with release notes for every version and older versions to open or download
+
+### Fixes
+- Folders belong to the save they were made in. Opening a save, a bookmark or a backup shows only its own folders, and Clear all removes them
+- On phones, scrolling the table sideways no longer sets off a row swipe. When the table is wider than the screen, row swipes use the number column
+
+### Smoother
+- Scrolling, hovering and opening popups do less work in the background, so the tool feels smoother on slower computers
+
+### Look
+- The row number, the feedback button and the bookmark chips use the same solid tag colours as the other tags
+
 ## 3.0.2
 
 Fixes and polish. [Release notes](https://github.com/snommellow/snomnom-organizer-/releases/tag/v3.0.2)

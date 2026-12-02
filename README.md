@@ -142,7 +142,7 @@ Clearing your browser data removes what's saved, so keep a backup.
 
 | Version | Notes |
 |---|---|
-| [**3.0.2**](https://github.com/snommellow/snomnom-organizer-/releases/latest) | Latest. Fixes and polish on top of 3.0, the full redesign with new modes, Scan, Workspace, Folders and translation. Each update is in the [changelog](CHANGELOG.md). |
+| [**3.1**](https://github.com/snommellow/snomnom-organizer-/releases/latest) | Latest. Adds Goals for each session, plus fixes and a smoother feel on top of 3.0, the full redesign with new modes, Scan, Workspace, Folders and translation. Each update is in the [changelog](CHANGELOG.md). |
 
 <details>
 <summary>Older versions</summary>
