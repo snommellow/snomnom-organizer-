@@ -41,3 +41,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}body{
 #mtb tr.rm>td{--rmF:color-mix(in srgb,var(--rmc) calc(24% * var(--hlr)),transparent);--rmT:color-mix(in srgb,var(--rmc) calc(10% * var(--hlr)),transparent);box-shadow:inset 0 1px 0 0 var(--rmF),inset 0 -1px 0 0 var(--rmF),inset 0 0 0 9999px var(--rmT)!important}
 #mtb tr.rm>td:first-child{position:relative}
 #mtb tr.rm>td:first-child::before{content:"";position:absolute;left:1px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--rmc);box-shadow:none;pointer-events:none;opacity:var(--hlr);transform:scaleY(calc(.5 + .5 * var(--hlr)))}
+/* SHARED: panel headers on narrow screens. The title and the close button stay together on the first line (x at the right edge),
+   and a search box drops to its own full-width line under them, the same in every panel */
+@media (max-width:640px){:is(.hhead,.lgh)>.hclose{order:2;margin-left:auto}:is(.hhead,.lgh)>:is(.hsrch,.lg-srch){order:4;flex:1 1 100%;max-width:none}#logpop .lgh>:is(#ldatefmt,#ltogbtn){order:3}#logpop .lgh>.lg-clr{order:1;margin-left:auto}#logpop .lgh>.lg-clr~.hclose{margin-left:0}}
