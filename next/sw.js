@@ -53,7 +53,8 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/"))) {
     // fresh from the network, but a slow network doesn't hold the page up: after 2.5 s the saved copy opens
     e.respondWith((async () => {
-      const net = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); } return res; });
+      // ask the server every time (a quick check when nothing changed), so a new version is never held back by the browser's own short-term copy
+      const net = fetch(new Request(req.url, { cache: "no-cache", credentials: "same-origin" })).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); } return res; });
       const saved = await caches.match("./");
       if (!saved) return net;
       return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(() => r(saved), 2500))]);
