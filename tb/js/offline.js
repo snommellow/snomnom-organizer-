@@ -1,1 +1,0 @@
-/* offline copy and install: only when served from the site, not when opened as a file */"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&addEventListener("load",(()=>{navigator.serviceWorker.register("sw.js").catch((()=>{}))}))
