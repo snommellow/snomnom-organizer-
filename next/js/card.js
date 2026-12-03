@@ -9,7 +9,10 @@ const _SPD_E="cubic-bezier(.32,.72,0,1)",_SPD_PIC=".snm,.srv,.rtag,.ptag,.drtag,
 const _SPD_F={k:v=>_K(v),p:v=>Math.round(v)+"%",r:v=>"#"+Math.round(v)};
 let _spdFlipMap=null;
 function _spdN(v,f){return'<span class="spd-n" data-n="'+(+v)+'" data-f="'+f+'">'+_SPD_F[f](+v)+"</span>"}
-function _spdCount(root){root.querySelectorAll(".spd-n").forEach((el,k)=>{const v=+el.dataset.n,f=_SPD_F[el.dataset.f];el.textContent=f(0);setTimeout(()=>el.isConnected&&"function"==typeof _prCount&&_prCount(el,0,v,f),180+70*k)})}
+function _spdCount(root){root.querySelectorAll(".spd-n").forEach((el,k)=>{const v=+el.dataset.n,f=_SPD_F[el.dataset.f];"function"==typeof _odoRoll?_odoRoll(el,f(v),160+90*k):(el.textContent=f(0),setTimeout(()=>el.isConnected&&"function"==typeof _prCount&&_prCount(el,0,v,f),180+70*k))})}
+/* an Extend card's strip comes alive the first time the card is really on screen: icons pop, numbers roll, the vote bar fills */
+function _spdIntroX(tr){if(tr._spdIn||"function"==typeof _animOff&&_animOff())return;tr._spdIn=1;const E="cubic-bezier(.34,1.4,.64,1)";tr.querySelectorAll(".spk-st .spk-s").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:380,delay:40*k,easing:E,fill:"backwards"}));tr.querySelectorAll(".spk-st .spk-ic").forEach((el,k)=>el.animate([{transform:"scale(.5) rotate(-14deg)"},{transform:"none"}],{duration:520,delay:80+50*k,easing:"cubic-bezier(.34,1.56,.64,1)",fill:"backwards"}));tr.querySelectorAll(".spk-st .spd-dtb > i[data-n]").forEach(b=>b.animate([{flexGrow:0},{flexGrow:+b.dataset.n}],{duration:700,delay:220,easing:_EZ.soft,fill:"backwards"}));_spdCount(tr)}
+let _spxIntroIO=null;
 const _svg=k=>'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="1.8" data-ic='+k+'></svg>';
 function _spdStats(a){const o=a.ol;if(!o)return"";const it=[];
  /* each icon and color follows the number: a new stage sprouts, a busy one burns hotter; votes turn the thumb; top ranks get trophies */
@@ -150,13 +153,13 @@ function _spxSwap(w){const E=_SPD_E,D=520,still=_spStill()||_rwOff(),SEL=".snm,.
    Object.assign(lay.style,{position:"fixed",left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",overflow:"hidden",backgroundImage:c.img,backgroundSize:"cover",backgroundPosition:_cvPosFor(c.img)});host.appendChild(lay);
    lay.animate([{left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",opacity:1},{opacity:.85,offset:.55},{left:fr.left+"px",top:fr.top+"px",width:rr.right-fr.left+"px",height:fr.height+"px",borderRadius:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"}).finished.catch(()=>0).then(()=>{--left||(host.remove(),iso&&(tw.style.isolation=""))})})}}
 function _spdPaintAll(){const rows=[...document.querySelectorAll("#mtb > tr[data-si]")].filter(r=>"none"!==r.style.display&&!r.querySelector(".spd-td"));
- _spxIO&&_spxIO.disconnect();_spxIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("spx-v",e.isIntersecting)),{rootMargin:"100% 0px"}):null;
+ _spxIO&&_spxIO.disconnect();_spxIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("spx-v",e.isIntersecting)),{rootMargin:"100% 0px"}):null;_spxIntroIO&&_spxIntroIO.disconnect();_spxIntroIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting&&(_spdIntroX(e.target),_spxIntroIO.unobserve(e.target))}),{threshold:.35}):null;
  rows.forEach(n=>{const si=+n.dataset.si,a=stages[si];if(!a)return;const tr=_spdMake(si,n,n),q=x=>tr.querySelector(x),cv=a.cv&&/^(https:|data:image\/)/.test(a.cv)?a.cv:"";
   cv&&_spdCvCol(cv,col=>{col&&tr.isConnected&&(tr.style.setProperty("--cv-c",col),tr.classList.add("cv-col"))});
   {const k=q(".spk");let raf=0,px=0,py=0;k.addEventListener("pointermove",ev=>{if(!coverTilt||"mouse"!==ev.pointerType)return;const b=k.getBoundingClientRect();px=Math.max(-1,Math.min(1,(ev.clientX-b.left)/b.width*2-1));py=Math.max(-1,Math.min(1,(ev.clientY-b.top)/b.height*2-1));raf||(raf=requestAnimationFrame(()=>{raf=0;k.classList.add("tilt");k.style.setProperty("--tx",px.toFixed(3));k.style.setProperty("--ty",py.toFixed(3))}))});k.addEventListener("pointerleave",()=>{k.style.setProperty("--tx","0");k.style.setProperty("--ty","0")})}
   q(".spk-cv").style.animationDelay=-(performance.now()%2e4)/1e3+"s";
   _spdAbOn===si&&_spdAboutShow(tr,si,!0);
-  _spxIO?_spxIO.observe(tr):tr.classList.add("spx-v")});
+  _spxIO?_spxIO.observe(tr):tr.classList.add("spx-v"),_spxIntroIO&&_spxIntroIO.observe(tr)});
  "function"==typeof _icoHydrate&&_icoHydrate(document.getElementById("mtb"));_extHdr()}
 /* Extend's header: the column labels would not line up with cards, so they go; the session line and the search line
    each run the full width instead */
