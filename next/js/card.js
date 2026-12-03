@@ -257,8 +257,8 @@ _spToggle=function(e){if(!_mNorm()||EXT&&"n"===M||document.body.classList.contai
  had?renderTable():_spPaint()};
 })();
 
-/* cover crop: each cover is looked at once, as a small copy. Its busy parts (titles, outlines, faces: strong edges and colour) decide where the crop sits, so the part worth seeing stays in view instead of a fixed spot. Remembered per picture; a picture the browser may not read keeps the usual crop. */
-const _CVF_K="snomnom_cvpos",_CVF={m:null,run:0,q:[],p:{}};
+/* cover crop: each cover is looked at once, as a small copy. The crop moves toward the picture itself (colourful detail: characters, objects) and away from titles and logos (white or black letters with hard outlines), so the art stays in view instead of a fixed spot. Remembered per picture; a picture the browser may not read keeps the usual crop. */
+const _CVF_K="snomnom_cvpos2",_CVF={m:null,run:0,q:[],p:{}};
 function _cvfMap(){if(!_CVF.m){try{_CVF.m=JSON.parse(_lsGet(_CVF_K)||"{}")||{}}catch(e){_CVF.m={}}}return _CVF.m}
 function _cvfKey(u){u=String(u||"");return u.length>240?u.slice(0,60)+"|"+u.length+"|"+u.slice(-120):u}
 function _cvfUrl(u){u=String(u||"");const m=u.match(/^url\((["']?)(.*)\1\)$/);return m?m[2]:u}
@@ -268,8 +268,8 @@ function _cvfApply(el,u){const k=_cvfKey(u),v=_cvfMap()[k];if(Array.isArray(v))r
 function _cvfCalc(u){const k=_cvfKey(u);if(_CVF.p[k])return _CVF.p[k];return _CVF.p[k]=new Promise((done=>{_CVF.q.push([u,k,done]),_cvfNext()}))}
 function _cvfNext(){if(_CVF.run>=2||!_CVF.q.length)return;const[u,k,done]=_CVF.q.shift();_CVF.run++;const end=r=>{_CVF.run--;const m=_cvfMap();m[k]=r||0;r=Array.isArray(r)?r:null;const ks=Object.keys(m);ks.length>500&&ks.slice(0,ks.length-400).forEach((x=>delete m[x]));try{_lsPut(_CVF_K,JSON.stringify(m))}catch(e){}done(r||null);setTimeout(_cvfNext,30)};const im=new Image;/^data:/.test(u)||(im.crossOrigin="anonymous");im.decoding="async";im.onload=()=>{let r=null;try{r=_cvfScan(im)||-1}catch(e){r=null}end(r)};im.onerror=()=>end(null);im.src=u}
 function _cvfScan(im){const W=72,H=Math.max(8,Math.round(W*im.naturalHeight/Math.max(1,im.naturalWidth)));const c=document.createElement("canvas");c.width=W,c.height=H;const g=c.getContext("2d",{willReadFrequently:!0});g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;/* throws for a picture the browser may not read */const L=new Float32Array(W*H),S=new Float32Array(W*H);for(let i=0;i<W*H;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);L[i]=.299*r+.587*gg+.114*b,S[i]=mx?(mx-mn)/mx:0}
- const R=new Float32Array(H),C=new Float32Array(W);let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W])+18*S[i];R[y]+=e,C[x]+=e,tot+=e}
+ /* per pixel: colourful edges are picture; grey edges that are very light or very dark are letters */const R=new Float32Array(H),C=new Float32Array(W);let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]),txt=S[i]<.25&&(L[i]>185||L[i]<70),v=txt?-1.6*e:e*(.35+S[i]);R[y]+=v,C[x]+=v,tot+=Math.abs(e)}
  if(tot<W*H*4)return null;/* a plain picture: the usual crop is fine */
- const best=(A,n,f,mid)=>{const w=Math.max(1,Math.round(n*f));if(w>=n)return 50;let s=0;for(let j=0;j<w;j++)s+=A[j];let bs=-1,bt=0;for(let t=0;t+w<=n;t++){t&&(s+=A[t+w-1]-A[t-1]);const cpos=(t+w/2)/n,sc=s*(1-.35*Math.abs(cpos-mid));sc>bs&&(bs=sc,bt=t)}return Math.round(bt/(n-w)*100)};
+ const best=(A,n,f,mid)=>{const w=Math.max(1,Math.round(n*f));if(w>=n)return 50;let s=0;for(let j=0;j<w;j++)s+=A[j];let bs=-1/0,bt=0;for(let t=0;t+w<=n;t++){t&&(s+=A[t+w-1]-A[t-1]);const cpos=(t+w/2)/n,sc=s-Math.abs(s)*.35*Math.abs(cpos-mid);sc>bs&&(bs=sc,bt=t)}return Math.round(bt/(n-w)*100)};
  /* a wide card shows about half the cover's height; a narrow one (phones) about three quarters of its width */
- return[best(C,W,.75,.5),best(R,H,.55,.4)]}
+ return[best(C,W,.75,.5),best(R,H,.55,.5)]}
