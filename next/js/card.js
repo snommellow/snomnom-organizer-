@@ -266,8 +266,8 @@ _spToggle=function(e){if(!_mNorm()||EXT&&"n"===M||document.body.classList.contai
  had?renderTable():_spPaint()};
 })();
 
-/* cover crop: each cover is looked at once, as a small copy, and how much picture each row and column holds is remembered. Colourful detail (characters, objects) counts for a spot; titles and logos, whose letters have hard outlines packed close together, count against it. Each card then places its cover from that, for its own shape: a wide card shows a thin band of the cover, a narrow one a tall slice, with a little room kept for the drift. A picture the browser may not read keeps the usual crop. */
-const _CVF_K="snomnom_cvpos4",_CVF={m:null,run:0,q:[],p:{},last:{}};
+/* cover crop: each cover is looked at once, as a small copy, and how much picture each row and column holds is remembered. Colourful detail (characters, objects) counts for a spot; light lettering with hard edges (titles, logos) counts against it. Each card then places its cover from that, for its own shape: a wide card shows a thin band of the cover, a narrow one a tall slice, with a little room kept for the drift. A picture the browser may not read keeps the usual crop. */
+const _CVF_K="snomnom_cvpos5",_CVF={m:null,run:0,q:[],p:{},last:{}};
 function _cvfMap(){if(!_CVF.m){try{_CVF.m=JSON.parse(_lsGet(_CVF_K)||"{}")||{}}catch(e){_CVF.m={}}}return _CVF.m}
 function _cvfKey(u){u=String(u||"");return u.length>240?u.slice(0,60)+"|"+u.length+"|"+u.slice(-120):u}
 function _cvfUrl(u){u=String(u||"");const m=u.match(/^url\((["']?)(.*)\1\)$/);return m?m[2]:u}
@@ -278,7 +278,7 @@ function _cvfApply(el,u){const k=_cvfKey(u),v=_cvfMap()[k];if(v&&v.R)return void
 function _cvfCalc(u){const k=_cvfKey(u);if(_CVF.p[k])return _CVF.p[k];return _CVF.p[k]=new Promise((done=>{_CVF.q.push([u,k,done]),_cvfNext()}))}
 function _cvfNext(){if(_CVF.run>=2||!_CVF.q.length)return;const[u,k,done]=_CVF.q.shift();_CVF.run++;const end=r=>{_CVF.run--;const m=_cvfMap();m[k]=r||0;r=r&&r.R?r:null;const ks=Object.keys(m);ks.length>400&&ks.slice(0,ks.length-300).forEach((x=>delete m[x]));try{_lsPut(_CVF_K,JSON.stringify(m))}catch(e){}done(r);setTimeout(_cvfNext,30)};const im=new Image;/^data:/.test(u)||(im.crossOrigin="anonymous");im.decoding="async";im.onload=()=>{let r=null;try{r=_cvfScan(im)||-1}catch(e){r=null}end(r)};im.onerror=()=>end(null);im.src=u}
 function _cvfScan(im){const W=72,H=Math.max(8,Math.round(W*im.naturalHeight/Math.max(1,im.naturalWidth)));const c=document.createElement("canvas");c.width=W,c.height=H;const g=c.getContext("2d",{willReadFrequently:!0});g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;/* throws for a picture the browser may not read */const L=new Float32Array(W*H),S=new Float32Array(W*H);for(let i=0;i<W*H;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);L[i]=.299*r+.587*gg+.114*b,S[i]=mx?(mx-mn)/mx:0}
- /* per pixel: edges count, more where colourful; very sharp edges count against: lettering has hard outlines packed close, drawn art mostly softer ones */const R=new Array(H).fill(0),C=new Array(W).fill(0);let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]),v=e>140?-.9*e:e*(.45+S[i]);R[y]+=v,C[x]+=v,tot+=e}
+ /* per pixel: edges count, more where colourful; edges in light grey-white (lettering) count against */const R=new Array(H).fill(0),C=new Array(W).fill(0);let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]),txt=S[i]<.18&&L[i]>195,v=txt?-1.4*e:e*(.45+S[i]);R[y]+=v,C[x]+=v,tot+=e}
  if(tot<W*H*4)return null;/* a plain picture: the usual crop is fine */
  return{a:Math.round(im.naturalWidth/im.naturalHeight*1e3)/1e3,R:R.map(v=>Math.round(v/10)),C:C.map(v=>Math.round(v/10))}}
 
