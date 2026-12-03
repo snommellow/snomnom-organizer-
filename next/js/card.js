@@ -264,6 +264,7 @@ _spToggle=function(e){if(!_mNorm()||EXT&&"n"===M||document.body.classList.contai
  _spTipOff();"undefined"!=typeof _ftt&&_ftt.hide();"function"==typeof clsAllPops&&clsAllPops();
  const had=document.querySelector("#mtb > tr.sp-dtr");_spdFlipMap=!_spStill()?_spdSnap():null;_spSi=e;_spFresh=!0;
  had?renderTable():_spPaint()};
+/* the Opening briefing shows the same stats line */window._spdStats=_spdStats;
 })();
 
 /* cover crop: each cover is looked at once, as a small copy, and how much picture each row and column holds is remembered. Colourful detail (characters, objects) counts for a spot; rows of title lettering (bright letters with dark outlines) are kept out of view. Each card then places its cover from that, for its own shape: a wide card shows a thin band of the cover, a narrow one a tall slice, with a little room kept for the drift. A picture the browser may not read keeps the usual crop. */
