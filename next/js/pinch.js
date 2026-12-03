@@ -1,7 +1,7 @@
 /* Phones open the page like the desktop: shrunk (panels and table together) so the whole table fits across the screen,
    and it fits again as the table grows. Two fingers pinch it up to normal size and back; past normal size the phone's own
    zoom takes over. Once you pinch, your size is kept for the visit. The bars fixed to the screen keep their size. */
-(()=>{if(!matchMedia("(pointer:coarse)").matches)return;let z=1,z0=1,d0=0,on=!1,man=0;
+/* switched off for now: the feature is being reworked; the phone's own zoom works as usual */(()=>{if(!0)return;if(!matchMedia("(pointer:coarse)").matches)return;let z=1,z0=1,d0=0,on=!1,man=0;
  const els=()=>[...document.body.children].filter(e=>"SCRIPT"!==e.tagName&&"fixed"!==getComputedStyle(e).position);
  const minZ=()=>{const t=document.getElementById("mt");if(!t)return 1;const w=t.getBoundingClientRect().width/z+48;return Math.min(1,Math.max(.3,innerWidth/w))};
  /* a button in the corner switches between the two: "Normal size" while fitted, "Fit to screen" at normal size when the table is wider than the screen */
