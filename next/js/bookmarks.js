@@ -158,7 +158,7 @@ function _bkmkExtraChips(t){let e="";if(bkmkTimer){const a=_bkmkTimerLeft(t);a&&
 function _bkmkRender(){requestAnimationFrame((()=>_xEdges(document.getElementById("bkmk-slots"))));_bkmkMigrateOldSlots()
 const t=document.getElementById("bkmk-slots")
 if(!t)return
-const e=typeof autoSaveEnabled!=="undefined"&&autoSaveEnabled?_bkmkActiveSlotId||"auto":null
+const e=typeof autoSaveEnabled!=="undefined"&&autoSaveEnabled?_bkmkToSheet()?"sheet":_bkmkActiveSlotId||"auto":null
 const n=`<span data-bkmk-tip="Auto-saving" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--color-text-success);flex-shrink:0;"></span>`
 let o=null
 try{const t=_lsGet(BKMK_KEYS[0])
@@ -240,7 +240,8 @@ var n=_bkmkAutoLabel(e+1)
 const m=document.getElementById("te"),q=m?m.textContent.trim():sessionName||""
 if(n===t[e].label&&q===(t[e].session||""))return
 t[e].label=n,t[e].session=q
-_bkmkSaveSlotsArr(t),_bkmkPanelOpen()&&_bkmkRender()}catch(t){}}function _bkmkAutoTick(){if(!autoSaveEnabled)return
+_bkmkSaveSlotsArr(t),_bkmkPanelOpen()&&_bkmkRender()}catch(t){}}/* while the table is a tab of the evaluation sheet, auto-saves go to that tab only; the Auto slot and Mine bookmarks wait */function _bkmkToSheet(){try{return"function"==typeof _evLink&&!!_evLink()&&stages.some((s=>s&&s.evRow))}catch(e){return!1}}
+function _bkmkAutoTick(){if(!autoSaveEnabled||_bkmkToSheet())return
 if(_bkmkActiveSlotId&&_bkmkActiveSlotId!=="auto"){if(_bkmkAutoOverwriteSlotQuiet(_bkmkActiveSlotId))return
 _bkmkActiveSlotId="auto"}if(!stages.length)return
 const t=_bkmkStateSig(_getState())
