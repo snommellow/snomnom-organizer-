@@ -85,7 +85,7 @@ function _spdAboutHide(tr){const box=tr.querySelector(".spk");[".spk-shots",".sp
 function _spdAboutToggle(tr,si){tr.querySelector(".spk").classList.contains("ab-on")?(_spdAbOn=null,_spdAboutHide(tr)):(_spdAbOn=si,_spdAboutShow(tr,si))}
 function _spdGlow(tr){const W=tr.closest(".tw-inner"),k=tr.querySelector(".spk");if(!W||!k)return;let g=W.querySelector(":scope>.spk-glow");const nw=!g;
  if(nw){g=document.createElement("div");g.className="spk-glow";g.innerHTML='<i class="spk-gl"></i>';g.setAttribute("aria-hidden","true");W.insertBefore(g,W.firstChild)}clearTimeout(g._t);g._tr=tr;g.classList.toggle("cv-ld",tr.classList.contains("cv-ld"));
- const img=getComputedStyle(tr).getPropertyValue("--sp-img").trim(),c=getComputedStyle(tr).getPropertyValue("--sp-c").trim();g.classList.toggle("cv",!!img&&tr.classList.contains("has-cv"));img&&g.style.setProperty("--g-img",img);c&&g.style.setProperty("--sp-c",c);
+ const img=getComputedStyle(tr).getPropertyValue("--sp-img").trim(),c=getComputedStyle(tr).getPropertyValue("--sp-c").trim();g.classList.toggle("cv",!!img&&tr.classList.contains("has-cv"));img&&g.style.setProperty("--g-img",img);["--cv-x","--cv-y"].forEach(k=>{const v=tr.style.getPropertyValue(k);v?g.style.setProperty(k,v):g.style.removeProperty(k)});c&&g.style.setProperty("--sp-c",c);
  const at=()=>{if(!g._tr||!g._tr.isConnected)return;const a=g._tr.querySelector(".spk").getBoundingClientRect(),b=W.getBoundingClientRect(),T=document.getElementById("mt").getBoundingClientRect();let t=a.top-40,bt=a.bottom+40;document.querySelectorAll("#mtb > tr.spk-near").forEach(e=>{const x=e.getBoundingClientRect();t=Math.min(t,x.top);bt=Math.max(bt,x.bottom)});const h=Math.max(1,bt-t),gl=g.firstChild;
   /* the layer spans the table across the nearby rows; the light fades to nothing at its top and bottom edge */
   g.style.left=(T.left-b.left)+"px";g.style.top=(t-b.top)+"px";g.style.width=T.width+"px";g.style.height=h+"px";
@@ -141,7 +141,7 @@ function _spxSwap(w){const E=_SPD_E,D=520,still=_spStill()||_rwOff(),SEL=".snm,.
    r.querySelectorAll(".spk-s,.spk-tl>*").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:110+22*k,easing:E,fill:"backwards"}))}});
  if(!w&&cov.length){const host=document.createElement("div");host.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:0";document.body.appendChild(host);const tw=document.querySelector(".tw-inner")||document.body,iso=!tw.style.isolation;iso&&(tw.style.isolation="isolate");let left=cov.length;
   cov.forEach(c=>{const row=document.querySelector('#mtb > tr[data-si="'+c.si+'"]');if(!row){left--;return}const fr=row.getBoundingClientRect(),td=row.querySelector("td.tds")||row.querySelector("td"),rr=(td||row).getBoundingClientRect(),lay=document.createElement("div");
-   Object.assign(lay.style,{position:"fixed",left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",overflow:"hidden",backgroundImage:c.img,backgroundSize:"cover",backgroundPosition:"center 30%"});host.appendChild(lay);
+   Object.assign(lay.style,{position:"fixed",left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",overflow:"hidden",backgroundImage:c.img,backgroundSize:"cover",backgroundPosition:_cvPosFor(c.img)});host.appendChild(lay);
    lay.animate([{left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",opacity:1},{opacity:.85,offset:.55},{left:fr.left+"px",top:fr.top+"px",width:rr.right-fr.left+"px",height:fr.height+"px",borderRadius:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"}).finished.catch(()=>0).then(()=>{--left||(host.remove(),iso&&(tw.style.isolation=""))})})}}
 function _spdPaintAll(){const rows=[...document.querySelectorAll("#mtb > tr[data-si]")].filter(r=>"none"!==r.style.display&&!r.querySelector(".spd-td"));
  _spxIO&&_spxIO.disconnect();_spxIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("spx-v",e.isIntersecting)),{rootMargin:"100% 0px"}):null;
@@ -160,7 +160,7 @@ function _spdMake(si,n,host){const a=stages[si];
  const cols=[...n.children].reduce((t,c)=>t+("none"===c.style.display?0:c.colSpan||1),0);
  const cv=a.cv&&/^(https:|data:image\/)/.test(a.cv)?a.cv:"";
  const tr=host||document.createElement("tr");host?(tr.classList.add("spk-tr","spx"),tr.classList.toggle("has-cv",!!cv)):tr.className="sp-dtr spk-tr"+(cv?" has-cv":"");tr.dataset.for=si;tr.style.setProperty("--sp-c",_spMood(a));
- cv&&tr.style.setProperty("--sp-img",'url("'+cv.replace(/["\\\s]/g,encodeURIComponent)+'")');
+ cv&&tr.style.setProperty("--sp-img",'url("'+cv.replace(/["\\\s]/g,encodeURIComponent)+'")');cv&&_cvfApply(tr,cv);
  /* the cover fades in once it has loaded instead of popping in; an image already loaded shows at once, so redraws never flash */
  if(cv){const im=_spdImg[cv]||(_spdImg[cv]=Object.assign(new Image,{decoding:"async",src:cv}));const ok=()=>{tr.classList.add("cv-ld");const g=document.querySelector(".tw-inner>.spk-glow");g&&g._tr===tr&&g.classList.add("cv-ld")};im.complete?ok():(im.addEventListener("load",ok,{once:!0}),im.addEventListener("error",ok,{once:!0}))}
  const _td='<td class="spd-td" colspan="'+Math.max(1,cols)+'"><div class="spk"><div class="spk-cv"></div><div class="spk-rn"></div><div class="spk-tl"></div><div class="spk-tt"><div class="spk-nm"></div><div class="spk-id"></div></div><div class="spk-st"><span class="spk-a"></span><span class="spk-sep"></span><span class="spk-ss"></span><span class="spk-r"><span class="spk-stt"></span><span class="spk-sc"></span><button type="button" class="hclose spk-abb" aria-label="About this stage" aria-pressed="false">'+_svg("ext:book")+'</button></span></div><div class="spk-ab" aria-live="polite"><div class="spk-abt"></div><div class="spk-rc"><div class="spk-shots"></div><div class="spk-bub"></div></div></div></div></td>';host?tr.insertAdjacentHTML("beforeend",_td):tr.innerHTML=_td;
@@ -246,7 +246,7 @@ _spClose=function(done){"function"==typeof clsAllPops&&clsAllPops();_spTipOff();
   else el.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:D,easing:"ease-out"})});
  /* the cover: a plain layer behind the row that shrinks from the card to the row's cover strip */
  const tds=row.querySelector("td.tds")||row.querySelector("td"),rr=(tds||row).getBoundingClientRect(),fr=row.getBoundingClientRect();
- const lay=document.createElement("div");lay.className="spk-morph";Object.assign(lay.style,{position:"fixed",left:br.left+"px",top:br.top+"px",width:br.width+"px",height:br.height+"px",borderRadius:"12px",overflow:"hidden",pointerEvents:"none",zIndex:"0",backgroundImage:"none"!==img?img:bgb,backgroundSize:"cover",backgroundPosition:"center 30%"});
+ const lay=document.createElement("div");lay.className="spk-morph";Object.assign(lay.style,{position:"fixed",left:br.left+"px",top:br.top+"px",width:br.width+"px",height:br.height+"px",borderRadius:"12px",overflow:"hidden",pointerEvents:"none",zIndex:"0",backgroundImage:"none"!==img?img:bgb,backgroundSize:"cover",backgroundPosition:_cvPosFor(img)});
  document.body.appendChild(lay);const tw=row.closest(".tw-inner,.tw")||document.body;tw.style.isolation||(tw.dataset.spIso=1,tw.style.isolation="isolate");
  row.style.position="relative";row.style.zIndex="1";
  const a=lay.animate([{left:br.left+"px",top:br.top+"px",width:br.width+"px",height:br.height+"px",borderRadius:"12px",opacity:1},{opacity:.85,offset:.55},{left:fr.left+"px",top:fr.top+"px",width:rr.right-fr.left+"px",height:fr.height+"px",borderRadius:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"});
@@ -256,3 +256,20 @@ _spToggle=function(e){if(!_mNorm()||EXT&&"n"===M||document.body.classList.contai
  const had=document.querySelector("#mtb > tr.sp-dtr");_spdFlipMap=!_spStill()?_spdSnap():null;_spSi=e;_spFresh=!0;
  had?renderTable():_spPaint()};
 })();
+
+/* cover crop: each cover is looked at once, as a small copy. Its busy parts (titles, outlines, faces: strong edges and colour) decide where the crop sits, so the part worth seeing stays in view instead of a fixed spot. Remembered per picture; a picture the browser may not read keeps the usual crop. */
+const _CVF_K="snomnom_cvpos",_CVF={m:null,run:0,q:[],p:{}};
+function _cvfMap(){if(!_CVF.m){try{_CVF.m=JSON.parse(_lsGet(_CVF_K)||"{}")||{}}catch(e){_CVF.m={}}}return _CVF.m}
+function _cvfKey(u){u=String(u||"");return u.length>240?u.slice(0,60)+"|"+u.length+"|"+u.slice(-120):u}
+function _cvfUrl(u){u=String(u||"");const m=u.match(/^url\((["']?)(.*)\1\)$/);return m?m[2]:u}
+function _cvPosFor(u){const v=u&&_cvfMap()[_cvfKey(_cvfUrl(u))];return v?v[0]+"% "+v[1]+"%":"50% 30%"}
+function _cvfSet(el,v){el.style.setProperty("--cv-x",v[0]+"%"),el.style.setProperty("--cv-y",v[1]+"%")}
+function _cvfApply(el,u){const k=_cvfKey(u),v=_cvfMap()[k];if(v)return void _cvfSet(el,v);if(0===v)return;_cvfCalc(u).then((r=>{r&&el.isConnected&&_cvfSet(el,r)}))}
+function _cvfCalc(u){const k=_cvfKey(u);if(_CVF.p[k])return _CVF.p[k];return _CVF.p[k]=new Promise((done=>{_CVF.q.push([u,k,done]),_cvfNext()}))}
+function _cvfNext(){if(_CVF.run>=2||!_CVF.q.length)return;const[u,k,done]=_CVF.q.shift();_CVF.run++;const end=r=>{_CVF.run--;const m=_cvfMap();m[k]=r||0;const ks=Object.keys(m);ks.length>500&&ks.slice(0,ks.length-400).forEach((x=>delete m[x]));try{_lsPut(_CVF_K,JSON.stringify(m))}catch(e){}done(r||null);setTimeout(_cvfNext,30)};const im=new Image;/^data:/.test(u)||(im.crossOrigin="anonymous");im.decoding="async";im.onload=()=>{let r=null;try{r=_cvfScan(im)}catch(e){r=null}end(r)};im.onerror=()=>end(null);im.src=u}
+function _cvfScan(im){const W=72,H=Math.max(8,Math.round(W*im.naturalHeight/Math.max(1,im.naturalWidth)));const c=document.createElement("canvas");c.width=W,c.height=H;const g=c.getContext("2d",{willReadFrequently:!0});g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;/* throws for a picture the browser may not read */const L=new Float32Array(W*H),S=new Float32Array(W*H);for(let i=0;i<W*H;i++){const r=d[4*i],gg=d[4*i+1],b=d[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);L[i]=.299*r+.587*gg+.114*b,S[i]=mx?(mx-mn)/mx:0}
+ const R=new Float32Array(H),C=new Float32Array(W);let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W])+18*S[i];R[y]+=e,C[x]+=e,tot+=e}
+ if(tot<W*H*4)return null;/* a plain picture: the usual crop is fine */
+ const best=(A,n,f,mid)=>{const w=Math.max(1,Math.round(n*f));if(w>=n)return 50;let s=0;for(let j=0;j<w;j++)s+=A[j];let bs=-1,bt=0;for(let t=0;t+w<=n;t++){t&&(s+=A[t+w-1]-A[t-1]);const cpos=(t+w/2)/n,sc=s*(1-.35*Math.abs(cpos-mid));sc>bs&&(bs=sc,bt=t)}return Math.round(bt/(n-w)*100)};
+ /* a wide card shows about half the cover's height; a narrow one (phones) about three quarters of its width */
+ return[best(C,W,.75,.5),best(R,H,.55,.4)]}
