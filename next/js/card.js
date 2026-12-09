@@ -126,18 +126,16 @@ let _spxIO=null,_spxW=0;window._spxSwap=w=>_spxSwap(w);
 /* Normal <-> Extend: every stage on screen opens into its card (or folds back into its row) the same way a single card
    opens and closes: the row's parts glide between their two places, the cover grows out of the row or shrinks into it,
    and the rows below follow. Rows off screen just switch. */
-function _spxSwap(w){const E=_SPD_E,D=520,still=_spStill()||_rwOff(),SEL=".snm,.srv,.ictag,.trtag,.rtag,.ptag,.drtag,.grtag,.ntd,.pgp,.ctag,.rnchip,.tl-b,.ec",vis=r=>{const b=r.getBoundingClientRect();return b.height&&b.bottom>-80&&b.top<innerHeight+80};
+function _spxSwap(w){const E=_SPD_E,D=_DUR.slow,still=_spStill()||_rwOff(),SEL=".snm,.srv,.ictag,.trtag,.rtag,.ptag,.drtag,.grtag,.ntd,.pgp,.ctag,.rnchip,.tl-b,.ec",vis=r=>{const b=r.getBoundingClientRect();return b.height&&b.bottom>-80&&b.top<innerHeight+80};
  const k0=el=>[...el.classList].filter(x=>!/^(pic|on|em|nv|wait)$/.test(x)).sort().join("."),key=(el,n)=>{const c=el.closest("[id^=td-]");return c&&el.matches(".ec")?"#"+c.id:k0(el)+"@"+n};
  const old=new Map,hgt=new Map,cov=[];
  still||document.querySelectorAll("#mtb > tr[data-si]").forEach(r=>{if(!vis(r))return;const si=r.dataset.si,cnt={};hgt.set(si,r.getBoundingClientRect().height);r.querySelectorAll(SEL).forEach(el=>{const k=k0(el);cnt[k]=(cnt[k]||0)+1;const b=el.getBoundingClientRect();b.width&&old.set(si+"|"+key(el,cnt[k]),b)});
   if(!w){const box=r.querySelector(".spk");if(box){const c=box.querySelector(".spk-cv"),im=c?getComputedStyle(c).backgroundImage:"none";cov.push({si:si,br:box.getBoundingClientRect(),img:im&&"none"!==im?im:getComputedStyle(box).backgroundImage})}}});
- const snap=still?null:_spdSnap(),ft=document.getElementById("stats-tfoot"),ft0=!still&&ft&&ft.getClientRects().length?ft.getBoundingClientRect().top:null,twb=document.querySelector(".tw"),tw0=!still&&twb?twb.getBoundingClientRect().height:0;
+ const snap=still?null:_spdSnap(),ft=document.getElementById("stats-tfoot"),ft0=!still&&ft&&ft.getClientRects().length?ft.getBoundingClientRect().top:null;
  EXT=w;_spSi=null;_spdAbOn=null;updM();updSB();if(!_cWManual)cW=null;const y=scrollY;renderTable();Math.abs(scrollY-y)>1&&scrollTo(0,y);
  if(still)return;
  ft&&ft.getAnimations().forEach(x=>x.cancel());snap&&_spdFlip(snap,E,D);if(ft&&null!=ft0){const d=ft0-ft.getBoundingClientRect().top;Math.abs(d)>.5&&ft.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:D,easing:E})}
  const hd=document.getElementById("mth");hd&&hd.animate([{opacity:.15},{opacity:1}],{duration:D*.8,easing:"ease-out"});
- /* the table's card grows or shrinks with its rows instead of jumping */
- if(twb&&tw0){const h1=twb.getBoundingClientRect().height;if(Math.abs(h1-tw0)>2){const ov=twb.style.overflow;twb.style.overflow="clip";const an=twb.animate([{height:tw0+"px"},{height:h1+"px"}],{duration:D,easing:E}),dn=()=>{twb.style.overflow=ov};an.onfinish=dn;an.oncancel=dn}}
  /* a part that sits inline cannot be moved by transform; it glides as a box for the length of the morph */
  const fl=(el,kf,o)=>{const inl="inline"===getComputedStyle(el).display;inl&&(el.style.display="inline-block");const an=el.animate(kf,o);inl&&an.finished.catch(()=>0).then(()=>{el.style.display=""})};
  document.querySelectorAll("#mtb > tr[data-si]").forEach(r=>{if(!vis(r))return;const si=r.dataset.si,cnt={};
@@ -146,12 +144,12 @@ function _spxSwap(w){const E=_SPD_E,D=520,still=_spStill()||_rwOff(),SEL=".snm,.
    else el.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:D,easing:"ease-out"})});
   if(w){const box=r.querySelector(".spk"),h0=hgt.get(si);if(!box||null==h0)return;const H=box.getBoundingClientRect().height;
    box.animate([{clipPath:"inset(0 0 "+Math.max(0,H-h0)+"px 0 round 0)",opacity:.6},{clipPath:"inset(0 0 0px 0 round 0)",opacity:1}],{duration:D,easing:E});
-   const c=box.querySelector(".spk-cv");c&&(c.animate([{opacity:0},{opacity:1}],{duration:D+140,easing:E}),c.animate([{transform:"scale(1.06)"},{transform:"none"}],{duration:D+140,easing:E,composite:"add"}));
-   r.querySelectorAll(".spk-s,.spk-tl>*").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:110+22*k,easing:E,fill:"backwards"}))}});
+   const c=box.querySelector(".spk-cv");c&&(c.animate([{opacity:0},{opacity:1}],{duration:D,easing:E}),c.animate([{transform:"scale(1.06)"},{transform:"none"}],{duration:D,easing:E,composite:"add"}));
+   r.querySelectorAll(".spk-s,.spk-tl>*").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:_DUR.base,delay:40+8*Math.min(k,12),easing:E,fill:"backwards"}))}});
  if(!w&&cov.length){const host=document.createElement("div");host.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:0";document.body.appendChild(host);const tw=document.querySelector(".tw-inner")||document.body,iso=!tw.style.isolation;iso&&(tw.style.isolation="isolate");let left=cov.length;
   cov.forEach(c=>{const row=document.querySelector('#mtb > tr[data-si="'+c.si+'"]');if(!row){left--;return}const fr=row.getBoundingClientRect(),td=row.querySelector("td.tds")||row.querySelector("td"),rr=(td||row).getBoundingClientRect(),lay=document.createElement("div");
    Object.assign(lay.style,{position:"fixed",left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",overflow:"hidden",backgroundImage:c.img,backgroundSize:"cover",backgroundPosition:_cvPosFor(c.img)});host.appendChild(lay);
-   lay.animate([{left:c.br.left+"px",top:c.br.top+"px",width:c.br.width+"px",height:c.br.height+"px",borderRadius:"12px",opacity:1},{opacity:.85,offset:.55},{left:fr.left+"px",top:fr.top+"px",width:rr.right-fr.left+"px",height:fr.height+"px",borderRadius:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"}).finished.catch(()=>0).then(()=>{--left||(host.remove(),iso&&(tw.style.isolation=""))})})}}
+   lay.animate([{transform:"none",transformOrigin:"0 0",opacity:1},{opacity:.85,offset:.55},{transform:"translate("+(fr.left-c.br.left)+"px,"+(fr.top-c.br.top)+"px) scale("+(rr.right-fr.left)/c.br.width+","+fr.height/c.br.height+")",transformOrigin:"0 0",opacity:0}],{duration:D,easing:E,fill:"forwards"}).finished.catch(()=>0).then(()=>{--left||(host.remove(),iso&&(tw.style.isolation=""))})})}}
 function _spdPaintAll(){const rows=[...document.querySelectorAll("#mtb > tr[data-si]")].filter(r=>"none"!==r.style.display&&!r.querySelector(".spd-td"));
  _spxIO&&_spxIO.disconnect();_spxIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("spx-v",e.isIntersecting)),{rootMargin:"100% 0px"}):null;_spxIntroIO&&_spxIntroIO.disconnect();_spxIntroIO="undefined"!=typeof IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting&&(_spdIntroX(e.target),_spxIntroIO.unobserve(e.target))}),{threshold:.35}):null;
  rows.forEach(n=>{const si=+n.dataset.si,a=stages[si];if(!a)return;const tr=_spdMake(si,n,n),q=x=>tr.querySelector(x),cv=a.cv&&/^(https:|data:image\/)/.test(a.cv)?a.cv:"";
@@ -219,17 +217,17 @@ _spPaint=function(){
  _spdGlow(tr);
  cv&&_spdCvCol(cv,col=>{if(!col||!tr.isConnected)return;tr.style.setProperty("--cv-c",col);tr.classList.add("cv-col")});
  {const k=q(".spk");let raf=0,px=0,py=0;k.addEventListener("pointermove",ev=>{if(!coverTilt||"mouse"!==ev.pointerType)return;const b=k.getBoundingClientRect();px=Math.max(-1,Math.min(1,(ev.clientX-b.left)/b.width*2-1));py=Math.max(-1,Math.min(1,(ev.clientY-b.top)/b.height*2-1));raf||(raf=requestAnimationFrame(()=>{raf=0;k.classList.add("tilt");k.style.setProperty("--tx",px.toFixed(3));k.style.setProperty("--ty",py.toFixed(3))}))});k.addEventListener("pointerleave",()=>{k.style.setProperty("--tx","0");k.style.setProperty("--ty","0")})}
- /* the number leaves the row from exactly where it was and glides with the card into its place in the card (measured on screen, so it holds at any zoom) */{const at=tr._rnAt,rn=q(".spk-rn"),rc=rn&&rn.querySelector(".rnchip");if(at&&rn&&rc&&fresh&&!_spStill()&&rn.animate){const T=tr.getBoundingClientRect(),c=rc.getBoundingClientRect(),dx=at[0].left-c.left,dy=at[0].top-at[1].top+T.top-c.top,z=rc.offsetWidth?c.width/rc.offsetWidth||1:1;(Math.abs(dx)>.3||Math.abs(dy)>.3)&&rn.animate([{translate:dx/z+"px "+dy/z+"px"},{translate:"0 0"}],{duration:540,easing:_SPD_E})}}delete tr._rnAt
+ /* the number leaves the row from exactly where it was and glides with the card into its place in the card (measured on screen, so it holds at any zoom) */{const at=tr._rnAt,rn=q(".spk-rn"),rc=rn&&rn.querySelector(".rnchip");if(at&&rn&&rc&&fresh&&!_spStill()&&rn.animate){const T=tr.getBoundingClientRect(),c=rc.getBoundingClientRect(),dx=at[0].left-c.left,dy=at[0].top-at[1].top+T.top-c.top,z=rc.offsetWidth?c.width/rc.offsetWidth||1:1;(Math.abs(dx)>.3||Math.abs(dy)>.3)&&rn.animate([{translate:dx/z+"px "+dy/z+"px"},{translate:"0 0"}],{duration:_DUR.slow,easing:_SPD_E})}}delete tr._rnAt
  "function"==typeof _icoHydrate&&_icoHydrate(tr);
  /* the drift continues across redraws instead of restarting */
  q(".spk-cv").style.animationDelay=-(performance.now()%2e4)/1e3+"s";
  const crl=()=>{"function"==typeof _crLayout&&_crLayout()};
  _spdAbOn===si&&!fresh?_spdAboutShow(tr,si,!0):_spdAbOn!==si&&(_spdAbOn=null);
- if(fresh&&!_spStill()&&tr.animate){const box=q(".spk"),H=box.getBoundingClientRect().height,E=_SPD_E,D=540;
+ if(fresh&&!_spStill()&&tr.animate){const box=q(".spk"),H=box.getBoundingClientRect().height,E=_SPD_E,D=_DUR.slow;
   _spdFlipMap?_spdFlip(_spdFlipMap,E,D):_spdBelow(tr).forEach(r=>r.animate([{transform:"translateY("+(rowH-H)+"px)"},{transform:"none"}],{duration:D,easing:E}));_spdFlipMap=null;
   box.animate([{clipPath:"inset(0 0 "+Math.max(0,H-rowH)+"px 0 round 0)",opacity:.6},{clipPath:"inset(0 0 0px 0 round 0)",opacity:1}],{duration:D,easing:E});
-  q(".spk-cv").animate([{opacity:0},{opacity:1}],{duration:D+140,easing:E});q(".spk-cv").animate([{transform:"scale(1.06)"},{transform:"none"}],{duration:D+140,easing:E,composite:"add"});
-  tr.querySelectorAll(".spk-nm,.spk-id,.spk-a>*,.spk-s,.spk-stt>*,.spk-sc>*,.spk-tl>*").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:110+22*k,easing:E,fill:"backwards"}));
+  q(".spk-cv").animate([{opacity:0},{opacity:1}],{duration:D,easing:E});q(".spk-cv").animate([{transform:"scale(1.06)"},{transform:"none"}],{duration:D,easing:E,composite:"add"});
+  tr.querySelectorAll(".spk-nm,.spk-id,.spk-a>*,.spk-s,.spk-stt>*,.spk-sc>*,.spk-tl>*").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:_DUR.base,delay:40+8*Math.min(k,12),easing:E,fill:"backwards"}));
   tr.querySelectorAll(".spd-dtb > i[data-n]").forEach(b=>b.animate([{flexGrow:0},{flexGrow:+b.dataset.n}],{duration:700,delay:300,easing:_EZ.soft,fill:"backwards"}));
   tr.querySelectorAll(".spk-ic").forEach((el,k)=>el.animate([{transform:"scale(.6) rotate(-12deg)"},{transform:"none"}],{duration:520,delay:180+70*k,easing:"cubic-bezier(.34,1.56,.64,1)",fill:"backwards"}));
   _spdCount(tr);
@@ -241,7 +239,7 @@ _spClose=function(done){"function"==typeof clsAllPops&&clsAllPops();_spTipOff();
  if(!box||_spStill()||!box.animate){end();return void(done&&done())}if(tr._closing)return;tr._closing=1;
  /* a real morph: each part of the row glides from its place in the card to its place in the row, the cover shrinks into the
     row's own cover strip, and the rows and footer below glide up. The row is never empty. */
- const E=_SPD_E,D=520,si=tr.dataset.for,SEL=".snm,.srv,.ictag,.trtag,.rtag,.ptag,.drtag,.grtag,.ntd,.pgp,.ctag,.rnchip,.tl-b,.ec";
+ const E=_SPD_E,D=_DUR.slow,si=tr.dataset.for,SEL=".snm,.srv,.ictag,.trtag,.rtag,.ptag,.drtag,.grtag,.ntd,.pgp,.ctag,.rnchip,.tl-b,.ec";
  const key=(el,n)=>{const c=el.closest("[id^=td-]");return c&&el.matches(".ec")?"#"+c.id:[...el.classList].filter(x=>!/^(pic|on|em|nv|wait)$/.test(x)).sort().join(".")+"@"+n};
  const old=new Map,cnt={};tr.querySelectorAll(SEL).forEach(el=>{const k0=[...el.classList].filter(x=>!/^(pic|on|em|nv|wait)$/.test(x)).sort().join(".");cnt[k0]=(cnt[k0]||0)+1;const r=el.getBoundingClientRect();r.width&&old.set(key(el,cnt[k0]),r)});
  const br=box.getBoundingClientRect(),cvEl=box.querySelector(".spk-cv"),g2=cvEl?getComputedStyle(cvEl):null,img=g2&&g2.backgroundImage||"none",bgb=getComputedStyle(box).backgroundImage;
@@ -258,7 +256,7 @@ _spClose=function(done){"function"==typeof clsAllPops&&clsAllPops();_spTipOff();
  const lay=document.createElement("div");lay.className="spk-morph";Object.assign(lay.style,{position:"fixed",left:br.left+"px",top:br.top+"px",width:br.width+"px",height:br.height+"px",borderRadius:"12px",overflow:"hidden",pointerEvents:"none",zIndex:"0",backgroundImage:"none"!==img?img:bgb,backgroundSize:"cover",backgroundPosition:_cvPosFor(img)});
  document.body.appendChild(lay);const tw=row.closest(".tw-inner,.tw")||document.body;tw.style.isolation||(tw.dataset.spIso=1,tw.style.isolation="isolate");
  row.style.position="relative";row.style.zIndex="1";
- const a=lay.animate([{left:br.left+"px",top:br.top+"px",width:br.width+"px",height:br.height+"px",borderRadius:"12px",opacity:1},{opacity:.85,offset:.55},{left:fr.left+"px",top:fr.top+"px",width:rr.right-fr.left+"px",height:fr.height+"px",borderRadius:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"});
+ const a=lay.animate([{transform:"none",transformOrigin:"0 0",opacity:1},{opacity:.85,offset:.55},{transform:"translate("+(fr.left-br.left)+"px,"+(fr.top-br.top)+"px) scale("+(rr.right-fr.left)/br.width+","+fr.height/br.height+")",transformOrigin:"0 0",opacity:0}],{duration:D,easing:E,fill:"forwards"});
  a.finished.catch(()=>0).then(()=>{lay.remove();row.style.position="";row.style.zIndex="";tw.dataset.spIso&&(tw.style.isolation="",delete tw.dataset.spIso);"function"==typeof _crLayout&&_crLayout();done&&done()})};
 _spToggle=function(e){if(!_mNorm()||EXT&&"n"===M||document.body.classList.contains("pres-mode"))return;if(_spSi===e)return void _spClose();{/* where the number sits on screen right now, before anything changes, so the card can keep it there */const r=document.querySelector('#mtb > tr[data-si="'+e+'"]'),c=r&&r.querySelector(".rnchip");_spRnAt=c?[c.getBoundingClientRect(),r.getBoundingClientRect()]:null}
  _spTipOff();"undefined"!=typeof _ftt&&_ftt.hide();"function"==typeof clsAllPops&&clsAllPops();

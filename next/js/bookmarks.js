@@ -305,7 +305,7 @@ i.removeAttribute("id"),i.id="mbar",i.classList.add("mb-measure"),i.style.cssTex
 t.parentElement.appendChild(i)
 const r=i.querySelector("#"+s.id),l=r?{x:r.offsetLeft,y:r.offsetTop,w:r.offsetWidth,h:r.offsetHeight}:tgt()
 i.remove()
-e._until=performance.now()+360,draw(l)}
+e._until=performance.now()+300,draw(l)}
 new MutationObserver((o=>o.some((o=>o.target!==e&&o.target!==n&&o.target!==t))&&place())).observe(t,{subtree:!0,childList:!0,attributes:!0,attributeFilter:["class","style"]})
 const later=t=>{let e=0
 return()=>{e||(e=requestAnimationFrame((()=>{e=0,t()})))}}
