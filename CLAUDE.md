@@ -38,6 +38,13 @@ After any change in `next/`:
 - Keep anything that contacts other websites gentle: one request at a time, use the cache, no retry loops.
 - Public text (changelog, notes, UI) doesn't name specific browsers.
 
+## Commits
+
+- Every commit must be authored as `snommellow <snommellow@users.noreply.github.com>`. Before the first commit of a session, check `git config user.name` and `git config user.email`, and set them if they differ.
+- Messages are short and generic, starting with "4.0: ".
+- No Co-Authored-By lines, no session links, and no tool or assistant names in commit messages.
+- Use normal pushes to `main`. Don't force push unless the owner asks for it.
+
 ## Testing
 
 - Use Playwright with Chromium, at desktop width and at phone width (about 390px).
