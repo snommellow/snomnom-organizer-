@@ -103,7 +103,7 @@
 .sh-sr{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}.sh-sr:first-child{border-top:0}
 .sh-si{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent)}
 .sh-sl b{display:block;font-size:13px;font-weight:800}.sh-sl small{font-size:11px;color:var(--color-text-tertiary)}.sh-sl em{font-style:normal;color:#93c5fd;font-weight:700}
-.sh-sl a{color:var(--sh-gold);font-weight:700;cursor:pointer}
+.sh-sl .sh-lnk{all:unset;color:var(--sh-gold);font-weight:700;cursor:pointer}
 .sh-sc{display:flex;gap:4px;align-items:center}
 .sh-ch{all:unset;cursor:pointer;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.8)}.sh-ch:hover{background:rgba(255,255,255,.12)}
 .sh-seg{display:inline-flex;padding:2px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.sh-seg button{all:unset;cursor:pointer;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;color:rgba(255,255,255,.65)}.sh-seg button.on{background:rgba(250,204,21,.18);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
