@@ -1,0 +1,45 @@
+# Snomnom Organizer Tool
+
+A stage organizer, ranker and session tool that runs entirely in the browser.
+
+## Where things are
+
+- `next/` is the 4.0 preview. All current work happens here. It is published at `/next/` on GitHub Pages.
+- `index.html` at the root is 3.x, a single-file app. It is on hold, so leave it alone unless asked.
+- `versions/` holds old releases. Don't edit them.
+- `relay/worker.js` is the relay that Fetch goes through.
+- `tools/stamp.py` is the build step (see below).
+
+### Inside next/
+
+- `index.html` loads every `css/` and `js/` file. Its top comment, "SHARED PARTS — INDEX", lists the shared popups, dropdowns, text boxes and buttons. Read it before building any UI.
+- `js/app.js` is the main app. It is very large and minified onto long lines, so search it with grep instead of reading it whole.
+- `js/core.js`, `js/card.js`, `js/timer.js`, `js/goals.js`, `js/playlist.js` and the others are each one feature area.
+- `js/show.js` and `css/show.css` are the optional opening briefing and ending playback (full-screen layer `#shov`). They hook in at:
+  - the score celebration in app.js, through `_shEndHook("sc")`
+  - the checkmark bar, through `_shCkTick`
+  - the Goals panel, where `_golHtml` appends `_shGolHtml()`
+  - card.js, which exports `window._spdStats`
+
+## Build and publish
+
+After any change in `next/`:
+
+1. Run `python3 tools/stamp.py next`. It adds `?v=` hashes to the css and js links in `index.html` and refills `sw.js`. Skip it and people get stale cached files.
+2. Commit, then push to `main`. Pages serves from there.
+
+## Conventions
+
+- Reuse the shared components and helpers. Don't make a new popup, card, tag or button style when one exists. The extended-row card parts (`.spk-*`), tag helpers (`_grTagHtml`, `_plTagHtml`) and `_sRow` toggle rows are the usual building blocks.
+- Tags, icons and colours use their family's own colour from the app's code. The genre mix is the only exception.
+- Any new setting is off by default.
+- No emoji, in the UI or in text.
+- Don't show the same information twice on one screen.
+- Keep anything that contacts other websites gentle: one request at a time, use the cache, no retry loops.
+- Public text (changelog, notes, UI) doesn't name specific browsers.
+
+## Testing
+
+- Use Playwright with Chromium, at desktop width and at phone width (about 390px).
+- Check the console for errors.
+- Don't point automated tests at the live stage site. Route or mock its requests instead.
