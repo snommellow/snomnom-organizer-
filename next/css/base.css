@@ -44,7 +44,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}body{
 /* SHARED: panel headers on narrow screens. The title and the close button stay together on the first line (x at the right edge),
    and a search box drops to its own full-width line under them, the same in every panel */
 @media (max-width:640px){:is(.hhead,.lgh)>.hclose{order:2;margin-left:auto}:is(.hhead,.lgh)>:is(.hsrch,.lg-srch){order:4;flex:1 1 100%;max-width:none}#logpop .lgh>:is(#ldatefmt,#ltogbtn){order:3}#logpop .lgh>.lg-clr{order:1;margin-left:auto}#logpop .lgh>.lg-clr~.hclose{margin-left:0}}
-/* Recall: rows are the shared settings rows; saved and current values sit on their own lines */#rcpop .rc-row{align-items:flex-start}#rcpop .rc-row>.nr-ic{margin-top:1px}#rcpop .rc-row .nr-d{display:flex;flex-direction:column;gap:4px;margin-top:3px}#rcpop .rc-v{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow:hidden}#rcpop .rc-k{flex:none;width:36px;font-size:10px;color:var(--color-text-tertiary)}#rcpop .rc-pick{cursor:pointer;align-items:center}#rcpop .rc-pick>.nr-ic{margin-top:0}#rcpop .rc-pick:focus-visible{outline:2px solid var(--color-text-info);outline-offset:2px;border-radius:8px}#rcpop .rc-src{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--color-text-secondary)}#rcpop .rc-src svg{flex:none;width:11px;height:11px}#rcpop .rc-sl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rcpop .rc-what{color:var(--color-text-tertiary);white-space:nowrap;text-overflow:ellipsis;display:block}#rcpop .rc-arr{color:var(--color-text-tertiary);transition:translate .15s}#rcpop .rc-pick:hover .rc-arr{translate:2px 0;color:var(--color-text-secondary)}#rcpop .rc-from{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rcpop .rc-g{margin-top:12px}#rcpop .rc-same{margin-top:10px}
+/* Recall: rows are the shared settings rows; saved and current values sit on their own lines */#rcpop .rc-row{align-items:flex-start}#rcpop .rc-row>.nr-ic{margin-top:1px}#rcpop .rc-row .nr-d{display:flex;flex-direction:column;gap:4px;margin-top:3px}#rcpop .rc-v{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow:hidden}#rcpop .rc-k{flex:none;width:36px;font-size:10px;color:var(--color-text-tertiary)}/* SHARED (recall): compact past-work rows, grouped under their sheet. Parts from the extended row: rank chip, cover with the stage colour, title line; field tags in their family colours */#rcpop .rc-gh{display:flex;align-items:center;gap:5px;margin:10px 0 3px}
+#rcpop .rc-gh .scn-n{margin-left:auto}
+#rcpop .rc-r{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:8px;cursor:pointer}
+#rcpop .rc-r+.rc-r{box-shadow:0 -.5px 0 var(--color-border-tertiary)}
+@media (hover:hover){#rcpop .rc-r:hover{background:var(--color-background-secondary)}}
+#rcpop .rc-r:focus-visible{outline:2px solid var(--color-text-info);outline-offset:-2px}
+#rcpop .rc-rn{min-width:18px;height:16px;font-size:10px;font-weight:600;padding:0 3px;pointer-events:none}
+#rcpop .rc-cv{width:40px;height:23px;border-radius:5px;background:center/cover;border:.5px solid var(--color-border-tertiary);flex:none}
+#rcpop .rc-cv.no{background:radial-gradient(40px 24px at 78% 10%,color-mix(in srgb,var(--sp-c) 45%,transparent),transparent),radial-gradient(30px 20px at 15% 90%,color-mix(in srgb,var(--sp-c) 22%,transparent),transparent),var(--color-background-secondary)}
+#rcpop .rc-b{min-width:0;display:flex;align-items:center;column-gap:8px}
+/* the ID gives way first: with no room beside the title it wraps onto a hidden second line, so it shows whole or not at all */#rcpop .rc-l1{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;column-gap:6px;height:18px;overflow:hidden}
+#rcpop .rc-tt{flex:0 1 auto;min-width:0;max-width:100%;display:flex;align-items:center;gap:5px;height:18px}
+#rcpop .rc-nm{flex:0 1 auto;min-width:48px;font-size:12px;font-weight:500;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcpop .rc-tt .rc-tw{flex:none;pointer-events:none}
+#rcpop .rc-tt .rc-tw-tr{flex:0 1 auto;min-width:0;overflow:hidden}
+#rcpop .rc-l1 .rc-id{flex:none;white-space:nowrap;line-height:18px}
+#rcpop .rc-id{font-size:10px;color:var(--color-text-tertiary);font-variant-numeric:tabular-nums}
+#rcpop .rc-tg{flex:none;display:flex;align-items:center;gap:4px}
+#rcpop .rc-t{font-size:10px;padding:1px 5px;gap:3px;height:15px;box-sizing:border-box;flex:none}
+#rcpop .rc-t svg{width:10px;height:10px}
+#rcpop .rc-d{flex:none;height:15px;font-size:10px}
+#rcpop .rc-sid{margin-top:2px}
+@media (max-width:480px){#rcpop .rc-b{flex-wrap:wrap;row-gap:3px}#rcpop .rc-l1{flex:1 1 100%}}
+#rcpop .rc-src{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--color-text-secondary)}#rcpop .rc-src svg{flex:none;width:11px;height:11px}#rcpop .rc-sl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rcpop .rc-what{color:var(--color-text-tertiary);white-space:nowrap;text-overflow:ellipsis;display:block}#rcpop .rc-from{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rcpop .rc-g{margin-top:12px}#rcpop .rc-same{margin-top:10px}
 /* Recall: the list scrolls inside the panel however long it gets, on every browser */#rcpop.cfm.show{display:flex}#rcpop>.sf-body{flex:1 1 auto;min-height:0;max-height:100%;overscroll-behavior:contain}
 .spk-sl.vid{cursor:default}.spk-yt{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#000}.spk-sl.vid:not(:has(iframe))::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent rgba(255,255,255,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 /* when the table is wider than the screen (phones), a card stays on the visible part and is as wide as the screen, like the header row */#mtb>tr.spk-tr>td.spd-td>.spk{position:sticky;left:8px;max-width:var(--tw-vw,none);box-sizing:border-box}
