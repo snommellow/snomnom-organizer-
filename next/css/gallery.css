@@ -92,3 +92,9 @@
 #mk-from-menu .sdi-ico{display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
 #mk-from-menu .sdi-ico :is(svg,img){width:13px;height:13px}
 @media(max-width:720px){#mk-pv{order:0;flex:none}.thg.mk .thg-sc{order:1}.mk-c{align-items:flex-start}.mk-c i{white-space:normal;line-height:1.3}}
+/* view and favorite counts under a theme's name */
+.tt-c{display:flex;gap:8px;margin:1px 0 0 2px;font-size:9.5px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--color-text-tertiary)}
+.tt-c:empty{display:none}
+.tt-c span{display:inline-flex;align-items:center;gap:3px}
+.tt-c svg{width:10px;height:10px}
+.tt-l:has(.tt-c:not(:empty)) :is(.tt-s,.tt-m){bottom:10px}

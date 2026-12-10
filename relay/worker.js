@@ -8,7 +8,7 @@ const REG = { na: "na", us: "na", eu: "eu", asia: "asia", sar: "tw", tw: "tw" };
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": ALLOW.includes(origin) ? origin : ALLOW[0],
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Vary": "Origin",
   };
 }
@@ -62,6 +62,47 @@ export function parse(html, id, region) {
   };
 }
 
+/* Theme counts: how often each built-in theme was switched to, and how many have it as a favorite.
+   Needs a D1 database bound to this worker as DB; the table makes itself. Only a theme's name and two
+   numbers are stored, nothing about who sent them. Without the database this answers 503. */
+const THEMES_JS = "https://snommellow.github.io/snomnom-organizer-/next/js/themes.js";
+let ready = null, known = null, knownAt = 0;
+const hits = new Map();
+// at most 40 changes a minute from one address; kept in memory only, never saved
+function tooMany(ip) {
+  const now = Date.now(), e = hits.get(ip);
+  if (hits.size > 5000) hits.clear();
+  if (!e || now - e.at > 60000) { hits.set(ip, { at: now, n: 1 }); return false; }
+  return ++e.n > 40;
+}
+// only themes that are in the published app can be counted
+async function isTheme(id) {
+  if (!known || Date.now() - knownAt > 3600000) {
+    const r = await fetch(THEMES_JS, { cf: { cacheTtl: 3600 } });
+    const ids = r.ok ? [...(await r.text()).matchAll(/"id":"([a-z0-9]+)"/g)].map(m => m[1]) : [];
+    if (ids.length) { known = new Set(ids); knownAt = Date.now(); }
+  }
+  return !!known && known.has(id);
+}
+async function themes(req, env, h) {
+  if (!env || !env.DB) return json({ error: "Counts are not set up" }, 503, h);
+  ready = ready || env.DB.prepare("CREATE TABLE IF NOT EXISTS themes (id TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0, favs INTEGER NOT NULL DEFAULT 0)").run();
+  try { await ready; } catch (e) { ready = null; return json({ error: "Counts are not available" }, 503, h); }
+  const fresh = { ...h, "Cache-Control": "no-store" };
+  if (req.method === "GET") {
+    const { results } = await env.DB.prepare("SELECT id, views, favs FROM themes").all();
+    return json({ counts: Object.fromEntries(results.map(r => [r.id, [r.views, r.favs]])) }, 200, fresh);
+  }
+  if (req.method !== "POST") return json({ error: "Use GET or POST" }, 405, h);
+  if (!ALLOW.includes(req.headers.get("Origin") || "")) return json({ error: "Not allowed" }, 403, h);
+  if (tooMany(req.headers.get("CF-Connecting-IP") || "")) return json({ error: "Too many at once" }, 429, h);
+  let b; try { b = JSON.parse((await req.text()).slice(0, 200)); } catch (e) { b = null; }
+  const add = b && new Map([["view", [1, 0]], ["fav", [0, 1]], ["unfav", [0, -1]]]).get(b.do);
+  if (!add || typeof b.id !== "string" || !(await isTheme(b.id))) return json({ error: "Unknown theme or action" }, 400, h);
+  const r = await env.DB.prepare("INSERT INTO themes (id, views, favs) VALUES (?1, ?2, MAX(0, ?3)) ON CONFLICT(id) DO UPDATE SET views = views + ?2, favs = MAX(0, favs + ?3) RETURNING views, favs").bind(b.id, add[0], add[1]).first();
+  return json({ id: b.id, count: [r.views, r.favs] }, 200, fresh);
+}
+
 export function ranks(html) { const f = flight(html), out = {}; const re = /"guid":"?(\d+)/g; let m, last = null; const hits = []; while ((m = re.exec(f))) hits.push([m[1], m.index]); hits.forEach(([g, at], n) => { const end = n + 1 < hits.length ? hits[n + 1][1] : f.length; const pc = f.slice(at, end).match(/"player_count":\[([^\]]*)\]/); if (pc && !out[g]) { const v = (pc[1].match(/\d+/g) || []); v.length && (out[g] = v); } }); return out; } export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -69,6 +110,7 @@ export function ranks(html) { const f = flight(html), out = {}; const re = /"gui
     if (req.method === "OPTIONS") return new Response(null, { headers: h });
     if (origin && !ALLOW.includes(origin)) return json({ error: "Not allowed" }, 403, h);
     const u = new URL(req.url);
+    if (u.pathname === "/themes") return themes(req, env, h);
     const cm = u.pathname.match(/^\/creator\/(\d{3,14})$/); if (cm) { const pg = await fetch("https://miliastra.world/creators/" + cm[1], { headers: { "User-Agent": "SnomnomOrganizerRelay/1.0 (+https://snommellow.github.io/snomnom-organizer-/; one page per request, cached a week)", "Accept": "text/html" } }); if (pg.status === 404) return json({ seen: {} }, 200, h); if (!pg.ok) return json({ error: "miliastra.world answered " + pg.status }, 502, h); return json({ seen: ranks(await pg.text()), checked: new Date().toISOString() }, 200, h); } if (u.pathname === "/rankings") { const rg = (u.searchParams.get("region") || "na").toLowerCase().replace(/[^a-z]/g, "") || "na"; const pg = await fetch("https://miliastra.world/rankings/hot?region=" + rg, { headers: { "User-Agent": "SnomnomOrganizerRelay/1.0 (+https://snommellow.github.io/snomnom-organizer-/; one page per request, cached a day)", "Accept": "text/html" } }); if (!pg.ok) return json({ error: "miliastra.world answered " + pg.status }, 502, h); return json({ seen: ranks(await pg.text()), checked: new Date().toISOString() }, 200, { ...h, "Cache-Control": "public, max-age=" + DAY }); } const m = u.pathname.match(/^\/level\/(\d{6,14})$/);
     if (!m) return json({ error: "Use /level/<id>?region=na" }, 404, h);
     const region = (u.searchParams.get("region") || "na").toLowerCase().replace(/[^a-z]/g, "") || "na";
