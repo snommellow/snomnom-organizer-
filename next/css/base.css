@@ -95,7 +95,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}body{
 #rcpop .rc-r{column-gap:6px}
 #rcpop .rc-tg .rc-t>:is(svg,i){display:none!important}}
 #rcpop .rc-src{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--color-text-secondary)}#rcpop .rc-src svg{flex:none;width:11px;height:11px}#rcpop .rc-sl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rcpop .rc-what{color:var(--color-text-tertiary);white-space:nowrap;text-overflow:ellipsis;display:block}#rcpop .rc-from{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rcpop .rc-g{margin-top:12px}#rcpop .rc-same{margin-top:10px}
-/* Recall: the list scrolls inside the panel however long it gets, on every browser */:is(#rcpop,#scanpop).cfm.show{display:flex}:is(#rcpop,#scanpop)>.sf-body{flex:1 1 auto;min-height:0;max-height:100%;overscroll-behavior:contain}
+/* Scan, Fetch and Recall: the list scrolls inside the panel however long it gets, on every browser */:is(#rcpop,#scanpop).cfm.show{display:flex}:is(#rcpop,#scanpop).cfm{overflow:hidden}:is(#rcpop,#scanpop)>:not(.sp-body){flex:none}/* SHARED (recall, scan): the part that scrolls, reaching the panel's sides so nothing in it is cut off */.sp-body{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:-4px -18px 0;padding:4px 18px 2px}
 .spk-sl.vid{cursor:default}.spk-yt{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#000}.spk-sl.vid:not(:has(iframe))::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent rgba(255,255,255,.9);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 /* when the table is wider than the screen (phones), a card stays on the visible part and is as wide as the screen, like the header row */#mtb>tr.spk-tr>td.spd-td>.spk{position:sticky;left:8px;max-width:var(--tw-vw,none);box-sizing:border-box}
 /* About on a narrow card: the description on top, the screenshot and the comment side by side under it; the card grows to fit */@media (max-width:600px){.spk-tr .spk.ab-on{min-height:350px}.spk-ab{flex-direction:column;gap:8px}.spk-abt{flex:1 1 auto;min-height:0}.spk.ab-on .spk-rc,.spk-rc{flex-direction:row;align-items:flex-end;width:auto;margin:0;max-height:none;gap:8px}.spk-rc>.spk-shots{width:52%;flex:none}.spk-rc>.spk-bub{flex:1 1 auto;min-width:0}}
@@ -117,6 +117,7 @@ html.dbg-cvinfo .spk-tr[data-cvf] .spk-rn::after{position:absolute;left:calc(100
 #rcpop.rc-in .rc-cv i{animation:scn-ok .35s var(--e-soft) backwards;animation-delay:calc(.15s + var(--i,0) * .045s)}
 html.no-anim #rcpop.rc-in :is(.rc-r,.rc-cv i){animation:none}
 @media (prefers-reduced-motion:reduce){#rcpop.rc-in :is(.rc-r,.rc-cv i){animation:none}}
+/* the panel takes the keys when it opens, without a ring of its own */#rcpop{outline:0}
 /* room for the badge */#rcpop .rc-r :is(.rc-l1,.rc-id){margin-left:3px}
 /* SHARED: every panel header icon wears its panel colour (--hc, set by _hcSet) */
 :is(#pnl,.pnl) .hhead-t>svg:first-child{color:var(--hc,currentColor)}

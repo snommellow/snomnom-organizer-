@@ -13,14 +13,14 @@ function _scanGuess(e){return e.f.some((f=>f.unsure))||null==e.target&&!!(e.r.un
 
 function _scanEl(){let e=document.getElementById("scanpop");if(e)return e;
 e=document.createElement("div");e.className="cfm";e.id="scanpop";e.setAttribute("role","dialog");e.setAttribute("aria-labelledby","scn-ttl");
-e.innerHTML='<div class="scn-hd"><span>'+_scnIco("app:scan-screenshots",13)+'<b id="scn-ttl" style="font-weight:inherit">Scan</b></span><span class="scn-status" id="scn-status" role="status"></span><button type="button" class="hclose" onclick="closeScan()" aria-label="Close">&times;</button></div>'
+e.innerHTML='<div class="scn-hd"><span>'+_scnIco("app:scan-screenshots",13)+'<b id="scn-ttl" style="font-weight:inherit">Scan</b></span><span class="scn-status" id="scn-status" role="status"></span><button type="button" class="hclose" onclick="closeScan()" aria-label="Close">&times;</button></div><div class="sp-body">'
 +'<input type="file" accept="image/*" multiple hidden id="scn-file"><button type="button" class="scn-drop" id="scn-drop"></button>'
 +'<div class="scard scn-fetchbox" id="scn-fetchbox">'+_empHtml("Paste stage IDs or links","One per line",{sm:1,ico:"cloud"})+'<div class="scn-ffld"><textarea id="scn-fids" rows="1" spellcheck="false" aria-label="Stage IDs or links"></textarea><button type="button" class="btn" id="scn-fgo" onclick="_fetchGo()">'+_scnIco("ext:cloud",11)+'Fetch</button></div><div class="scn-fbar">'+_hpxSeg("",[["na","NA"],["eu","EU"],["asia","Asia"],["tw","TW, HK, MO"]],"na",{cls:"sseg",aria:"Region",click:v=>"_fetchRg('"+v+"')"})+'<button type="button" class="btn" id="scn-fall" onclick="_fetchAll()" data-tip="Fetch again for every stage in the table" data-tt-d="300">'+_scnIco("app:layout-list",11)+"All stages</button></div></div>"
 +'<div class="tca-sub rc-sub" id="scn-sub">Tap a value to leave it out. Tap the number to change the stage.</div><div class="rc-list" id="scn-list"></div><div class="tca-sub scn-same" id="scn-same"></div>'
 +'<div class="scard scn-opt">'+_nRow({cls:"nr-tight",ico:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',title:"Live scan",desc:'<span id="scn-live-d">Watch a window or screen</span>',ctl:'<button type="button" class="btn scn-now" id="scn-now" hidden onclick="_liveNow(this)" data-tip="Read what is on screen now">'+_scnIco("app:scan-update",12)+"Scan now</button>"+_stogH(0,{id:"scn-live",aria:"Live scan",click:"_scanLiveToggle();_sfx(this);btnFlash(this,'i')"})})
 +'<div id="scn-dbgbox" hidden></div><div id="scn-opt-auto" hidden>'+_nRow({cls:"nr-tight",ico:'<path d="M20 6 9 17l-5-5"/>',title:"Add sure ones right away",desc:"Stages with no guesses go straight into the table",ctl:_stogH(0,{id:"scn-auto",aria:"Add sure ones right away",click:"_scanAutoToggle();_sfx(this);btnFlash(this,'i')"})})+"</div>"
-+_nRow({cls:"nr-tight",ico:'<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',title:"Title languages",desc:'<div class="scn-langs" id="scn-langs"></div>'})+"</div>"
-+'<div class="rc-ft"><button type="button" class="btn" id="scn-cancel" onclick="closeScan()">Close</button><button type="button" class="btn p rc-go" id="scn-apply" onclick="_scanApply()">Apply</button></div>';
++_nRow({cls:"nr-tight",ico:'<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',title:"Title languages",desc:'<div class="scn-langs" id="scn-langs"></div>'})+"</div></div>"
++'<div class="rc-ft"><button type="button" class="btn p rc-go" id="scn-apply" onclick="_scanApply()">Apply</button></div>';
 document.body.appendChild(e);
 const file=e.querySelector("#scn-file");file.addEventListener("change",(()=>{_scanAdd([...file.files]);file.value=""}));
 const ids=e.querySelector("#scn-fids");ids.addEventListener("input",_scanFidsFit);
@@ -30,6 +30,7 @@ e.addEventListener("dragover",(x=>{if(!x.dataTransfer||![...x.dataTransfer.types
 e.addEventListener("dragleave",(x=>{e.contains(x.relatedTarget)||(e.classList.remove("drag"),_scanStack.hide())}));
 e.addEventListener("drop",(x=>{x.preventDefault();e.classList.remove("drag");const n=[...x.dataTransfer&&x.dataTransfer.files||[]].filter((f=>/^image\//.test(f.type)));_scanStack.hide(!!n.length);n.length&&(_SCAN.dropAt={x:x.clientX,y:x.clientY,t:performance.now(),n:n.length},_scanAdd(n))}));
 e.addEventListener("click",_scanClick);
+["wheel","touchmove","pointerdown","keydown"].forEach((k=>e.addEventListener(k,(()=>{e.querySelector(".sp-body")._mine=performance.now()}),{passive:!0})));
 _PANELS.scan={pop:"scanpop",btn:"si-scan",cls:"show",close:()=>closeScan()};
 "function"==typeof _icoHydrate&&_icoHydrate(e);return e}
 /* the box starts at one line and grows with what is pasted */
@@ -67,7 +68,7 @@ const nm=n?n.name||"Stage "+(e.target+1):e.r.name||"Stage "+no,idf=e.f.find((f=>
  rt=()=>{const s=document.createElement("span");_rgTagPaint(s,rg,!0);return'<span class="'+s.className+'">'+s.innerHTML+"</span>"},
  vals=e.f.filter((f=>"cv"!==f.k)).sort(((a,b)=>_SCN_ORD[a.k.split(":")[0]]-_SCN_ORD[b.k.split(":")[0]])).map(((f,i)=>'<button type="button" class="scn-f'+(f.on?" on":"")+(f.unsure?" unsure":"")+'" style="--i:'+i+'" data-k="'+_escH(f.k)+'" aria-pressed="'+!!f.on+'" title="'+_scanTipT(f)+'">'+(f.cur?'<span class="scn-old">'+_scanVal(f,f.cur)+'</span><span class="scn-ar">→</span>':"")+'<span class="scn-nw">'+_scanVal(f,f.v)+"</span></button>")).join("")||(n&&!cv?'<span class="scn-none">Nothing new: this stage already has all of it</span>':""),
  num=n?e.target+1:no;
-return'<button type="button" class="scn-tgt" data-tip="Choose which stage this goes to" data-tt-d="300" aria-label="'+(n?"Updates stage "+num:"New stage "+num)+'. Change"><span class="rnchip rc-rn"><span class="rnn">'+num+"</span></span></button>"
+return'<button type="button" class="scn-tgt" data-tip="Choose which stage this goes to" data-tt-d="300" aria-label="'+(n?"Updates stage "+num:"New stage "+num)+'. Change">'+(n?_rcNum(e.target):'<span class="rnchip rc-rn" style="--rn:var(--c)"><span class="rnn">'+num+"</span></span>")+"</button>"
 +"<"+(cv?'button type="button" class="scn-tb'+(cv.on?" on":"")+'" data-k="cv" aria-pressed="'+!!cv.on+'" aria-label="Cover" title="'+_scanTipT(cv)+'"':'span class="scn-tb on"')+">"+imgs+(cv&&cv.v!==e.url?'<img class="scn-cvi" src="'+_escH(cv.v)+'" alt="">':"")+'<i class="scn-ok">'+_scnIco(n?"app:scan-update":"app:action-step",8)+"</i></"+(cv?"button":"span")+">"
 +'<div class="scn-b"><div class="scn-top">'+(ek?'<span class="scn-emo">'+_snIcon(ek,11,11)+"</span>":"")+cp(nm,"name","scn-nm"+(!n&&e.r.unsure&&e.r.unsure.name?" unsure":""),"<span>"+_escH(nm)+"</span>")+"</div>"+(id?cp(id,"ID","scn-idc",rt()+"<span>"+_escH(id)+"</span>"):"")+"</div>"
 +'<span class="scn-sw">'+rm+(n&&!e.f.length?"":_stogH(_scanUse(e),{aria:"Use "+nm,attr:" data-rk"}))+"</span>"+(vals?'<div class="scn-vs">'+vals+"</div>":"")}
@@ -75,19 +76,19 @@ return'<button type="button" class="scn-tgt" data-tip="Choose which stage this g
 /* the groups, in the order they show */
 function _scanGroups(){const A=_SCAN.items,W=A.filter((e=>!e.r&&!e.err)),ok=A.filter((e=>e.r&&(null==e.target||e.f.length||"you"===e.by))),chk=ok.filter(_scanGuess),rest=ok.filter((e=>!chk.includes(e))),er=A.filter((e=>e.err)),ft=W.length?!!W[0].fetch:_fetchMode(),er0=er.length&&er.every((e=>e.fetch));
 return[["run",ft?"Fetching":"Reading",ft?"ext:cloud":"app:scan-screenshots",ft?"#38bdf8":"#a855f7",W],["chk","Check these","app:edit-tool-next-fix","#f59e0b",chk],["new","New stages","app:action-step","#22c55e",rest.filter((e=>null==e.target))],["up","Updates","app:scan-update","#3b82f6",rest.filter((e=>null!=e.target))],["err",er0?"Couldn’t fetch":"Couldn’t read","app:edit-tool-next-fix","#ef4444",er]].filter((g=>g[4].length))}
-function _scanPaint(){const L=document.getElementById("scn-list");if(!L)return;const P=document.getElementById("scanpop"),sc=P._sfw||P,anim=!_animOff()&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&P.classList.contains("show");
+function _scanPaint(){const L=document.getElementById("scn-list");if(!L)return;const P=document.getElementById("scanpop"),sc=P.querySelector(".sp-body"),anim=!_animOff()&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&P.classList.contains("show");
 /* where everything is now: rows glide from here */
 const old=new Map,R=L._r||(L._r=new Map),C=L._c||(L._c=new Map);anim&&R.forEach(((r,id)=>old.set(id,r.getBoundingClientRect().top)));
 const A=document.activeElement,fr=A&&L.contains(A)?A.closest(".scn-it"):null,fc=fr&&{id:+fr.dataset.id,s:A.dataset.k?'[data-k="'+CSS.escape(A.dataset.k)+'"]':A.matches(".stog")?".stog":"."+A.classList[0]};
-_scanShape();setTimeout(_scanMarkRows);
+_scanShape();
 let no=stages.length;const num=new Map;_SCAN.items.forEach((e=>{e.r&&null==e.target&&num.set(e.id,_scanUse(e)?++no:no+1)}));
-const G=_scanGroups(),keep=new Set,fresh=[],busy=_SCAN.items.some((e=>!e.r&&!e.err)),sure=_SCAN.items.filter(_scanUse).flatMap((e=>e.f.filter((f=>f.on))));let prev=null;
+const G=_scanGroups(),keep=new Set,fresh=[],busy=_SCAN.items.some((e=>!e.r&&!e.err)),sure=_SCAN.items.filter(_scanUse).flatMap((e=>e.f.filter((f=>f.on))));let prev=null,last=null;
 G.forEach((([g,t,ic,c,items])=>{let card=C.get(g);const isNew=!card;if(isNew){card=document.createElement("div");card.className="scard rc-card scn-g-"+g;card.innerHTML='<div class="sgrp rc-gh"></div>';C.set(g,card)}
 const h=_fldChipH("",t,_scnIco(ic,10),c,{cls:"rc-t rc-sh"})+'<span class="scn-n">'+items.length+"</span>"+("chk"===g&&!busy&&sure.some((f=>!f.unsure))?'<button type="button" class="btn scn-sure" id="scn-sure" onclick="_scanApply(1)" data-tip="Add only the sure ones · dashed stay to check" data-tt-d="300">Apply sure ones</button>':"")+("run"===g||"err"===g?"":_stogH(items.every((e=>_scanUse(e)||e.gone||null!=e.target&&!e.f.length)),{cls:"rc-all",aria:"Use all: "+t}));
 const hd=card.firstChild;if(card._h!==h){const was=hd.querySelector(".scn-n"),w=was&&was.textContent;hd.innerHTML=h;card._h=h;w&&w!==items.length+""&&hd.querySelector(".scn-n").classList.add("tick")}
 let at=hd;items.forEach((e=>{let r=R.get(e.id);const add=!r;add&&(r=document.createElement("div"),r.dataset.id=e.id,R.set(e.id,r));
 const no1=num.get(e.id),html=_scanRow(e,no1);r._no=no1;if(r._h!==html&&!(e.gone&&r._h)){r.innerHTML=html;r._h=html}
-const st=e.err?"er":e.r?"ok":"wt",once=[];e._shown||(once.push("scn-in"),fresh.push(e));e.r&&!e._pop&&(once.push("scn-pop"),e._pop=1);e.err&&!e._shk&&(once.push("scn-shk"),e._shk=1);e._shown=1;
+const st=e.err?"er":e.r?"ok":"wt",once=[];(e.r&&!e._pop||e.err&&!e._shk)&&!e.gone&&(last=r);e._shown||(once.push("scn-in"),fresh.push(e));e.r&&!e._pop&&(once.push("scn-pop"),e._pop=1);e.err&&!e._shk&&(once.push("scn-shk"),e._shk=1);e._shown=1;
 /* one-time effects stay on until they have played, through other paints */
 once.length&&(r._fx=once,clearTimeout(r._fxT),r._fxT=setTimeout((()=>{r.classList.remove(...r._fx);r._fx=null}),950));
 r.className="scn-it "+st+(e.fetch?" ft":"")+("wt"!==st||e.go?"":" idle")+(e.r&&!_scanUse(e)?" off":"")+(e.gone?" scn-out":"")+(r._fx?" "+r._fx.join(" "):"");
@@ -102,25 +103,31 @@ document.getElementById("scn-sub").hidden=!_SCAN.items.some((e=>e.r&&e.f.length)
 if(fc){const r=R.get(fc.id),x=r&&r.querySelector(fc.s);x&&x!==document.activeElement&&x.focus({preventScroll:!0})}
 /* new ones start at the top of the list */
 fresh.length&&!fresh[0].live&&sc.scrollTop>40&&sc.scrollTo({top:0,behavior:anim?"smooth":"auto"});
+last&&!fresh.length&&_scanFollow(sc,last,busy,anim);
 if(anim){R.forEach(((r,id)=>{if(!old.has(id))return;const dy=old.get(id)-r.getBoundingClientRect().top;Math.abs(dy)>2&&r.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:420,easing:_SCAN_SPRING})}));_scanFly()}
 _scanFoot()}
+/* the list follows each stage as it comes in, and goes back to the top when all are in; scrolling it yourself stops that for a while */
+function _scanFollow(sc,r,busy,anim){const top=!busy&&sc._fol;busy||(sc._fol=0);if(performance.now()-(sc._mine||-1e4)<4e3)return;const b=sc.getBoundingClientRect(),o=r.getBoundingClientRect(),m=20;let d=0;if(top)d=-sc.scrollTop;else if(o.bottom>b.bottom-m)d=o.bottom-b.bottom+m;else if(o.top<b.top+m)d=o.top-b.top-m;if(Math.abs(d)<=2)return;busy&&(sc._fol=1);sc.scrollBy({top:d,behavior:anim?"smooth":"auto"})}
 function _scanPct(r,e){const b=r.querySelector(".scn-ldt b");b&&(b.textContent=Math.round(100*(e.p||0))+"%")}
 function _scanProg(e,p){e.p=Math.max(e.p||0,Math.min(1,p));const L=document.getElementById("scn-list"),r=L&&L._r&&L._r.get(e.id);if(!r)return;r.style.setProperty("--scp",e.p.toFixed(3));_scanPct(r,e);_scanRing()}
 /* this one is being read or fetched now */
 function _scanGo(e){e.go=1;_scanPaint()}
 function _scanRing(){const g=document.querySelector("#scn-status .scn-ring:not(.bad)"),V=_scanVis();g&&g.style.setProperty("--scp",(V.reduce(((a,e)=>a+(e.r||e.err?1:e.p||0)),0)/Math.max(1,V.length)).toFixed(3))}
 
-/* a card near the corner; with stages in it the page makes room beside it */
+/* SHARED (scan, recall): while a side panel lists stages the page makes room beside it, and the table marks the stages it lists */
+function _sideOn(i){const e=document.getElementById(i);return!!e&&e.classList.contains("show")&&!e._outAnim}
+function _sideDock(){document.documentElement.classList.toggle("scan-dock",_sideOn("scanpop")&&_SCAN.items.length>0||_sideOn("rcpop")&&!!document.querySelector("#rcpop .rc-go"));setTimeout(_scanMarkRows)}
+/* a card near the corner */
 function _scanShape(){const e=document.getElementById("scanpop");if(!e)return;const n=!_SCAN.items.length,d=document.getElementById("scn-drop"),t=document.getElementById("scn-fids");
 if(d._n!==n){d._n=n;d.innerHTML=n?_empHtml("Drop screenshots","or paste, or <u>browse</u>",{sm:1,ico:"upload"}):'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">'+_SCN_UP+"</svg><span>Add more: drop, paste or <u>browse</u></span>";t.placeholder=n?"":"More IDs or links"}
-e.classList.toggle("scn-empty",n);document.documentElement.classList.toggle("scan-dock",!n&&e.classList.contains("show"))}
+e.classList.toggle("scn-empty",n);_sideDock()}
 function _scanMarkRows(){let s=document.getElementById("scn-rows");s||(s=document.createElement("style"),s.id="scn-rows",document.head.appendChild(s));
-const a=document.documentElement.classList.contains("scan-dock")?_SCAN.items.filter((e=>_scanUse(e)&&null!=e.target&&stages[e.target])):[];
-s.textContent=a.map((e=>{const c=_scanGuess(e)?"var(--color-text-warning,#f59e0b)":"var(--color-text-info)",t="inset 0 0 0 9999px color-mix(in srgb,"+c+" 9%,transparent)",r='#mtb > tr[data-si="'+e.target+'"] > td';return r+"{box-shadow:"+t+"}"+r+":first-child{box-shadow:inset 3px 0 0 "+c+","+t+"}"})).join("\n")}
+const R=document.getElementById("rcpop"),a=_sideOn("rcpop")?_rcMarks().map((i=>[i,getComputedStyle(R).getPropertyValue("--hc").trim()||"var(--color-text-info)"])):_sideOn("scanpop")?_SCAN.items.filter((e=>_scanUse(e)&&null!=e.target&&stages[e.target])).map((e=>[e.target,_scanGuess(e)?"var(--color-text-warning,#f59e0b)":"var(--color-text-info)"])):[];
+s.textContent=a.map((([i,c])=>{const t="inset 0 0 0 9999px color-mix(in srgb,"+c+" 9%,transparent)",r='#mtb > tr[data-si="'+i+'"] > td';return r+"{box-shadow:"+t+"}"+r+":first-child{box-shadow:inset 3px 0 0 "+c+","+t+"}"})).join("\n")}
 /* dropped screenshots fly from the pointer into the list */
 function _scanFly(){const d=_SCAN.dropAt;if(!d||!d.ids||performance.now()-d.t>900)return;_SCAN.dropAt=null;const L=document.getElementById("scn-list");d.ids.map((i=>L._r.get(i))).filter(Boolean).forEach(((a,n)=>{const o=a.getBoundingClientRect(),x=d.x-(o.left+50),y=d.y-(o.top+o.height/2);a.classList.remove("scn-in");a.animate([{transform:"translate("+x+"px,"+y+"px) rotate("+(n%2?1:-1)*(4+2*n)+"deg) scale(.55)",opacity:.2,transformOrigin:"50px 50%"},{transform:"none",opacity:1,transformOrigin:"50px 50%"}],{duration:520,delay:55*n,easing:_SCAN_SPRING,fill:"backwards"})}))}
 function _scanFoot(){const b=document.getElementById("scn-apply"),s=document.getElementById("scn-status");if(!b)return;const V=_scanVis(),n=V.filter(_scanUse).length,d=V.filter((e=>e.r||e.err)).length,bad=V.filter((e=>e.err)).length,run=d<V.length;
-b.hidden=!V.length;b.disabled=!n||_SCAN.busy>0;b.textContent="Apply"+(n?" "+n+" stage"+(1===n?"":"s"):"");document.getElementById("scn-cancel").textContent=V.length?"Cancel":"Close";
+b.disabled=!n||_SCAN.busy>0;b.textContent="Apply"+(n?" "+n+" stage"+(1===n?"":"s"):"");b.parentNode.hidden=!V.length;
 document.getElementById("scanpop").classList.toggle("run",run);
 const h=V.length?(run?'<i class="scn-ring"></i>':bad===V.length?'<i class="scn-ring bad"></i>':'<span class="scn-done"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>')+"<span>"+(d-bad)+" of "+V.length+(_fetchMode()?" fetched":" read")+"</span>":"";
 (s._h!==h||!!h!==!!s.firstElementChild||!h&&s.textContent)&&(s.innerHTML=h,s._h=h);_scanRing()}
@@ -130,7 +137,7 @@ function _scanGlow(){const e=document.getElementById("scanpop");if(_SCAN.busy||!
 /* one panel, two tools: Scan reads screenshots, Fetch looks stages up by ID */
 function _fetchMode(){const e=document.getElementById("scanpop");return!!e&&e.classList.contains("scn-fetch")}
 function _scanMode(on){const e=_scanEl(),h=e.querySelector(".scn-hd svg"),k=on?"ext:cloud":"app:scan-screenshots";e.classList.toggle("scn-fetch",!!on);document.getElementById("scn-ttl").textContent=on?"Fetch":"Scan";_PANELS.scan.btn=on?"si-fetch-btn":"si-scan";h.getAttribute("data-ic")!==k&&(h.setAttribute("data-ic",k),h.innerHTML="",_icoHydrate(e));e.classList.contains("show")&&(_hcSet(e,_PANELS.scan),_scanPaint())}
-function openScan(fetch){const e=_scanEl(),on=e.classList.contains("show");if(on&&!fetch)return;_scanMode(fetch);on||(_scanLangsPaint(),_panelShow("scan"),_scanPaint(),_sfWrap(e),_sfScan());btnFlash(_PANELS.scan.btn,"i");
+function openScan(fetch){const e=_scanEl(),on=_sideOn("scanpop");closeRecall();if(on&&!fetch)return;_scanMode(fetch);on||(_scanLangsPaint(),_panelShow("scan"),_scanPaint(),_sfScan());btnFlash(_PANELS.scan.btn,"i");
 /* keys and paste go to the panel, not the page behind it */
 const f=document.getElementById(fetch?"scn-fids":"scn-drop");f&&f.focus({preventScroll:!0});
 fetch||_SCAN.ws[0]||_scanWorker(0).then(_scanFoot,_scanFoot)}
