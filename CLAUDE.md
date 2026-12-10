@@ -16,6 +16,7 @@ A stage organizer, ranker and session tool that runs entirely in the browser.
 - `js/app.js` is the main app. It is very large and minified onto long lines, so search it with grep instead of reading it whole.
 - `themes/` has one file per theme (name, icon, groups, colours, its own styles). Add or edit a theme there only; the build step joins them into `css/themes.css` and `js/themes.js`.
 - `js/theme-kit.js` answers questions about themes and runs before the first paint.
+- `js/gallery.js` is the theme list in Settings and the gallery (`#thmpop`); `js/theme-maker.js` makes, shares and adds themes. Both use `css/gallery.css`. A theme file saved from the maker can be put in `themes/` as it is.
 - `js/core.js`, `js/card.js`, `js/timer.js`, `js/goals.js`, `js/playlist.js` and the others are each one feature area.
 - `js/show.js` and `css/show.css` are the optional opening briefing and ending playback (full-screen layer `#shov`). They hook in at:
   - the score celebration in app.js, through `_shEndHook("sc")`
