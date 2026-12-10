@@ -33,19 +33,31 @@ const mv=a=>{if(!h){if(!go){(Math.abs(a.clientX-x)>8||Math.abs(a.clientY-y)>8)&&
 end=a=>{clearTimeout(tm);el.classList.remove("ord-hold");off();h&&drop(h,!!a&&"pointerup"===a.type&&!h.cancel)},off=_ptrTrack(mv,end,(()=>h),{mv:{passive:!1}})}));
 box.addEventListener("keydown",(e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key],el=e.target;if(!d||_ordLive||!el.dataset||!el.dataset.key)return;e.preventDefault();const k=keysOf(items()),i=k.indexOf(el.dataset.key),j=i+d;if(j<0||j>=k.length)return;k.splice(i,1);k.splice(j,0,el.dataset.key);commit(k,el.dataset.key)}))}
 
-/* ---- Columns: a tiny table with your first two stages. Columns that are off fold into a thin strip ---- */
+/* ---- Random stages from the table for the sample rows: two for Columns, one for Scan and Fetch. Picked again each time Settings opens ---- */
+let _scSmp=null;
+function _scPick(){const ok=s=>s&&!s.hd&&stages.includes(s);if(_scSmp&&(_scSmp.all.length?_scSmp.all.every(ok):!stages.some(ok)))return _scSmp;
+const a=stages.filter(ok);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+/* Scan and Fetch shows a stage with some details filled in when there is one */
+const full=s=>[s.sv,s.pl,s.dr,s.gr&&s.gr.length,s.nt,s.cv].filter(Boolean).length,top=a.filter((s=>full(s)>=3)),rd=top[0]||a.slice().sort(((x,y)=>full(y)-full(x)))[0]||null,rest=a.filter((s=>s!==rd)),rows=[...rest,rd].filter(Boolean).slice(0,2);
+return _scSmp={rows,rd,all:[...rows,rd].filter(Boolean)}}
+function _scCv(s){return s&&s.cv&&/^(https:|data:image\/)/.test(s.cv)?"background-image:url(&quot;"+s.cv.replace(/["\\\s]/g,encodeURIComponent).replace(/&/g,"&amp;")+"&quot;)":s?"background-color:"+_escH(_spMood(s)):""}
+
+/* ---- Columns: a tiny table with two stages from your table and the icon of every Optional tag that is on. Columns that are off fold into a thin strip ---- */
 const _CLC_TH={tags:"Tags",note:"Extras",status:"Status",rank:"Rank",score:"Score",info:"Info",tool:"Tool"};
 const _CLC_OFF={tags:"turn on Tags in own column in Behavior, and a tag in the Optional row",note:"turn on Link or Note in the Optional row",status:"turn on Checkmark or Progress in the Optional row",rank:"Rank is hidden",score:"Score is hidden",info:"turn on Feedback in the Optional row",tool:"not shown in this mode"};
 function _clcDot(h){const m=/--tgc:([^;"]+)/.exec(h);return'<q'+(m?' style="--k:'+m[1]+'"':' class="no"')+"></q>"}
-function _clcCell(k,s){const ic=(n,on)=>'<svg viewBox="0 0 24 24" fill="none"'+(on?"":' class="no"')+">"+_TH_ICO[n]+"</svg>",cats=categories.slice(0,3);
-return"rank"===k?cats.map((c=>_clcDot(_rcRk(s&&s[_catRf(c.id)])))).join(""):"score"===k?cats.map((c=>_clcDot(_rcSc(s?s[_catSf(c.id)]:"")))).join(""):
-"tags"===k?(O.rg?ic("Region",s&&s.sv):"")+(O.pl?ic("Players",s&&s.pl):"")+(O.gr?ic("Genre",s&&s.gr&&s.gr.length):""):"note"===k?(O.lk?ic("Link",s&&s.lk):"")+(O.nt?ic("Note",s&&s.nt):""):
-"status"===k?ic("Checkmark",s&&("none"!==_ckState(s)||parseInt(s.pg))):"info"===k?ic("Feedback",s&&s.fb):ic("Cpy",1)+ic("Del",1)}
+/* the same icons the table shows: one per tag that is on, in its own colour, softer when the stage has nothing there */
+function _clcTags(s){const a=[];O.rg&&a.push(["Region",s&&s.sv,s&&s.sv?"var(--rtag-"+(s.cr||S.region)+"-fg)":""]);O.pl&&a.push(["Players",s&&s.pl&&"none"!==s.pl]);O.dr&&a.push(["Duration",s&&s.dr]);O.gr&&a.push(["Genre",s&&s.gr&&s.gr.length]);return a}
+function _clcIcons(k,s){const ck=s?_ckState(s):"none";return"tags"===k?_clcTags(s):"note"===k?[O.nt&&["Note",s&&s.nt],O.lk&&["Link",s&&s.lk]].filter(Boolean):"status"===k?[O.ck&&["Checkmark","none"!==ck,{prog:"#f59e0b",inc:"#ef4444"}[ck]],O.pg&&["Progress",s&&parseInt(s.pg)]].filter(Boolean):"info"===k?[["Feedback",s&&s.fb]]:"tool"===k?[!hideScore&&["Cpy",1],O.hd&&["Hd",1],["Del",1]].filter(Boolean):[]}
+function _clcDraw(l,s){return l.map((([n,v,c])=>'<svg viewBox="0 0 24 24" fill="none"'+(s&&!v?' class="no"':"")+' style="color:'+(c||_thInk(n))+'">'+_TH_ICO[n]+"</svg>")).join("")}
+function _clcCell(k,s){const cats=categories.slice(0,3);return"rank"===k?cats.map((c=>_clcDot(_rcRk(s&&s[_catRf(c.id)])))).join(""):"score"===k?cats.map((c=>_clcDot(_rcSc(s?s[_catSf(c.id)]:"")))).join(""):_clcDraw(_clcIcons(k,s),s)}
 function _buildColOrdUI(){const box=document.getElementById("s-colord");if(!box||_ordLive)return;box.className="clc";
-const two=stages.filter((e=>!e.hd)).slice(0,2),rows=[two[0]||null,two[1]||null];
-const pic=s=>{const cv=s&&s.cv&&/^(https:|data:image\/)/.test(s.cv)?"background-image:url(&quot;"+s.cv.replace(/["\\\s]/g,encodeURIComponent).replace(/&/g,"&amp;")+"&quot;)":s?"background-color:"+_escH(_spMood(s)):"";return'<i><s style="'+cv+'"></s><u style="width:'+(s?Math.min(78,24+3*String(s.name||"").length):40)+'%"></u></i>'};
-box.innerHTML='<div class="clc-st" data-tip="Always first" style="--c:var(--color-text-secondary)"><b>'+_scIc(_icP("app:order-lock"))+"<span>Stage</span></b>"+rows.map(pic).join("")+"</div>"+colOrder.map((k=>{const n=_CLC_TH[k],on=_colShown(k),full=_COL_META[k][0];
-return'<div class="ico-hov '+(on?/^(rank|score)$/.test(k)?"wd":"":"of")+'" data-key="'+k+'" tabindex="0" role="button" aria-label="'+full+(on?"":", off")+'. Use the left and right arrows to move" data-tip="'+full+(on?" · drag to move":" · off: "+_CLC_OFF[k])+'" style="--c:'+(on&&_thInk(n)||"var(--color-text-tertiary)")+'"><b>'+_scIc(_TH_ICO[n]||_COL_META[k][1]).replace("<svg",'<svg class="si-a-'+_clcAnim(k)+'"')+"<span>"+n+"</span></b>"+rows.map((s=>"<i>"+(on?_clcCell(k,s):"")+"</i>")).join("")+"</div>"})).join("");
+const two=_scPick().rows,rows=[two[0]||null,two[1]||null];
+/* tags that live beside the name in the table sit beside the name here too */
+const own=s=>[...(O.tr?[["Translation",s&&s.tr]]:[]),...(O.ic?[["Emote",s&&s.ic]]:[]),...(tagColumn?[]:_clcTags(s))];
+const pic=s=>'<i><s style="'+_scCv(s)+'"></s>'+(s?"<em>"+_escH(s.name||"")+"</em>":"<u></u>")+_clcDraw(own(s),s)+"</i>";
+box.innerHTML='<div class="clc-st'+(own(null).length>3?" many":"")+'" data-tip="Always first" style="--c:var(--color-text-secondary);--n:'+own(null).length+'"><b>'+_scIc(_icP("app:order-lock"))+"<span>Stage</span></b>"+rows.map(pic).join("")+"</div>"+colOrder.map((k=>{const n=_CLC_TH[k],on=_colShown(k),full=_COL_META[k][0];
+return'<div class="ico-hov '+(on?/^(rank|score)$/.test(k)?"wd":"":"of")+'" data-key="'+k+'" tabindex="0" role="button" aria-label="'+full+(on?"":", off")+'. Use the left and right arrows to move" data-tip="'+full+(on?" · drag to move":" · off: "+_CLC_OFF[k])+'" style="--c:'+(on&&_thInk(n)||"var(--color-text-tertiary)")+";--n:"+(on?_clcIcons(k,null).length:0)+'"><b>'+_scIc(_TH_ICO[n]||_COL_META[k][1]).replace("<svg",'<svg class="si-a-'+_clcAnim(k)+'"')+"<span>"+n+"</span></b>"+rows.map((s=>"<i>"+(on?_clcCell(k,s):"")+"</i>")).join("")+"</div>"})).join("");
 _ordDrag(box,(o=>{colOrder.splice(0,colOrder.length,...o);_saveColOrder();renderTable();_buildColOrdUI2()}))}
 function _clcAnim(k){const a=_COL_ANIM[k];return"undefined"!=typeof _BTN_ANIM&&_BTN_ANIM[a]||(_ANIM_TIME[a]?a:"tick")}
 /* redraw right after a drop, while the drag is still marked as live */
@@ -55,14 +67,12 @@ function _buildColOrdUI2(){const l=_ordLive;_ordLive=null;_buildColOrdUI();_ordL
 const _RGC_D={na:"North America",eu:"Europe",asia:"East and Southeast Asia",tw:"Taiwan, Hong Kong and Macau"};
 function _buildRgOrdUI(){const box=document.getElementById("s-rgord");if(!box||_ordLive)return;box.className="rgc";const f=e=>"var(--rtag-"+e+"-fg,"+_rgTok(e,"fg")+")";
 box.innerHTML=regionOrder.map(((r,i)=>{const n=String(RL[r]).split(/\s*,\s*/);return(i?'<span class="rgc-ln ord-ln" style="--a:'+f(regionOrder[i-1])+";--b:"+f(r)+'"></span>':"")+
-'<div class="rgc-s" data-key="'+r+'" tabindex="0" role="button" aria-label="'+_RGC_D[r]+", stop "+(i+1)+'. Use the left and right arrows to move" data-tip="'+_RGC_D[r]+' · drag to move" style="--f:'+f(r)+'"><span class="rgc-g">'+_rgGlobe(r)+"</span><span><b>"+n[0]+(n.length>1?'<span class="lg"> / '+n.slice(1).join(" / ")+"</span>":"")+'</b><small>New stages<span class="lg"> start here</span></small></span></div>'})).join("");
+'<div class="rgc-s" data-key="'+r+'" tabindex="0" role="button" aria-label="'+_RGC_D[r]+", stop "+(i+1)+'. Use the left and right arrows to move" data-tip="'+_RGC_D[r]+(i?"":" · new stages start here")+' · drag to move" style="--f:'+f(r)+'"><span class="rgc-g">'+_rgGlobe(r)+"</span><b>"+n[0]+(n.length>1?'<span class="lg"> / '+n.slice(1).join(" / ")+"</span>":"")+"</b></div>"})).join("");
 _ordDrag(box,(o=>{regionOrder.splice(0,regionOrder.length,...o);saveCfg();_rgFromOrder();const l=_ordLive;_ordLive=null;_buildRgOrdUI();_ordLive=l}))}
 
-/* ---- Categories: a ring for each one that fills as its stages are done. Click it to rename, change the icon or remove it ---- */
-function _renderCatList(){const box=document.getElementById("s-catlist");if(!box)return;box.className="ctc";const n=stages.length,ks=c=>[hideScore?"":_catSf(c.id),hideRank?"":_catRf(c.id)].filter(Boolean);
-/* done = every shown value (rank and score) is in */
-box.innerHTML=categories.map((c=>{const k=ks(c),v=k.length?stages.filter((s=>k.every((f=>""!==s[f]&&null!=s[f])))).length:0;
-return'<button type="button" class="ctc-b ico-hov" data-cat="'+c.id+'" style="--c:'+_thCat("rk-"+c.id).split(";")[0]+";--p:"+(n?v/n:0)+'" aria-haspopup="menu" data-tip="Rename, change the icon or remove"><span class="ctc-o">'+_catMark(c.id,15)+"</span><span><b>"+_escH(c.label)+"</b>"+(n?"<small>"+v+" of "+n+"</small>":"")+"</span></button>"})).join("")+(categories.length<12?'<button type="button" class="ctc-b ctc-add" aria-label="Add category" data-tip="Add category. Each one adds a Rank and a Score column" onclick="catAdd()"><span class="ctc-o"><svg class="si-a-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg></span></button>':"");
+/* ---- Categories: one for each, in its own colour. Click it to rename, change the icon or remove it ---- */
+function _renderCatList(){const box=document.getElementById("s-catlist");if(!box)return;box.className="ctc";
+box.innerHTML=categories.map((c=>'<button type="button" class="ctc-b ico-hov" data-cat="'+c.id+'" style="--c:'+_thCat("rk-"+c.id).split(";")[0]+'" aria-haspopup="menu" data-tip="Rename, change the icon or remove"><span class="ctc-o">'+_catMark(c.id,14)+"</span><b>"+_escH(c.label)+"</b></button>")).join("")+(categories.length<12?'<button type="button" class="ctc-b ctc-add" aria-label="Add category" data-tip="Add category. Each one adds a Rank and a Score column" onclick="catAdd()"><span class="ctc-o"><svg class="si-a-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg></span></button>':"");
 box.onclick=e=>{const b=e.target.closest("[data-cat]");b&&_ctcMenu(b)};
 const co=document.getElementById("s-colord");co&&co.firstChild&&_buildColOrdUI()}
 function _ctcMenu(b){const id=b.dataset.cat,c=_catById(id);if(!c)return;const used=_catStagesWithData(id).length,only=categories.length<=1,ink=b.style.getPropertyValue("--c");
@@ -72,14 +82,18 @@ pick:v=>{const n=document.querySelector('[data-cat="'+id+'"]')||b;"icon"===v?_ca
 after:m=>{const i=m.querySelector("input");i.value=c.label;const save=()=>{i.value.trim()&&i.value.trim()!==c.label&&catRename(id,i.value)};
 i.addEventListener("keydown",(e=>{"Enter"===e.key&&(e.preventDefault(),e.stopPropagation(),save(),_ddClose(m))}));i.addEventListener("change",save);matchMedia("(hover:hover)").matches&&setTimeout((()=>{i.focus();i.select()}),30)}})}
 
-/* ---- What Scan and Fetch read: a sample stage. Click a part and it is left alone ---- */
+/* ---- What Scan and Fetch read: a random stage from your table, or a made-up one when the table is empty. Click a part and it is left alone ---- */
 const _RDX=[["scanSkipName","Titles","Name","Scan and Fetch fill in stage names"],["scanSkipId","IDs","ID","Scan and Fetch fill in stage IDs"],["scanSkipPl","Players","Players","Scan and Fetch fill in player counts"],["scanSkipDr","Times","Duration","Scan and Fetch fill in times"],["scanSkipGr","Genres","Genre","Scan and Fetch fill in genres"],["scanSkipTr","Translations","Translation","Scan fills in translations"],["scanSkipNt","Descriptions","Note","Scan copies the description into Note"],["scanSkipCv","Covers","","Scan and Fetch take the cover picture"]];
 function _rdxGet(k){return!!{scanSkipName,scanSkipId,scanSkipPl,scanSkipDr,scanSkipGr,scanSkipTr,scanSkipNt,scanSkipCv}[k]}
 const _RDX_S={scanSkipName:"Lantern Harbor Run",scanSkipTr:"Puerto Farol",scanSkipId:"2904 4306",scanSkipPl:"2-8",scanSkipDr:"9m",scanSkipGr:"Party",scanSkipNt:"Run the docks before the lamps go out"};
+/* what each part says: the stage's own value, or the part's name when that stage has none */
+function _rdxVal(k){const s=_scPick().rd;if(!s)return _RDX_S[k]||"";const g=s.gr||[];
+return{scanSkipName:s.name,scanSkipTr:s.tr,scanSkipId:s.sv,scanSkipPl:s.pl&&"none"!==s.pl?String(s.pl).replace(/,/g,", "):"",scanSkipDr:s.dr?_drFmt(s.dr):"",scanSkipGr:g.length?g[0]+(g.length>1?" +"+(g.length-1):""):"",scanSkipNt:String(s.nt||"").replace(/\s+/g," ").trim().slice(0,160)}[k]||("scanSkipCv"===k?"":_RDX_N[k])}
+const _RDX_N={scanSkipName:"Title",scanSkipTr:"Translation",scanSkipId:"ID",scanSkipPl:"Players",scanSkipDr:"Time",scanSkipGr:"Genre",scanSkipNt:"Description"};
 function _rdxTip(k,on){const r=_RDX.find((e=>e[0]===k));return r[1]+(on?" · read. Click to leave alone":" · left alone. Click to read")}
-function _rdxHtml(){const part=(k,cls)=>{const r=_RDX.find((e=>e[0]===k)),on=!_rdxGet(k),c=r[2]&&_TH_CLR[r[2]]||"#94a3b8",tag="rdx-t"===cls;
-return'<button type="button" class="rdx-b '+cls+(tag&&on?" tca-tag":"")+'" data-rd="'+k+'" aria-pressed="'+on+'" aria-label="'+r[1]+'" data-tip="'+_rdxTip(k,on)+'" style="--tc:'+c+";--h:"+_hexHue(c)+";--c:"+(r[2]&&_thInk(r[2])||c)+'" onclick="_rdxTog(this)">'+("scanSkipName"===k?"":_scIc("scanSkipCv"===k?_BICO.scanSkipCv:_TH_ICO[r[2]]))+(_RDX_S[k]?"<span>"+_RDX_S[k]+"</span>":"")+"</button>"};
-return'<div class="srow rdx"><span class="nr-t">What Scan and Fetch read</span><span class="nr-d">'+_RDX.map((e=>e[1])).join(", ")+'</span><div class="rdx-s">'+part("scanSkipCv","rdx-cv")+'<div class="rdx-x"><div>'+part("scanSkipName","rdx-n")+part("scanSkipTr","rdx-t")+"</div><div>"+["scanSkipId","scanSkipPl","scanSkipDr","scanSkipGr"].map((e=>part(e,"rdx-t"))).join("")+part("scanSkipNt","rdx-d")+"</div></div></div></div>"}
+function _rdxHtml(){const rd=_scPick().rd,part=(k,cls)=>{const v=_rdxVal(k),cv="scanSkipCv"===k?_scCv(rd):"";const r=_RDX.find((e=>e[0]===k)),on=!_rdxGet(k),c=r[2]&&_TH_CLR[r[2]]||"#94a3b8",tag=/^rdx-t/.test(cls);
+return'<button type="button" class="rdx-b '+cls+(tag&&on?" tca-tag":"")+'" data-rd="'+k+'" aria-pressed="'+on+'" aria-label="'+r[1]+'" data-tip="'+_rdxTip(k,on)+'" style="--tc:'+c+";--h:"+_hexHue(c)+";--c:"+(r[2]&&_thInk(r[2])||c)+(cv?";--cv:"+cv.slice(cv.indexOf(":")+1):"")+'" onclick="_rdxTog(this)">'+("scanSkipName"===k?"":_scIc("scanSkipCv"===k?_BICO.scanSkipCv:_TH_ICO[r[2]]))+(v?"<span>"+_escH(v)+"</span>":"")+"</button>"};
+return'<div class="srow rdx"><span class="nr-t">What Scan and Fetch read</span><span class="nr-d">'+_RDX.map((e=>e[1])).join(", ")+'</span><div class="rdx-s">'+part("scanSkipCv","rdx-cv"+(rd?rd.cv?" pic":" mood":""))+'<div class="rdx-x"><div>'+part("scanSkipName","rdx-n")+part("scanSkipTr","rdx-t")+"</div><div>"+["scanSkipId","scanSkipPl","scanSkipDr","scanSkipGr"].map((e=>part(e,"rdx-t"+("scanSkipId"===e?" rdx-id":"")))).join("")+part("scanSkipNt","rdx-d")+"</div></div></div></div>"}
 function _buildRdx(){const e=document.getElementById("s-rdx");e&&(e.innerHTML=_rdxHtml())}
 function _rdxTog(b){const k=b.dataset.rd,off=!_rdxGet(k);scanSkipToggle(k,off);
 document.querySelectorAll('.rdx-b[data-rd="'+k+'"]').forEach((e=>{e.classList.contains("rdx-t")&&e.classList.toggle("tca-tag",!off);e.setAttribute("aria-pressed",!off);e.dataset.tip=_rdxTip(k,!off)}));
