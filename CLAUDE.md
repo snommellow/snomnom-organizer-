@@ -20,7 +20,7 @@ A stage organizer, ranker and session tool that runs entirely in the browser.
 - `js/core.js`, `js/card.js`, `js/timer.js`, `js/goals.js`, `js/playlist.js` and the others are each one feature area.
 - `js/settings-cards.js` and `css/settings-cards.css` are the Columns, Categories, Region priority What Scan and Fetch read, and Date and time cards in Settings > General. They also hold the shared parts other cards use: a stage drawn like a table row (`_mrwHtml`), the picture or list switch (`_vwSeg`, `_vwBox`) and the short table (`.mtl`). `_ordDrag` there is the shared drag for things in one line, with the table's own drag timing.
 - `js/settings-keys.js` and `css/settings-keys.css` are Settings > Shortcuts: the keyboard, the touch gestures and What clicks do.
-- `js/settings-more.js` and `css/settings-more.css` lay out Settings > Appearance, Data and Behavior: the live row (`_lkDraw`), the bar and drawers (`_dtDrw`), where copies go (`_dfMap`), and the picture of the page (`_pgHtml`). The switches themselves are still listed in `_buildBhvTab` in app.js, in their groups.
+- `js/settings-more.js` and `css/settings-more.css` lay out Settings > Appearance, Data and Behavior: the live row (`_lkDraw`), the bar and drawers (`_dtDrw`), where copies go (`_dfMap`), and the small picture on top of each Behavior group (`_VZ`, with a Pictures / Classic switch for the whole tab). The switches themselves are still listed in `_buildBhvTab` in app.js, in their groups.
 - `js/show.js` and `css/show.css` are the optional opening briefing and ending playback (full-screen layer `#shov`). They hook in at:
   - the score celebration in app.js, through `_shEndHook("sc")`
   - the checkmark bar, through `_shCkTick`
