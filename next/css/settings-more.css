@@ -164,7 +164,7 @@ html.no-anim .rt-n.mv{animation:none}
 .vwb{display:flex;justify-content:flex-end;margin-bottom:8px}
 .gx{border:.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden;background:var(--color-background-primary)}
 .swl{display:grid;grid-template-columns:1fr 1fr}
-.gx>:is(.vz,.og)+.swl{border-top:.5px solid var(--color-border-secondary)}
+.gx>:is(.vz,.ogl)+.swl{border-top:.5px solid var(--color-border-secondary)}
 .vw-on .vz{display:none}
 #setpop #bhv-tab-body:not(.vw-on) .swl .srow{min-height:32px;padding:4px 9px;gap:9px;border:0!important;border-top:.5px solid var(--color-border-tertiary)!important;min-width:0;cursor:pointer}
 #setpop #bhv-tab-body:not(.vw-on) .swl .srow:nth-child(-n+2){border-top:0!important}
@@ -179,7 +179,11 @@ html.no-anim .rt-n.mv{animation:none}
 .swl .stog{flex:none}
 .vw-on .gx{border:0;border-radius:0;background:0 0;overflow:visible}
 .vw-on .swl{display:block;border:0!important}
-.vw-on .og{border:.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden;background:var(--color-background-primary);margin-bottom:6px}
+.vw-on .og,#bhv-tab-body:not(.vw-on) .ogl{display:none}
+.ogl-h{padding:10px 0 2px;font-size:10.5px;font-weight:600;color:var(--color-text-secondary)}
+.ogl-h:first-child{padding-top:2px}
+.ogl+.swl::before{content:"The bar";display:block;padding:10px 0 2px;font-size:10.5px;font-weight:600;color:var(--color-text-secondary)}
+#bhv-tab-body:not(.vw-on) .ogl+.swl::before{display:none}
 .spv-d{margin:-3px 0 8px;font-size:10.5px;line-height:1.5;color:var(--color-text-primary)}
 /* the Optional buttons, by what they show */
 .og{display:grid;grid-template-columns:1.07fr .93fr}
