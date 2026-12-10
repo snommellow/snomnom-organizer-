@@ -97,7 +97,7 @@ const _bhOn=k=>{const e=document.getElementById("stog-"+k);return!!e&&e.classLis
 let _bhV={};
 function _bhvLay(h){_bhV={};h.replace(/class="stog( on)?" id="stog-(\w+)"/g,((_,o,k)=>(_bhV[k]=!!o,_)));
 return h.split('<div class="sgrp"').slice(1).map((p=>{const i=p.indexOf(">")+1,j=p.indexOf("</div>"),g=p.slice(i,j);
-return'<div class="sgrp sc-hd">'+g+'</div><div class="gx">'+("Optional"===g?'<div class="og">'+_ogHtml()+'</div><div class="ogl">'+_ogRows()+"</div>":_VZ[g]?'<div class="vz" data-g="'+g+'">'+_VZ[g]()+"</div>":"")+'<div class="swl">'+p.slice(j+6)+"</div></div>"})).join("")}
+return'<div class="sgrp sc-hd">'+g+'</div><div class="gx">'+("Optional"===g?'<div class="og">'+_ogHtml()+"</div>":_VZ[g]?'<div class="vz" data-g="'+g+'">'+_VZ[g]()+"</div>":"")+'<div class="swl">'+p.slice(j+6)+"</div></div>"})).join("")}
 /* a part of a picture you can click. Dashed while what it adds is off, or what it hides is hidden */
 function _pb(k,h,c,o){o=o||{};const on=!!_bhV[k],gh=o.keep?0:/^(hide|disable)/.test(k)?on:!on;return'<span class="pgb'+(c?" "+c:"")+(gh?" gh":"")+'" role="button" tabindex="0" data-b="'+k+'" aria-pressed="'+on+'"'+(o.c?' style="--c:'+o.c+'"':"")+">"+h+"</span>"}
 const _pbI=k=>_scIc(_BICO[k]||""),_pbP=n=>_scIc(_icP(n));
@@ -107,10 +107,6 @@ const _OG=[["Tags",["oRg","oPl","oDr","oGr"]],["Scores",["oRk","oSc","oFb"]],["V
 function _ogBtn(id){const b=document.getElementById(id);if(!b||"none"===b.style.display)return"";const i=b.querySelector("svg,i.ti"),t=b.textContent.trim(),on=b.classList.contains("on"),c=_thInk(_OPT_INK[id]||"")||_accEnsure(_OPT_HEX[id]||"#94a3b8",_accSurface(),4.5)||"#94a3b8";
 return'<button type="button" class="pg-o'+(on?" on":"")+'" data-o="'+id+'" aria-pressed="'+on+'" style="--c:'+c+'">'+(i?i.outerHTML:"")+"<span>"+t+"</span></button>"}
 function _ogHtml(){return _OG.map((([t,k])=>{const b=k.map(_ogBtn).join("");return b&&'<div class="og-g"><span class="og-l">'+t+'</span><span class="og-c">'+b+"</span></div>"})).join("")}
-/* the same buttons as plain rows, for the list */
-const _OG_D={oRg:"Shows each stage’s region tag.",oPl:"Shows how many can play.",oDr:"Shows how long a stage takes.",oGr:"Shows the genre tags.",oRk:"Adds the rank columns.",oSc:"Adds the score columns.",oFb:"Adds feedback to each stage.",oFd:"Groups the table into folders.",oHd:"Lets you hide stages from the table.",oHideEmpty:"Leaves out tags that have nothing set.",oLk:"Adds a link to each stage.",oNt:"Adds a note to each stage.",oCk:"Adds a checkmark to each stage.",oPg:"Shows how far along each stage is.",oIc:"Shows an emote beside each name.",oTr:"Shows the translated name beside each name."};
-function _ogTog(id,el){const b=document.getElementById(id);if(!b)return;b.click();const f=()=>el.classList.toggle("on",b.classList.contains("on"));f(),setTimeout(f,60);_sfx(el)}
-function _ogRows(){return _OG.map((([t,k])=>{const r=k.map((id=>{const b=document.getElementById(id);if(!b||"none"===b.style.display)return"";const i=b.querySelector("svg"),f=b.querySelector("i.ti"),on=b.classList.contains("on");return _nRow({ico:i?i.innerHTML:"",tile:!i&&f?f.outerHTML:null,c:_thInk(_OPT_INK[id]||"")||_accEnsure(_OPT_HEX[id]||"#94a3b8",_accSurface(),4.5)||"#94a3b8",title:b.textContent.trim(),desc:_OG_D[id]||"",ctl:_stogH(on,{id:"ogs-"+id,click:"_ogTog('"+id+"',this)",aria:b.textContent.trim()})})})).join("");return r&&'<div class="ogl-h">'+t+"</div>"+r})).join("")}
 /* four stage names: yours first, made-up ones for the rest */
 function _vzNames(){const s=_smStage(),a=[s.name];stages.forEach((x=>{x&&!x.hd&&x.name&&a.length<4&&!a.includes(x.name)&&a.push(x.name)}));["Clockwork Orchard","Saltwind Siege","Moss Relay"].forEach((n=>{a.length<4&&!a.includes(n)&&a.push(n)}));while(a.length<4)a.push("Stage "+(a.length+1));return a.map(_escH)}
 const _vzNum=(n,d)=>'<span class="rnchip" style="--rn:#10B981"><span class="rnn">'+n+"</span>"+(d||"")+"</span>",_vzNm=t=>'<span class="snm">'+t+"</span>",_vzT=t=>'<span class="vt">'+t+"</span>",_vzNil='<b class="ec nil">–</b>',_vzSp='<span class="sp"></span>';
@@ -157,7 +153,7 @@ function _vzAct(v,k){const a=_VZ_ACT[k];if(!a||!v||_animOff())return;v.dataset.a
 /* draws the pictures again after a change; only the ones that differ */
 function _pgDraw(){const e=document.getElementById("bhv-tab-body");if(!e)return;e.querySelectorAll('.stog[id^="stog-"]').forEach((x=>_bhV[x.id.slice(5)]=x.classList.contains("on")));
 const put=(v,h)=>{if(v._h===h)return;v._h=h;const f=document.activeElement,k=f&&v.contains(f)&&(f.dataset.b?'[data-b="'+f.dataset.b+'"]':f.dataset.o?'[data-o="'+f.dataset.o+'"]':"");const go=v._dr&&v.matches(".vz")&&!_animOff()&&v.getClientRects().length,was=go&&_vzSnap(v);v.innerHTML=h;v._dr=1;if(go)_vzMove(v,was);if(k){const n=v.querySelector(k);n&&n.focus({focusVisible:!1})}};
-e.querySelectorAll(".vz").forEach((v=>put(v,_VZ[v.dataset.g]())));const o=e.querySelector(".og");o&&put(o,_ogHtml());e.querySelectorAll('.ogl .stog[id^="ogs-"]').forEach((x=>{const b=document.getElementById(x.id.slice(4));b&&x.classList.toggle("on",b.classList.contains("on"))}));
+e.querySelectorAll(".vz").forEach((v=>put(v,_VZ[v.dataset.g]())));const o=e.querySelector(".og");o&&put(o,_ogHtml());
 /* a part's name for screen readers is its switch's name */
 e.querySelectorAll(".vz [data-b]:not([aria-label])").forEach((p=>{const s=document.getElementById("stog-"+p.dataset.b),r=s&&s.closest(".srow");r&&p.setAttribute("aria-label",r.querySelector(".nr-t").textContent.trim())}));_pgLit(_pgK)}
 /* points out a switch and the part it changes together */
