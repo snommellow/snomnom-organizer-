@@ -1,0 +1,51 @@
+/*
+name: Peach
+about: Soft warm peachy glow
+icon: apple
+kind: light
+groups: nature
+order: 200
+*/
+
+/* colours */
+:root[data-theme=peach]{
+  --color-background-primary: #fff5f0;
+  --color-background-secondary: #ffe8dc;
+  --color-background-info: #ffddd0;
+  --color-background-success: #e8f5e0;
+  --color-background-danger: #fde8e8;
+  --color-text-primary: #3a1008;
+  --color-text-secondary: #8b3a20;
+  --color-text-tertiary: #a45634;
+  --color-text-info: #c04010;
+  --color-text-success: #206030;
+  --color-text-danger: #cc2222;
+  --color-border-primary: #f0b090;
+  --color-border-secondary: #f8c8a8;
+  --color-border-tertiary: #ffdcc8;
+  --color-border-info: #c04820
+}
+
+/* its own details */
+:root[data-theme=peach]{
+  --ptag-none-bg: #ffe8dc;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #f0b090;
+  --ctag-bg: #ffe8dc;
+  --ctag-fg: #8b3a20;
+  --ctag-br: #f0b090
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=peach]{
+  --pk-r: 24px;
+  --pk-rs: 16px;
+  --pk-rb: 999px;
+  --pk-sh: 0 12px 28px -14px rgba(192,64,16,.28);
+  --pk-ssh: 0 12px 28px -14px rgba(192,64,16,.28);
+  --pk-tex: repeating-radial-gradient(circle at 30% 40%,rgba(192,104,64,.05) 0 1px,transparent 1px 5px);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=peach] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

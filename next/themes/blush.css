@@ -1,0 +1,39 @@
+/*
+name: Blush
+about: Caught you staring
+icon: tulip
+kind: light
+groups: nature
+order: 340
+grade 1: #1f4a18 #ffffff / #1f4a18 #ffffff / rgba(31,74,24,0.4)
+grade 2: #6b4700 #ffffff / #6b4700 #ffffff / rgba(107,71,0,0.4)
+grade 3: #7d3600 #ffffff / #7d3600 #ffffff / rgba(125,54,0,0.4)
+grade 4: #5c1440 #ffffff / #5c1440 #ffffff / rgba(92,20,64,0.4)
+*/
+
+/* colours */
+:root[data-theme=blush]{
+  --color-background-primary: #e8a8b8;
+  --color-background-secondary: #dd99ab;
+  --color-background-info: #d4a8c8;
+  --color-background-success: #bdc4a0;
+  --color-background-danger: #e89a9a;
+  --color-text-primary: #2b0a14;
+  --color-text-secondary: #4a1526;
+  --color-text-tertiary: #632a3a;
+  --color-text-info: #5c1440;
+  --color-text-success: #1f4a18;
+  --color-text-danger: #8a1012;
+  --color-border-primary: #c98b9c;
+  --color-border-secondary: #d195a6;
+  --color-border-tertiary: #dba0b0;
+  --color-border-info: #8c3560
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=blush]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sh: 0 12px 28px -16px rgba(92,20,64,.30);
+  --pk-ssh: 0 12px 28px -16px rgba(92,20,64,.30)
+}

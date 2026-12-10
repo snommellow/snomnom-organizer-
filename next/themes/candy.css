@@ -1,0 +1,70 @@
+/*
+name: Candy
+about: Dentist hates this
+icon: candy
+kind: light
+groups: joke
+order: 250
+*/
+
+/* colours */
+:root[data-theme=candy]{
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #fff0f8;
+  --color-background-info: #e8f8ff;
+  --color-background-success: #f8ffe8;
+  --color-background-danger: #fff0e0;
+  --color-text-primary: #c00060;
+  --color-text-secondary: #0076b1;
+  --color-text-tertiary: #457b47;
+  --color-text-info: #ff0090;
+  --color-text-success: #00a030;
+  --color-text-danger: #e04000;
+  --color-border-primary: #ff80c0;
+  --color-border-secondary: #80d0ff;
+  --color-border-tertiary: #c0f080;
+  --color-border-info: #ff4488
+}
+
+/* its own details */
+:root[data-theme=candy]{
+  --ptag-none-bg: #fff0f8;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #ffb0d0;
+  --grtag-bg: #e8f8ff;
+  --grtag-fg: #0076b1;
+  --grtag-br: #80d0ff;
+  --ctag-bg: #fff0f8;
+  --ctag-fg: #c00060;
+  --ctag-br: #ff80c0;
+  --ctag-on-bg: #e8fff0;
+  --ctag-on-fg: #20a040;
+  --ctag-on-br: #c0f080
+}
+:root.pa[data-theme=candy]{
+  --stchip-asia-bg: #e8fff0;
+  --stchip-asia-fg: #20a040;
+  --stchip-asia-br: #c0f080;
+  --stchip-tw-bg: #fff0e8;
+  --stchip-tw-fg: #e04000;
+  --stchip-tw-br: #ff8844
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=candy]{
+  --pk-r: 24px;
+  --pk-rs: 16px;
+  --pk-rb: 999px;
+  --pk-sw: 2px;
+  --pk-ss: solid;
+  --pk-sc: rgba(255,128,192,.60);
+  --pk-ew: 2px;
+  --pk-ec: rgba(255,128,192,.60);
+  --pk-sh: 0 5px 0 rgba(255,0,144,.30);
+  --pk-ssh: 0 5px 0 rgba(255,0,144,.30);
+  --pk-tex: radial-gradient(circle,rgba(255,0,144,.09) 0 2.4px,transparent 3.0px);
+  --pk-tsz: 26px 26px
+}
+html.th-pers[data-theme=candy] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

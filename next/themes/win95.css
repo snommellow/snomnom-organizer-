@@ -1,0 +1,59 @@
+/*
+name: Windows 95
+about: It is now safe to rank stages
+icon: monitor
+kind: light
+groups: joke
+order: 300
+grade 1: #006666 #ffffff / #006666 #ffffff / rgba(0,102,102,0.4)
+grade 2: #666600 #ffffff / #666600 #ffffff / rgba(102,102,0,0.4)
+grade 3: #804000 #ffffff / #804000 #ffffff / rgba(128,64,0,0.4)
+grade 4: #800000 #ffffff / #800000 #ffffff / rgba(128,0,0,0.4)
+*/
+
+/* colours */
+:root[data-theme=win95]{
+  --color-background-primary: #c0c0c0;
+  --color-background-secondary: #d4d0c8;
+  --color-background-info: #b8c4dc;
+  --color-background-success: #c0d0b8;
+  --color-background-danger: #dcc0c0;
+  --color-text-primary: #000000;
+  --color-text-secondary: #2b2b2b;
+  --color-text-tertiary: #4a4a4a;
+  --color-text-info: #000080;
+  --color-text-success: #00552b;
+  --color-text-danger: #a00000;
+  --color-border-primary: #808080;
+  --color-border-secondary: #9c9c9c;
+  --color-border-tertiary: #b0b0b0;
+  --color-border-info: #000080
+}
+
+/* its own details */
+:root[data-theme=win95] .btn,:root[data-theme=win95] .sdrop-btn,:root[data-theme=win95] .tbn{
+  border-radius: 0;
+  border-color: silver;
+  background: silver;
+  box-shadow: inset 2px 2px 0 #fff,inset -2px -2px 0 grey
+}
+:root[data-theme=win95] .btn:active,:root[data-theme=win95] .tbn:active{
+  box-shadow: inset 2px 2px 0 grey,inset -2px -2px 0 #fff
+}
+:root[data-theme=win95] .scard,:root[data-theme=win95] .sinp{
+  border-radius: 0;
+  border-color: #b0b0b0;
+  box-shadow: inset 2px 2px 0 grey,inset -2px -2px 0 #fff
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=win95]{
+  --pk-r: 0px;
+  --pk-rs: 0px;
+  --pk-rb: 0px;
+  --pk-sh: inset 2px 2px 0 #fff,inset -2px -2px 0 #808080;
+  --pk-ssh: inset 2px 2px 0 #fff,inset -2px -2px 0 #808080
+}
+html.th-pers[data-theme=win95] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

@@ -1,0 +1,53 @@
+/*
+name: Hospital
+about: Sterile vibes only
+icon: hospital
+kind: light
+groups: none
+order: 140
+*/
+
+/* colours */
+:root[data-theme=hospital]{
+  --color-background-primary: #f0f8ff;
+  --color-background-secondary: #e0eeee;
+  --color-background-info: #d0e8e8;
+  --color-background-success: #d8f5e8;
+  --color-background-danger: #fce8e8;
+  --color-text-primary: #1a2a2a;
+  --color-text-secondary: #336666;
+  --color-text-tertiary: #546f6f;
+  --color-text-info: #006666;
+  --color-text-success: #007744;
+  --color-text-danger: #cc2222;
+  --color-border-primary: #aacccc;
+  --color-border-secondary: #bbdddd;
+  --color-border-tertiary: #cceeee;
+  --color-border-info: #005588
+}
+
+/* its own details */
+:root[data-theme=hospital]{
+  --ctag-bg: #ebebeb;
+  --ctag-fg: #555;
+  --ctag-br: #bbb
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=hospital]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: #aacccc;
+  --pk-ew: 1px;
+  --pk-ec: #aacccc;
+  --pk-sh: 0 8px 22px -14px rgba(0,80,80,.25);
+  --pk-ssh: 0 8px 12px -14px rgba(0,80,80,.25);
+  --pk-tex: linear-gradient(rgba(0,102,102,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,102,102,.05) 1px,transparent 1px);
+  --pk-tsz: 26px 26px
+}
+html.th-pers[data-theme=hospital] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

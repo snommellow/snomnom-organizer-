@@ -1,0 +1,48 @@
+/*
+name: Kraft
+about: Fresh out the box
+icon: package
+kind: light
+groups: none
+order: 330
+grade 1: #1f4a18 #ffffff / #1f4a18 #ffffff / rgba(31,74,24,0.4)
+grade 2: #6b4700 #ffffff / #6b4700 #ffffff / rgba(107,71,0,0.4)
+grade 3: #7d3600 #ffffff / #7d3600 #ffffff / rgba(125,54,0,0.4)
+grade 4: #8a1410 #ffffff / #8a1410 #ffffff / rgba(138,20,16,0.4)
+*/
+
+/* colours */
+:root[data-theme=kraft]{
+  --color-background-primary: #ddb88a;
+  --color-background-secondary: #d2ab7a;
+  --color-background-info: #c9b294;
+  --color-background-success: #c4bc8e;
+  --color-background-danger: #e0ab86;
+  --color-text-primary: #1a1006;
+  --color-text-secondary: #3d2a12;
+  --color-text-tertiary: #4a3316;
+  --color-text-info: #16335c;
+  --color-text-success: #1f4a18;
+  --color-text-danger: #8a1410;
+  --color-border-primary: #b08f63;
+  --color-border-secondary: #bd9c70;
+  --color-border-tertiary: #caa97d;
+  --color-border-info: #7a5f3a
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=kraft]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sw: 1.5px;
+  --pk-ss: dashed;
+  --pk-sc: rgba(74,51,22,.45);
+  --pk-ew: 0px;
+  --pk-ow: 1.5px;
+  --pk-os: dashed;
+  --pk-oc: rgba(74,51,22,.45);
+  --pk-sh: 0 12px 26px -14px rgba(40,25,8,.35);
+  --pk-ssh: 0 12px 14px -14px rgba(40,25,8,.35);
+  --pk-tex: repeating-radial-gradient(circle at 30% 40%,rgba(61,42,18,.06) 0 1px,transparent 1px 4px);
+  --pk-tsz: auto
+}

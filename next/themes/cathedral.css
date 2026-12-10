@@ -1,0 +1,55 @@
+/*
+name: Cathedral
+about: Stained glass and gold
+icon: church
+kind: dark
+groups: none
+order: 90
+grade 1: #bfe8d6 #0d3d2c / #4fd6a0 #08291c / rgba(79,214,160,0.45)
+grade 2: #f0dcae #4a3a0d / #d4af37 #2b2208 / rgba(212,175,55,0.45)
+grade 3: #e2c4dd #43204a / #b57edc #2a1233 / rgba(181,126,220,0.45)
+grade 4: #f2b8c4 #4d0f1e / #e0506b #2e0813 / rgba(224,80,107,0.45)
+*/
+
+/* colours */
+:root[data-theme=cathedral]{
+  --color-background-primary: #12071a;
+  --color-background-secondary: #1b0d26;
+  --color-background-info: #10203d;
+  --color-background-success: #0d2a1e;
+  --color-background-danger: #2e0d1a;
+  --color-text-primary: #f3e3c0;
+  --color-text-secondary: #c9a96a;
+  --color-text-tertiary: #9c8460;
+  --color-text-info: #6aa8ff;
+  --color-text-success: #4fd6a0;
+  --color-text-danger: #e86b82;
+  --color-border-primary: #d4af37;
+  --color-border-secondary: #8a6f26;
+  --color-border-tertiary: #4d3f16;
+  --color-border-info: #d4af37
+}
+
+/* its own details */
+:root[data-theme=cathedral] .scard{
+  border-image: linear-gradient(160deg,#f0d888,#d4af37 45%,#6b5418) 1
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=cathedral]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 2px;
+  --pk-ss: solid;
+  --pk-sc: rgba(212,175,55,.6);
+  --pk-ew: 2px;
+  --pk-ec: rgba(212,175,55,.6);
+  --pk-sh: 0 0 26px -8px rgba(212,175,55,.35);
+  --pk-ssh: 0 0 14px -8px rgba(212,175,55,.35);
+  --pk-tex: radial-gradient(ellipse 70% 45% at 50% 0,rgba(212,175,55,.12),transparent 70%);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=cathedral] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

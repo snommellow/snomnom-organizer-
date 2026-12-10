@@ -1,0 +1,44 @@
+/*
+name: Dark
+about: The default
+icon: moon
+kind: dark
+groups: none
+order: 20
+*/
+
+/* colours */
+:root[data-theme=dark]{
+  --color-background-primary: #1e1e1e;
+  --color-background-secondary: #2a2a2a;
+  --color-background-info: #1a2a3a;
+  --color-background-success: #1a3a2a;
+  --color-background-danger: #3a1a1a;
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #b0b0b0;
+  --color-text-tertiary: #919191;
+  --color-text-info: #60a0e0;
+  --color-text-success: #60e0a0;
+  --color-text-danger: #e06060;
+  --color-border-primary: #505050;
+  --color-border-secondary: #404040;
+  --color-border-tertiary: #303030;
+  --color-border-info: #2060a0
+}
+
+/* its own details */
+:root[data-theme=dark]{
+  --btn-plok-bg: #2a1020;
+  --btn-plok-fg: #ec4899;
+  --btn-plok-bd: #831843;
+  --btn-ic-ok-bg: #2d0a14;
+  --btn-ic-ok-fg: #fb7185;
+  --btn-ic-ok-bd: #e11d48
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=dark]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sh: 0 20px 44px -16px rgba(0,0,0,.72)
+}

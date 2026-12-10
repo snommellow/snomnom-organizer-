@@ -1,0 +1,37 @@
+/*
+name: Coffee
+about: Dark roast warmth
+icon: coffee
+kind: dark
+groups: none
+order: 130
+*/
+
+/* colours */
+:root[data-theme=coffee]{
+  --color-background-primary: #1a0f08;
+  --color-background-secondary: #261508;
+  --color-background-info: #301a0a;
+  --color-background-success: #0f2010;
+  --color-background-danger: #2a1008;
+  --color-text-primary: #f0d8b0;
+  --color-text-secondary: #b89060;
+  --color-text-tertiary: #9a7d5a;
+  --color-text-info: #e0a050;
+  --color-text-success: #60d090;
+  --color-text-danger: #ff6040;
+  --color-border-primary: #503020;
+  --color-border-secondary: #402818;
+  --color-border-tertiary: #301808;
+  --color-border-info: #804020
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=coffee]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sh: 0 14px 34px -16px rgba(40,18,4,.75);
+  --pk-ssh: 0 14px 34px -16px rgba(40,18,4,.75);
+  --pk-tex: repeating-radial-gradient(circle at 30% 40%,rgba(224,160,80,.04) 0 1px,transparent 1px 6px);
+  --pk-tsz: auto
+}

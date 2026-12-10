@@ -1,0 +1,55 @@
+/*
+name: Mint
+about: Fresh light green
+icon: leaf
+kind: light
+groups: nature
+order: 170
+*/
+
+/* colours */
+:root[data-theme=mint]{
+  --color-background-primary: #f0fff8;
+  --color-background-secondary: #e0f8ee;
+  --color-background-info: #d0f0e4;
+  --color-background-success: #d8f5e8;
+  --color-background-danger: #fde8e8;
+  --color-text-primary: #0a2a1a;
+  --color-text-secondary: #2a6040;
+  --color-text-tertiary: #417b56;
+  --color-text-info: #006644;
+  --color-text-success: #007744;
+  --color-text-danger: #cc2222;
+  --color-border-primary: #80d0a8;
+  --color-border-secondary: #90dbb8;
+  --color-border-tertiary: #a8e8c8;
+  --color-border-info: #005533
+}
+
+/* its own details */
+:root[data-theme=mint]{
+  --ptag-none-bg: #d8f8ec;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #80d0a8;
+  --ctag-bg: #d8f8ec;
+  --ctag-fg: #0a6640;
+  --ctag-br: #80d0a8;
+  --ctag-on-bg: #b0ecd0;
+  --ctag-on-fg: #005533;
+  --ctag-on-br: #50b880
+}
+:root.pa[data-theme=mint]{
+  --stchip-asia-bg: #c8f0dc;
+  --stchip-asia-fg: #156638;
+  --stchip-asia-br: #34c47a
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=mint]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sh: 0 12px 28px -16px rgba(0,80,50,.30);
+  --pk-ssh: 0 12px 28px -16px rgba(0,80,50,.30);
+  --pk-tex: radial-gradient(circle,rgba(0,102,68,.07) 0 2px,transparent 2.6px);
+  --pk-tsz: 36px 36px
+}

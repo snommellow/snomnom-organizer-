@@ -1,0 +1,52 @@
+/*
+name: Lavender
+about: Soft purple calm
+icon: plant
+kind: light
+groups: none
+order: 180
+*/
+
+/* colours */
+:root[data-theme=lavender]{
+  --color-background-primary: #f8f0ff;
+  --color-background-secondary: #f0e4ff;
+  --color-background-info: #e8d8ff;
+  --color-background-success: #e0f0e8;
+  --color-background-danger: #fde8f0;
+  --color-text-primary: #1a0a2a;
+  --color-text-secondary: #503070;
+  --color-text-tertiary: #7f599e;
+  --color-text-info: #6030a0;
+  --color-text-success: #207040;
+  --color-text-danger: #c02050;
+  --color-border-primary: #c090e0;
+  --color-border-secondary: #d0a8f0;
+  --color-border-tertiary: #e0c0ff;
+  --color-border-info: #5020a0
+}
+
+/* its own details */
+:root[data-theme=lavender]{
+  --ptag-none-bg: #ede4ff;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #c090e0;
+  --ctag-bg: #ede4ff;
+  --ctag-fg: #6030a0;
+  --ctag-br: #c090e0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=lavender]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(192,144,224,.55);
+  --pk-ew: 1px;
+  --pk-ec: rgba(192,144,224,.55);
+  --pk-sh: 0 12px 28px -16px rgba(80,30,120,.30);
+  --pk-ssh: 0 12px 28px -16px rgba(80,30,120,.30);
+  --pk-tex: radial-gradient(circle,rgba(96,48,160,.07) 0 1.4px,transparent 2.0px);
+  --pk-tsz: 40px 40px
+}

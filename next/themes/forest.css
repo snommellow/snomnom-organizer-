@@ -1,0 +1,40 @@
+/*
+name: Forest
+about: Deep woodland green
+icon: tree-pine
+kind: dark
+groups: nature
+order: 70
+*/
+
+/* colours */
+:root[data-theme=forest]{
+  --color-background-primary: #0d1a10;
+  --color-background-secondary: #142018;
+  --color-background-info: #102820;
+  --color-background-success: #0a2a14;
+  --color-background-danger: #2a1010;
+  --color-text-primary: #c0e8c8;
+  --color-text-secondary: #70a878;
+  --color-text-tertiary: #6a8d72;
+  --color-text-info: #60d080;
+  --color-text-success: #40e890;
+  --color-text-danger: #e07060;
+  --color-border-primary: #1e4828;
+  --color-border-secondary: #183820;
+  --color-border-tertiary: #102818;
+  --color-border-info: #206830
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=forest]{
+  --pk-r: 24px;
+  --pk-rs: 16px;
+  --pk-rb: 999px;
+  --pk-sh: 0 20px 44px -16px rgba(0,0,0,.72);
+  --pk-tex: radial-gradient(circle,rgba(120,210,140,.08) 0 2.2px,transparent 2.8000000000000003px);
+  --pk-tsz: 44px 44px
+}
+html.th-pers[data-theme=forest] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

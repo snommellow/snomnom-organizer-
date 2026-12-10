@@ -1,0 +1,50 @@
+/*
+name: Sticky Note
+about: Do not forget to rank
+icon: pushpin
+kind: light
+groups: joke
+order: 310
+grade 1: #1f5c1a #ffffff / #1f5c1a #ffffff / rgba(31,92,26,0.4)
+grade 2: #7a5200 #ffffff / #7a5200 #ffffff / rgba(122,82,0,0.4)
+grade 3: #8f3f00 #ffffff / #8f3f00 #ffffff / rgba(143,63,0,0.4)
+grade 4: #8f1a0a #ffffff / #8f1a0a #ffffff / rgba(143,26,10,0.4)
+*/
+
+/* colours */
+:root[data-theme=sticky]{
+  --color-background-primary: #f2e14d;
+  --color-background-secondary: #e8d63f;
+  --color-background-info: #dcd44f;
+  --color-background-success: #dce04a;
+  --color-background-danger: #f0c84a;
+  --color-text-primary: #1f1c00;
+  --color-text-secondary: #3d3800;
+  --color-text-tertiary: #565000;
+  --color-text-info: #1a3d7a;
+  --color-text-success: #1f5c1a;
+  --color-text-danger: #8f1a0a;
+  --color-border-primary: #c9ba33;
+  --color-border-secondary: #d6c63c;
+  --color-border-tertiary: #e2d244;
+  --color-border-info: #9c8f1a
+}
+
+/* its own details */
+:root[data-theme=sticky] .scard{
+  background-image: repeating-linear-gradient(180deg,transparent 0 21px,rgba(31,28,0,.13) 21px 22px)
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=sticky]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sh: 0 14px 16px -12px rgba(0,0,0,.45);
+  --pk-ssh: 0 14px 16px -12px rgba(0,0,0,.45);
+  --pk-tex: repeating-linear-gradient(180deg,transparent 0 21px,rgba(31,28,0,.07) 21px 22px);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=sticky] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

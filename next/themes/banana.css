@@ -1,0 +1,51 @@
+/*
+name: Banana
+about: Going bananas
+icon: banana
+kind: light
+groups: nature
+order: 160
+*/
+
+/* colours */
+:root[data-theme=banana]{
+  --color-background-primary: #fffbe6;
+  --color-background-secondary: #fff3c4;
+  --color-background-info: #fff0a0;
+  --color-background-success: #e8f5e0;
+  --color-background-danger: #fde8d0;
+  --color-text-primary: #3a2a00;
+  --color-text-secondary: #6b4f00;
+  --color-text-tertiary: #8d691a;
+  --color-text-info: #b08000;
+  --color-text-success: #2a6030;
+  --color-text-danger: #c05010;
+  --color-border-primary: #e8c840;
+  --color-border-secondary: #f0d060;
+  --color-border-tertiary: #f8e880;
+  --color-border-info: #d0a000
+}
+
+/* its own details */
+:root[data-theme=banana]{
+  --ptag-none-bg: #fffacc;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #e8d840;
+  --ctag-bg: #fffacc;
+  --ctag-fg: #6b4f00;
+  --ctag-br: #e8c840
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=banana]{
+  --pk-r: 24px;
+  --pk-rs: 16px;
+  --pk-rb: 999px;
+  --pk-sh: 0 5px 0 rgba(232,200,64,.75);
+  --pk-ssh: 0 5px 0 rgba(232,200,64,.75);
+  --pk-tex: radial-gradient(circle,rgba(176,128,0,.08) 0 2px,transparent 2.6px);
+  --pk-tsz: 30px 30px
+}
+html.th-pers[data-theme=banana] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

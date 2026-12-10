@@ -1,0 +1,42 @@
+/*
+name: Snom
+about: Icy blue special
+icon: none
+kind: dark
+groups: none
+order: 30
+*/
+
+/* colours */
+:root[data-theme=snom]{
+  --color-background-primary: #0d1a24;
+  --color-background-secondary: #132030;
+  --color-background-info: #0e2238;
+  --color-background-success: #0a2a1a;
+  --color-background-danger: #2a1018;
+  --color-text-primary: #d8f0ff;
+  --color-text-secondary: #80c8e8;
+  --color-text-tertiary: #5d8ca8;
+  --color-text-info: #a0e8ff;
+  --color-text-success: #60e0b0;
+  --color-text-danger: #ff8090;
+  --color-border-primary: #1a4060;
+  --color-border-secondary: #143050;
+  --color-border-tertiary: #0e2038;
+  --color-border-info: #2080b0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=snom]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(160,232,255,.35);
+  --pk-ew: 1px;
+  --pk-ec: rgba(160,232,255,.35);
+  --pk-sh: 0 0 22px -4px rgba(160,232,255,.28);
+  --pk-ssh: 0 0 12px -4px rgba(160,232,255,.28);
+  --pk-tex: radial-gradient(circle,rgba(200,240,255,.10) 0 1.6px,transparent 2.2px);
+  --pk-tsz: 42px 42px
+}

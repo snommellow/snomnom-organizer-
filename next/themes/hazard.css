@@ -1,0 +1,55 @@
+/*
+name: Hazard
+about: Industrial safety placard
+icon: warning
+kind: dark
+groups: none
+order: 80
+grade 1: #ffe680 #3d2f00 / #ffd400 #1a1400 / rgba(255,212,0,0.45)
+grade 2: #ffd9a0 #4a3000 / #ffb100 #1f1500 / rgba(255,177,0,0.45)
+grade 3: #ffc08a #4a2400 / #ff8c2b #241000 / rgba(255,140,43,0.45)
+grade 4: #ffab94 #4a1400 / #ff5a1f #2b0c00 / rgba(255,90,31,0.45)
+*/
+
+/* colours */
+:root[data-theme=hazard]{
+  --color-background-primary: #141414;
+  --color-background-secondary: #1f1c10;
+  --color-background-info: #2b2410;
+  --color-background-success: #1c2410;
+  --color-background-danger: #2e1408;
+  --color-text-primary: #ffd400;
+  --color-text-secondary: #d4b000;
+  --color-text-tertiary: #a89100;
+  --color-text-info: #ffb100;
+  --color-text-success: #b6ff3d;
+  --color-text-danger: #ff7a3d;
+  --color-border-primary: #5c4a00;
+  --color-border-secondary: #3d3200;
+  --color-border-tertiary: #241d00;
+  --color-border-info: #a37000
+}
+
+/* its own details */
+:root[data-theme=hazard] .pb{
+  background: repeating-linear-gradient(45deg,#ffd400 0 6px,#8a7300 6px 12px)
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=hazard]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 2px;
+  --pk-ss: solid;
+  --pk-sc: #a89100;
+  --pk-ew: 2px;
+  --pk-ec: #a89100;
+  --pk-sh: 4px 4px 0 #000;
+  --pk-ssh: 4px 4px 0 #000;
+  --pk-tex: repeating-linear-gradient(45deg,rgba(255,212,0,.035) 0 14px,transparent 14px 28px);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=hazard] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

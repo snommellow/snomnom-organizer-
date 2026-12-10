@@ -1,0 +1,41 @@
+/*
+name: Seafoam
+about: Shallow end energy
+icon: shell
+kind: light
+groups: nature
+order: 320
+grade 1: #12501f #ffffff / #12501f #ffffff / rgba(18,80,31,0.4)
+grade 2: #7a5200 #ffffff / #7a5200 #ffffff / rgba(122,82,0,0.4)
+grade 3: #8f3f00 #ffffff / #8f3f00 #ffffff / rgba(143,63,0,0.4)
+grade 4: #7a1212 #ffffff / #7a1212 #ffffff / rgba(122,18,18,0.4)
+*/
+
+/* colours */
+:root[data-theme=seafoam]{
+  --color-background-primary: #8fd4cc;
+  --color-background-secondary: #7fc7bf;
+  --color-background-info: #8cc4d6;
+  --color-background-success: #94d6b4;
+  --color-background-danger: #d6b0ac;
+  --color-text-primary: #062421;
+  --color-text-secondary: #14403a;
+  --color-text-tertiary: #27524c;
+  --color-text-info: #0d3f63;
+  --color-text-success: #12501f;
+  --color-text-danger: #7a1212;
+  --color-border-primary: #5fa89f;
+  --color-border-secondary: #6eb4ab;
+  --color-border-tertiary: #7dc0b7;
+  --color-border-info: #2a7a8c
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=seafoam]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sh: 0 12px 28px -16px rgba(6,36,33,.35);
+  --pk-ssh: 0 12px 28px -16px rgba(6,36,33,.35);
+  --pk-tex: repeating-radial-gradient(ellipse 60px 20px at 50% 100%,transparent 0 9px,rgba(6,36,33,.06) 9px 10px,transparent 10px 20px);
+  --pk-tsz: 120px 40px
+}

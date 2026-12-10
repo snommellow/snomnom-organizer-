@@ -1,0 +1,75 @@
+/*
+name: Spreadsheet
+about: Excel would be proud
+icon: grid
+kind: light
+groups: joke
+order: 270
+*/
+
+/* colours */
+:root[data-theme=spreadsheet]{
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f0f8f0;
+  --color-background-info: #e0f0e8;
+  --color-background-success: #d8f0e0;
+  --color-background-danger: #fde8e8;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #217346;
+  --color-text-tertiary: #367e53;
+  --color-text-info: #217346;
+  --color-text-success: #1a6640;
+  --color-text-danger: #cc2222;
+  --color-border-primary: #a8d8b8;
+  --color-border-secondary: #c0e8c8;
+  --color-border-tertiary: #d8f0d8;
+  --color-border-info: #107030
+}
+
+/* its own details */
+:root[data-theme=spreadsheet]{
+  --ptag-none-bg: #e8f5ee;
+  --ptag-none-fg: #217346;
+  --ptag-none-br: #a8d8b8;
+  --grtag-bg: #e0f8e8;
+  --grtag-fg: #107030;
+  --grtag-br: #a8d8b8;
+  --ctag-bg: #e8f5ee;
+  --ctag-fg: #217346;
+  --ctag-br: #a8d8b8;
+  --ctag-on-bg: #c8ead4;
+  --ctag-on-fg: #107030;
+  --ctag-on-br: #50b880
+}
+:root.pa[data-theme=spreadsheet]{
+  --stchip-asia-bg: #d8f0e0;
+  --stchip-asia-fg: #156638;
+  --stchip-asia-br: #34c47a;
+  --stchip-gr-bg: #e0f8e8;
+  --stchip-gr-fg: #107030;
+  --stchip-gr-br: #a8d8b8
+}
+:root[data-theme=spreadsheet] td,:root[data-theme=spreadsheet] th{
+  box-shadow: inset -1px 0 0 rgba(33,115,70,.22)
+}
+:root[data-theme=spreadsheet] .cr-ln::before{
+  opacity: 0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=spreadsheet]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: #a8d8b8;
+  --pk-ew: 1px;
+  --pk-ec: #a8d8b8;
+  --pk-sh: none;
+  --pk-tex: linear-gradient(rgba(33,115,70,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(33,115,70,.06) 1px,transparent 1px);
+  --pk-tsz: 22px 22px
+}
+html.th-pers[data-theme=spreadsheet] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

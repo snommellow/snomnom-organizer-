@@ -1,0 +1,42 @@
+/*
+name: Twilight
+about: Purple dusk
+icon: sunset
+kind: dark
+groups: nature
+order: 60
+*/
+
+/* colours */
+:root[data-theme=twilight]{
+  --color-background-primary: #16101f;
+  --color-background-secondary: #201530;
+  --color-background-info: #1a1040;
+  --color-background-success: #0f2a20;
+  --color-background-danger: #2a1020;
+  --color-text-primary: #ddd0f8;
+  --color-text-secondary: #9980cc;
+  --color-text-tertiary: #8d79aa;
+  --color-text-info: #a080ee;
+  --color-text-success: #60d0a0;
+  --color-text-danger: #e07080;
+  --color-border-primary: #3a2060;
+  --color-border-secondary: #2a1850;
+  --color-border-tertiary: #1e1038;
+  --color-border-info: #5030a0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=twilight]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(160,128,238,.32);
+  --pk-ew: 1px;
+  --pk-ec: rgba(160,128,238,.32);
+  --pk-sh: 0 0 24px -6px rgba(160,128,238,.30);
+  --pk-ssh: 0 0 12px -6px rgba(160,128,238,.30);
+  --pk-tex: radial-gradient(ellipse 70% 45% at 50% 0,rgba(160,128,238,.12),transparent 70%);
+  --pk-tsz: auto
+}

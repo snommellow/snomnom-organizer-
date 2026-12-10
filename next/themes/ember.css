@@ -1,0 +1,42 @@
+/*
+name: Ember
+about: Warm fire tones
+icon: flame
+kind: dark
+groups: nature
+order: 110
+*/
+
+/* colours */
+:root[data-theme=ember]{
+  --color-background-primary: #1a0d08;
+  --color-background-secondary: #281508;
+  --color-background-info: #301808;
+  --color-background-success: #0a2010;
+  --color-background-danger: #3a1008;
+  --color-text-primary: #fde8c8;
+  --color-text-secondary: #c08050;
+  --color-text-tertiary: #a17b60;
+  --color-text-info: #f0a050;
+  --color-text-success: #60d090;
+  --color-text-danger: #ff6050;
+  --color-border-primary: #502010;
+  --color-border-secondary: #401808;
+  --color-border-tertiary: #301008;
+  --color-border-info: #804010
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=ember]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(240,160,80,.32);
+  --pk-ew: 1px;
+  --pk-ec: rgba(240,160,80,.32);
+  --pk-sh: 0 0 24px -6px rgba(255,96,80,.28);
+  --pk-ssh: 0 0 12px -6px rgba(255,96,80,.28);
+  --pk-tex: radial-gradient(circle,rgba(240,160,80,.10) 0 1.6px,transparent 2.2px);
+  --pk-tsz: 48px 48px
+}

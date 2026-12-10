@@ -1,0 +1,75 @@
+/*
+name: MS Paint
+about: Microsoft's finest
+icon: paintbrush
+kind: light
+groups: joke
+order: 260
+*/
+
+/* colours */
+:root[data-theme=mspaint]{
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f8f8f8;
+  --color-background-info: #fff0f8;
+  --color-background-success: #f0fff0;
+  --color-background-danger: #fff8f0;
+  --color-text-primary: #e60000;
+  --color-text-secondary: #0066cc;
+  --color-text-tertiary: #358300;
+  --color-text-info: #ff6600;
+  --color-text-success: #9900cc;
+  --color-text-danger: #ff0066;
+  --color-border-primary: #ff4444;
+  --color-border-secondary: #4488ff;
+  --color-border-tertiary: #ff8800;
+  --color-border-info: #cc44ff
+}
+
+/* its own details */
+:root[data-theme=mspaint]{
+  --ptag-none-bg: #f0f0f0;
+  --ptag-none-fg: #888;
+  --ptag-none-br: #ccc;
+  --drtag-bg: #fff4e8;
+  --drtag-fg: #b05800;
+  --drtag-br: #ffaa44;
+  --grtag-bg: #e8ffe8;
+  --grtag-fg: #008000;
+  --grtag-br: #80c080;
+  --ctag-bg: #f0f0f0;
+  --ctag-fg: #333;
+  --ctag-br: #aaa;
+  --ctag-on-bg: #e8ffe8;
+  --ctag-on-fg: #008000;
+  --ctag-on-br: #80c080
+}
+:root.pa[data-theme=mspaint]{
+  --stchip-asia-bg: #e8ffe8;
+  --stchip-asia-fg: #008000;
+  --stchip-asia-br: #80c080;
+  --stchip-tw-bg: #ffe8e8;
+  --stchip-tw-fg: #cc0000;
+  --stchip-tw-br: #ff8080;
+  --stchip-gr-bg: #e8ffe8;
+  --stchip-gr-fg: #008000;
+  --stchip-gr-br: #80c080
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=mspaint]{
+  --pk-r: 0px;
+  --pk-rs: 0px;
+  --pk-rb: 0px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: #000;
+  --pk-ew: 1px;
+  --pk-ec: #000;
+  --pk-sh: none;
+  --pk-tex: linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px);
+  --pk-tsz: 8px 8px
+}
+html.th-pers[data-theme=mspaint] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

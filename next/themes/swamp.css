@@ -1,0 +1,41 @@
+/*
+name: Swamp
+about: Shrek would approve
+icon: frog
+kind: dark
+groups: joke
+order: 220
+*/
+
+/* colours */
+:root[data-theme=swamp]{
+  --color-background-primary: #0e0f08;
+  --color-background-secondary: #161408;
+  --color-background-info: #1c1a0a;
+  --color-background-success: #0a1808;
+  --color-background-danger: #1e1208;
+  --color-text-primary: #c8b870;
+  --color-text-secondary: #887840;
+  --color-text-tertiary: #8b7e46;
+  --color-text-info: #a09030;
+  --color-text-success: #80c050;
+  --color-text-danger: #d06030;
+  --color-border-primary: #383010;
+  --color-border-secondary: #2c2808;
+  --color-border-tertiary: #201e04;
+  --color-border-info: #706820
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=swamp]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: #383010;
+  --pk-ew: 1px;
+  --pk-ec: #383010;
+  --pk-sh: 0 20px 44px -16px rgba(0,0,0,.72);
+  --pk-tex: radial-gradient(circle,rgba(160,144,48,.08) 0 3px,transparent 3.6px);
+  --pk-tsz: 52px 52px
+}

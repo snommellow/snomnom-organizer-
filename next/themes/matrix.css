@@ -1,0 +1,54 @@
+/*
+name: Matrix
+about: Follow the white rabbit
+icon: rabbit
+kind: dark
+groups: joke
+order: 240
+*/
+
+/* colours */
+:root[data-theme=matrix]{
+  --color-background-primary: #000800;
+  --color-background-secondary: #001200;
+  --color-background-info: #001800;
+  --color-background-success: #001a00;
+  --color-background-danger: #050800;
+  --color-text-primary: #00ff41;
+  --color-text-secondary: #00cc33;
+  --color-text-tertiary: #008f23;
+  --color-text-info: #39ff14;
+  --color-text-success: #00ff88;
+  --color-text-danger: #ff3300;
+  --color-border-primary: #003300;
+  --color-border-secondary: #002200;
+  --color-border-tertiary: #001100;
+  --color-border-info: #00aa22
+}
+
+/* its own details */
+:root[data-theme=matrix] body::after{
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  background: repeating-linear-gradient(0deg,rgba(0,255,65,.055) 0 1px,transparent 1px 3px)
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=matrix]{
+  --pk-r: 0px;
+  --pk-rs: 0px;
+  --pk-rb: 0px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(0,255,65,.35);
+  --pk-ew: 1px;
+  --pk-ec: rgba(0,255,65,.35);
+  --pk-sh: 0 0 22px -6px rgba(0,255,65,.30);
+  --pk-ssh: 0 0 12px -6px rgba(0,255,65,.30)
+}
+html.th-pers[data-theme=matrix] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

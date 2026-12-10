@@ -1,0 +1,41 @@
+/*
+name: Rose
+about: Dark pink romance
+icon: flower
+kind: dark
+groups: nature
+order: 120
+*/
+
+/* colours */
+:root[data-theme=rose]{
+  --color-background-primary: #1a0d12;
+  --color-background-secondary: #261220;
+  --color-background-info: #200d30;
+  --color-background-success: #0d2018;
+  --color-background-danger: #301018;
+  --color-text-primary: #fdd8e8;
+  --color-text-secondary: #c07090;
+  --color-text-tertiary: #a7728b;
+  --color-text-info: #e070c0;
+  --color-text-success: #60d0a0;
+  --color-text-danger: #ff6070;
+  --color-border-primary: #501030;
+  --color-border-secondary: #380820;
+  --color-border-tertiary: #280818;
+  --color-border-info: #901060
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=rose]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(224,112,192,.30);
+  --pk-ew: 1px;
+  --pk-ec: rgba(224,112,192,.30);
+  --pk-sh: 0 12px 32px -16px rgba(0,0,0,.42);
+  --pk-tex: radial-gradient(circle,rgba(224,112,192,.09) 0 2px,transparent 2.6px);
+  --pk-tsz: 40px 40px
+}

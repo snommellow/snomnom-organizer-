@@ -1,0 +1,52 @@
+/*
+name: Comic
+about: Heavy ink, flat primaries
+icon: quote
+kind: light
+groups: none
+order: 280
+grade 1: #7ee8a6 #06331b / #0a7a35 #eaffef / rgba(10,122,53,0.4)
+grade 2: #ffd400 #3d3000 / #d9b400 #2b2200 / rgba(217,180,0,0.4)
+grade 3: #ff9e3d #40200a / #e07a1f #2e1608 / rgba(224,122,31,0.4)
+grade 4: #ff6b78 #470a12 / #c8102e #ffe8ea / rgba(200,16,46,0.4)
+*/
+
+/* colours */
+:root[data-theme=comic]{
+  --color-background-primary: #fff8e7;
+  --color-background-secondary: #ffefc9;
+  --color-background-info: #dceaff;
+  --color-background-success: #ddf3e0;
+  --color-background-danger: #ffe0e0;
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #3d3730;
+  --color-text-tertiary: #6b6355;
+  --color-text-info: #0057d9;
+  --color-text-success: #0a7a35;
+  --color-text-danger: #c8102e;
+  --color-border-primary: #0a0a0a;
+  --color-border-secondary: #2b2b2b;
+  --color-border-tertiary: #8a8375;
+  --color-border-info: #0057d9
+}
+
+/* its own details */
+:root[data-theme=comic] .btn,:root[data-theme=comic] .scard,:root[data-theme=comic] .sdrop-btn,:root[data-theme=comic] .tbn{
+  border-color: var(--color-border-primary);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-primary)
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=comic]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sw: 2.5px;
+  --pk-ss: solid;
+  --pk-sc: #0a0a0a;
+  --pk-ew: 2.5px;
+  --pk-ec: #0a0a0a;
+  --pk-sh: 5px 5px 0 #0a0a0a;
+  --pk-ssh: 5px 5px 0 #0a0a0a;
+  --pk-tex: radial-gradient(circle,rgba(0,0,0,.10) 0 1.3px,transparent 1.9px);
+  --pk-tsz: 9px 9px
+}

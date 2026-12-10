@@ -1,0 +1,46 @@
+/*
+name: Hotdog
+about: Mustard and ketchup
+icon: fries
+kind: dark
+groups: joke
+order: 230
+*/
+
+/* colours */
+:root[data-theme=hotdog]{
+  --color-background-primary: #8b0000;
+  --color-background-secondary: #3d0000;
+  --color-background-info: #5a1a00;
+  --color-background-success: #1a3000;
+  --color-background-danger: #4a0000;
+  --color-text-primary: #ffee44;
+  --color-text-secondary: #ffcc00;
+  --color-text-tertiary: #dba714;
+  --color-text-info: #ff4400;
+  --color-text-success: #44dd88;
+  --color-text-danger: #ff0000;
+  --color-border-primary: #5a0000;
+  --color-border-secondary: #3a0000;
+  --color-border-tertiary: #220000;
+  --color-border-info: #cc2200
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=hotdog]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 2px;
+  --pk-ss: solid;
+  --pk-sc: #ffcc00;
+  --pk-ew: 2px;
+  --pk-ec: #ffcc00;
+  --pk-sh: 4px 4px 0 #3d0000;
+  --pk-ssh: 4px 4px 0 #3d0000;
+  --pk-tex: conic-gradient(rgba(255,238,68,.035) 25%,transparent 0 50%,rgba(255,238,68,.035) 0 75%,transparent 0);
+  --pk-tsz: 36px 36px
+}
+html.th-pers[data-theme=hotdog] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

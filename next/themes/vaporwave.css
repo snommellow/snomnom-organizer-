@@ -1,0 +1,51 @@
+/*
+name: Vaporwave
+about: A E S T H E T I C
+icon: tree-palm
+kind: dark
+groups: joke
+order: 210
+*/
+
+/* colours */
+:root[data-theme=vaporwave]{
+  --color-background-primary: #0d0018;
+  --color-background-secondary: #180030;
+  --color-background-info: #200040;
+  --color-background-success: #002020;
+  --color-background-danger: #300020;
+  --color-text-primary: #ff80ff;
+  --color-text-secondary: #a040d0;
+  --color-text-tertiary: #b252c0;
+  --color-text-info: #00e8ff;
+  --color-text-success: #40ffb0;
+  --color-text-danger: #ff4090;
+  --color-border-primary: #500060;
+  --color-border-secondary: #380048;
+  --color-border-tertiary: #200030;
+  --color-border-info: #006090
+}
+
+/* its own details */
+:root[data-theme=vaporwave] .sgrp{
+  text-shadow: -1px 0 rgba(0,232,255,.75),1px 0 rgba(255,64,144,.75)
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=vaporwave]{
+  --pk-r: 0px;
+  --pk-rs: 0px;
+  --pk-rb: 0px;
+  --pk-sw: 2px;
+  --pk-ss: solid;
+  --pk-sc: rgba(0,232,255,.55);
+  --pk-ew: 2px;
+  --pk-ec: rgba(0,232,255,.55);
+  --pk-sh: 0 0 26px -6px rgba(255,64,144,.40);
+  --pk-ssh: 0 0 14px -6px rgba(255,64,144,.40);
+  --pk-tex: linear-gradient(rgba(255,128,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,128,255,.06) 1px,transparent 1px);
+  --pk-tsz: 32px 32px
+}
+html.th-pers[data-theme=vaporwave] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

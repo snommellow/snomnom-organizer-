@@ -1,0 +1,36 @@
+/*
+name: Midnight
+about: Darkest of nights
+icon: moon-stars
+kind: dark
+groups: none
+order: 40
+*/
+
+/* colours */
+:root[data-theme=midnight]{
+  --color-background-primary: #05070f;
+  --color-background-secondary: #0a0e1a;
+  --color-background-info: #0a1530;
+  --color-background-success: #0a1e0a;
+  --color-background-danger: #1e0a0a;
+  --color-text-primary: #dde8ff;
+  --color-text-secondary: #9dacd9;
+  --color-text-tertiary: #717a9c;
+  --color-text-info: #7090ee;
+  --color-text-success: #40c080;
+  --color-text-danger: #e05050;
+  --color-border-primary: #151c38;
+  --color-border-secondary: #101530;
+  --color-border-tertiary: #0a0f20;
+  --color-border-info: #2030a0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=midnight]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sh: 0 20px 44px -16px rgba(0,0,0,.72);
+  --pk-tex: radial-gradient(circle,rgba(221,232,255,.10) 0 1.2px,transparent 1.7999999999999998px);
+  --pk-tsz: 58px 58px
+}

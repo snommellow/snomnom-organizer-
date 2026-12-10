@@ -1,0 +1,56 @@
+/*
+name: Sakura
+about: Cherry blossom pink
+icon: flower2
+kind: light
+groups: nature
+order: 190
+*/
+
+/* colours */
+:root[data-theme=sakura]{
+  --color-background-primary: #fff0f5;
+  --color-background-secondary: #ffe4ee;
+  --color-background-info: #ffd8e8;
+  --color-background-success: #e8f5e0;
+  --color-background-danger: #fde8e8;
+  --color-text-primary: #2a0a18;
+  --color-text-secondary: #803050;
+  --color-text-tertiary: #a24f6b;
+  --color-text-info: #b03060;
+  --color-text-success: #207040;
+  --color-text-danger: #cc2222;
+  --color-border-primary: #f0a0c0;
+  --color-border-secondary: #f8b8d0;
+  --color-border-tertiary: #ffd0e0;
+  --color-border-info: #c04070
+}
+
+/* its own details */
+:root[data-theme=sakura]{
+  --ptag-none-bg: #ffe8f0;
+  --ptag-none-fg: #803050;
+  --ptag-none-br: #f0a0c0;
+  --ctag-bg: #ffe8f0;
+  --ctag-fg: #803050;
+  --ctag-br: #f0a0c0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=sakura]{
+  --pk-r: 24px;
+  --pk-rs: 16px;
+  --pk-rb: 999px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(240,160,192,.60);
+  --pk-ew: 1px;
+  --pk-ec: rgba(240,160,192,.60);
+  --pk-sh: 0 12px 28px -16px rgba(176,48,96,.30);
+  --pk-ssh: 0 12px 28px -16px rgba(176,48,96,.30);
+  --pk-tex: radial-gradient(circle,rgba(176,48,96,.08) 0 2.2px,transparent 2.8000000000000003px);
+  --pk-tsz: 34px 34px
+}
+html.th-pers[data-theme=sakura] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

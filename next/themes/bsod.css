@@ -1,0 +1,49 @@
+/*
+name: Blue Screen
+about: A problem has been detected
+icon: skull
+kind: dark
+groups: joke
+order: 290
+grade 1: #c8f7d8 #06331b / #9dffb0 #003d1a / rgba(157,255,176,0.45)
+grade 2: #fff3c0 #3d3000 / #ffe680 #3d2f00 / rgba(255,230,128,0.45)
+grade 3: #ffd9b0 #40200a / #ffc78a #3d1e00 / rgba(255,199,138,0.45)
+grade 4: #ffc0c0 #470a12 / #ffb0b0 #4a0000 / rgba(255,176,176,0.45)
+*/
+
+/* colours */
+:root[data-theme=bsod]{
+  --color-background-primary: #0000aa;
+  --color-background-secondary: #0b0bb5;
+  --color-background-info: #1a1ac4;
+  --color-background-success: #0a3a7a;
+  --color-background-danger: #7a0a2a;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #dcdcf5;
+  --color-text-tertiary: #b4b4e8;
+  --color-text-info: #a8e0ff;
+  --color-text-success: #9dffb0;
+  --color-text-danger: #ffb0b0;
+  --color-border-primary: #ffffff;
+  --color-border-secondary: #6a6ad8;
+  --color-border-tertiary: #3a3ac0;
+  --color-border-info: #a8e0ff
+}
+
+/* its own details */
+:root[data-theme=bsod] .btn,:root[data-theme=bsod] .scard,:root[data-theme=bsod] .sdrop-btn,:root[data-theme=bsod] .sinp,:root[data-theme=bsod] .tbn{
+  border-radius: 0
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=bsod]{
+  --pk-r: 0px;
+  --pk-rs: 0px;
+  --pk-rb: 0px;
+  --pk-sh: none;
+  --pk-tex: repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=bsod] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

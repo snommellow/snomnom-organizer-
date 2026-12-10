@@ -1,0 +1,52 @@
+/*
+name: Chalkboard
+about: Classroom slate and chalk
+icon: pencil
+kind: dark
+groups: none
+order: 100
+grade 1: #cfe8bd #23421a / #b9e39b #1f3317 / rgba(185,227,155,0.35)
+grade 2: #e8e0b4 #443d14 / #e3d99b #34300f / rgba(227,217,155,0.35)
+grade 3: #e8d0b4 #452f14 / #e3c49b #34250f / rgba(227,196,155,0.35)
+grade 4: #ebc0c0 #4a1f1f / #f2a3a3 #3a1616 / rgba(242,163,163,0.35)
+*/
+
+/* colours */
+:root[data-theme=chalkboard]{
+  --color-background-primary: #33403a;
+  --color-background-secondary: #3b4a43;
+  --color-background-info: #2c4450;
+  --color-background-success: #2f4a35;
+  --color-background-danger: #4a3336;
+  --color-text-primary: #f2f0e6;
+  --color-text-secondary: #cfd8cf;
+  --color-text-tertiary: #abb7ad;
+  --color-text-info: #9fd8f2;
+  --color-text-success: #b9e39b;
+  --color-text-danger: #f2a3a3;
+  --color-border-primary: #56665d;
+  --color-border-secondary: #4a5a52;
+  --color-border-tertiary: #3f4d46;
+  --color-border-info: #7fa8b8
+}
+
+/* its own details */
+:root[data-theme=chalkboard] .btn,:root[data-theme=chalkboard] .scard,:root[data-theme=chalkboard] .tbn{
+  border-style: dashed
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=chalkboard]{
+  --pk-r: 12px;
+  --pk-rs: 8px;
+  --pk-sw: 1.5px;
+  --pk-ss: dashed;
+  --pk-sc: rgba(242,240,230,.38);
+  --pk-ew: 0px;
+  --pk-ow: 1.5px;
+  --pk-os: dashed;
+  --pk-oc: rgba(242,240,230,.38);
+  --pk-sh: none;
+  --pk-tex: repeating-radial-gradient(circle at 30% 40%,rgba(242,240,230,.05) 0 1px,transparent 1px 5px);
+  --pk-tsz: auto
+}

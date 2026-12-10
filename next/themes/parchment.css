@@ -1,0 +1,55 @@
+/*
+name: Parchment
+about: Ancient wisdom energy
+icon: scroll
+kind: light
+groups: none
+order: 150
+*/
+
+/* colours */
+:root[data-theme=parchment]{
+  --color-background-primary: #f5edd6;
+  --color-background-secondary: #ede0c0;
+  --color-background-info: #e8d8b0;
+  --color-background-success: #dff0e0;
+  --color-background-danger: #f8e0d0;
+  --color-text-primary: #2c1e08;
+  --color-text-secondary: #6b4c20;
+  --color-text-tertiary: #7e5e30;
+  --color-text-info: #8b5e1a;
+  --color-text-success: #2a6030;
+  --color-text-danger: #aa2a10;
+  --color-border-primary: #c8aa70;
+  --color-border-secondary: #d4bb88;
+  --color-border-tertiary: #e0cca0;
+  --color-border-info: #7a4a10
+}
+
+/* its own details */
+:root[data-theme=parchment]{
+  --ctag-bg: #ebebeb;
+  --ctag-fg: #555;
+  --ctag-br: #bbb
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=parchment]{
+  --pk-r: 6px;
+  --pk-rs: 5px;
+  --pk-rb: 4px;
+  --pk-sw: 1.5px;
+  --pk-ss: dashed;
+  --pk-sc: rgba(139,94,26,.40);
+  --pk-ew: 0px;
+  --pk-ow: 1.5px;
+  --pk-os: dashed;
+  --pk-oc: rgba(139,94,26,.40);
+  --pk-sh: 0 10px 24px -14px rgba(90,60,15,.35);
+  --pk-ssh: 0 10px 12px -14px rgba(90,60,15,.35);
+  --pk-tex: repeating-radial-gradient(circle at 30% 40%,rgba(120,80,20,.05) 0 1px,transparent 1px 5px);
+  --pk-tsz: auto
+}
+html.th-pers[data-theme=parchment] :is(.btn,.tbn,.sdrop-btn){
+  border-radius: var(--pk-rb)
+}

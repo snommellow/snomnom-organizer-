@@ -1,0 +1,42 @@
+/*
+name: Aurora
+about: Northern lights
+icon: sparkles
+kind: dark
+groups: nature
+order: 50
+*/
+
+/* colours */
+:root[data-theme=aurora]{
+  --color-background-primary: #060d12;
+  --color-background-secondary: #0a1520;
+  --color-background-info: #082030;
+  --color-background-success: #082018;
+  --color-background-danger: #180820;
+  --color-text-primary: #c8f0e8;
+  --color-text-secondary: #70c8a8;
+  --color-text-tertiary: #5e8689;
+  --color-text-info: #40e8c0;
+  --color-text-success: #50e8a0;
+  --color-text-danger: #f06080;
+  --color-border-primary: #104030;
+  --color-border-secondary: #183848;
+  --color-border-tertiary: #203050;
+  --color-border-info: #208060
+}
+
+/* theme personality: corners, edges and texture, when that setting is on */
+html.th-pers[data-theme=aurora]{
+  --pk-r: 18px;
+  --pk-rs: 12px;
+  --pk-sw: 1px;
+  --pk-ss: solid;
+  --pk-sc: rgba(64,232,192,.32);
+  --pk-ew: 1px;
+  --pk-ec: rgba(64,232,192,.32);
+  --pk-sh: 0 0 24px -6px rgba(64,232,192,.30);
+  --pk-ssh: 0 0 12px -6px rgba(64,232,192,.30);
+  --pk-tex: radial-gradient(ellipse 70% 45% at 50% 0,rgba(64,232,192,.12),transparent 70%);
+  --pk-tsz: auto
+}
