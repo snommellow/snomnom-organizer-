@@ -15,7 +15,7 @@ return'<div class="tt'+(on?" on":"")+(o.big?" tt-l":"")+'" data-theme="'+e.id+'"
 function _glySec(t,l,big){return l.length?'<div class="sdrop-hdr th-h">'+t+'</div><div class="th-g'+(big?" th-gl":"")+'">'+l.map((e=>_apThemeTile(e,{big}))).join("")+"</div>":""}
 /* Settings: a few good ones, then your favorites, then the way to all of them */
 function _apThemeShort(){const f=_glyFavs(),q=_GLY_QUICK.map(_glyById).filter((e=>e&&!_glyFav.includes(e.id))),c=_glyById(_curTheme());c&&!q.includes(c)&&!f.includes(c)&&q.push(c)
-return'<div id="s-thm-grid">'+_glySec("Quick picks",q)+_glySec("Favorites",f)+'</div><div class="th-more"><button type="button" class="btn pill" style="--bc:#a78bfa" onclick="_glyOpen(1)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none">'+_icP("ext:sun-moon")+"</svg> Show all "+THEME_META.length+" themes</button></div>"}
+return'<div id="s-thm-grid">'+_glySec("Quick picks",q)+_glySec("Favorites",f)+'</div>'}
 /* after any theme change: move the ring and the bold name on every tile on screen, and remember it */
 function _glySync(){const c=_curTheme();document.querySelectorAll(".tt[data-theme]").forEach((e=>{const on=e.dataset.theme===c;e.classList.toggle("on",on),e.firstElementChild.setAttribute("aria-pressed",on)}));_glyPrev()}
 function _glyUsed(id,was){_glyRec=[id,was,..._glyRec].filter(((e,a,n)=>e&&n.indexOf(e)===a)).slice(0,8);_lsPut("snomnom_theme_recent",JSON.stringify(_glyRec));"function"==typeof _tcnView&&_tcnView(id)}
