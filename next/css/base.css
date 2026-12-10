@@ -118,3 +118,5 @@ html.dbg-cvinfo .spk-tr[data-cvf] .spk-rn::after{position:absolute;left:calc(100
 html.no-anim #rcpop.rc-in :is(.rc-r,.rc-cv i){animation:none}
 @media (prefers-reduced-motion:reduce){#rcpop.rc-in :is(.rc-r,.rc-cv i){animation:none}}
 /* room for the badge */#rcpop .rc-r :is(.rc-l1,.rc-id){margin-left:3px}
+/* SHARED: every panel header icon wears its panel colour (--hc, set by _hcSet) */
+:is(#pnl,.pnl) .hhead-t>svg:first-child{color:var(--hc,currentColor)}
