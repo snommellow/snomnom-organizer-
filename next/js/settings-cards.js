@@ -1,4 +1,4 @@
-/* SETTINGS CARDS in Settings > General: Columns, Categories, Region priority and What Scan and Fetch read. Each one is a small picture of what it controls.
+/* SETTINGS CARDS in Settings > General: Columns, Categories, Region priority, What Scan and Fetch read and Date and time. Each one is a small picture of what it controls.
    Columns and regions drag like the table's own columns: _ordDrag below uses the same pointer code (_ptrTrack), timing (_rdDur) and easing (_RD_EASE). Styles: css/settings-cards.css. */
 function _scIc(p){return'<svg viewBox="0 0 24 24" fill="none">'+p+"</svg>"}
 
@@ -82,19 +82,83 @@ pick:v=>{const n=document.querySelector('[data-cat="'+id+'"]')||b;"icon"===v?_ca
 after:m=>{const i=m.querySelector("input");i.value=c.label;const save=()=>{i.value.trim()&&i.value.trim()!==c.label&&catRename(id,i.value)};
 i.addEventListener("keydown",(e=>{"Enter"===e.key&&(e.preventDefault(),e.stopPropagation(),save(),_ddClose(m))}));i.addEventListener("change",save);matchMedia("(hover:hover)").matches&&setTimeout((()=>{i.focus();i.select()}),30)}})}
 
-/* ---- What Scan and Fetch read: a random stage from your table, or a made-up one when the table is empty. Click a part and it is left alone ---- */
-const _RDX=[["scanSkipName","Titles","Name","Scan and Fetch fill in stage names"],["scanSkipId","IDs","ID","Scan and Fetch fill in stage IDs"],["scanSkipPl","Players","Players","Scan and Fetch fill in player counts"],["scanSkipDr","Times","Duration","Scan and Fetch fill in times"],["scanSkipGr","Genres","Genre","Scan and Fetch fill in genres"],["scanSkipTr","Translations","Translation","Scan fills in translations"],["scanSkipNt","Descriptions","Note","Scan copies the description into Note"],["scanSkipCv","Covers","","Scan and Fetch take the cover picture"]];
+/* ---- SHARED: a card that can show a picture or a short list. _vwSeg(key, icon) is the switch in the header, _vwBox(key, picture, list) holds both. The list is the setting: off until picked, and remembered ---- */
+const _VW_LS={sk:"snomnom_list_keys",tc:"snomnom_list_clicks",rd:"snomnom_list_scan"};
+function _vwOn(k){return"1"===_lsGet(_VW_LS[k])}
+function _vwSeg(k,ic){const b=(n,i)=>[n,_scIc(_icP(i)),{attr:' aria-label="'+("pic"===n?"Picture":"List")+'" data-tip="'+("pic"===n?"Picture":"List")+'"'}];
+return _hpxSeg("",[b("pic",ic),b("list","app:bullet-list")],_vwOn(k)?"list":"pic",{cls:"sseg vw-seg",aria:"Show as",attr:' data-vs="'+k+'"',click:v=>"_vwSet('"+k+"','"+v+"')"})}
+function _vwBox(k,pic,list){return'<div class="vw'+(_vwOn(k)?" vw-on":"")+'" data-vw="'+k+'"><div class="vw-p">'+pic+'</div><div class="vw-l">'+list+"</div></div>"}
+function _vwSet(k,v){const on="list"===v;_lsPut(_VW_LS[k],on?"1":null);document.querySelectorAll('[data-vs="'+k+'"]').forEach((e=>_segMark(e,v)));
+document.querySelectorAll('[data-vw="'+k+'"]').forEach((e=>{e.classList.toggle("vw-on",on);const p=e.querySelector(on?":scope>.vw-l":":scope>.vw-p");"function"==typeof _swapIn&&_swapIn(p)}))}
+/* move a switch's pill to a choice */
+function _segMark(e,v){e.querySelectorAll(".hpx-b").forEach((b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)}))}
+
+/* ---- SHARED: a stage drawn like a row of the table, with the table's own tags. Made-up stage when the table is empty.
+   _mrwTag(stage, key, opts) is one tag: opts.lab puts a word in it, opts.off draws it empty, opts.at adds attributes. _mrwHtml(stage, {main, side, at, off, lab, cv}) is the whole row ---- */
+const _MRW_S={name:"Lantern Harbor Run",tr:"Puerto Farol",sv:"2904 4306",cr:"na",pl:"2-8",dr:540,gr:["Party"],nt:"Run the docks before the lamps go out",lk:"https://example.com",pg:"50",ck:!0,fb:"Nice",ic:"ext:lantern"};
+const _MRW_IC={nm:"Name",sv:"ID",ic:"Emote",tr:"Translation",rg:"Region",pl:"Players",dr:"Duration",gr:"Genre",ck:"Checkmark",pg:"Progress",lk:"Link",nt:"Note",fb:"Feedback"};
+function _mrwTag(s,k,o){o=o||{};s=o.off||!s?{}:s;const E=_escH,ic=(n,w)=>'<svg width="'+(w||8)+'" height="'+(w||8)+'" viewBox="0 0 24 24" fill="none" style="flex-shrink:0">'+_TH_ICO[n]+"</svg>",lab=o.lab?E(o.lab):"",x=document.createElement("span");
+/* a word instead of a value takes the tag's family colour */
+let c="",h="",st=lab?"--tgc:"+_TH_CLR[_MRW_IC[k]]:"",e=0;const has=!!lab&&!o.off,fam="ctag mrw-fam";
+"nm"===k?(c="snm",h=s.name?E(s.name):ic("Name",9)+lab,e=0):
+"sv"===k?(c="srv",h=s.sv?E(s.sv):ic("ID")+lab):
+"tr"===k?s.tr?(c="trtag tr-txt",h='<span class="tr-p">(</span><span class="tr-t">'+E(s.tr)+'</span><span class="tr-p">)</span>'):(c="trtag tr-empty",h=ic("Translation")+lab,e=1):
+"ic"===k?s.ic?(c="ictag",h=_snIcon(s.ic,11,11)):(c="ictag mrw-ic0",h=ic("Emote",9)+lab,e=1):
+"rg"===k?s.cr?(c="rtag "+s.cr,h=_rgGlobe(s.cr)+String(RL[s.cr]).split(",")[0]):(c="rtag "+(has?S.region:S.region+" rtag-empty"),h=ic("Region")+lab,e=1):
+"pl"===k?s.pl&&"none"!==s.pl?(c=_plTagCls(s.pl),h=_plTagHtml(s.pl)):(c=has?fam:"ptag none",h=ic("Players")+lab,e=1):
+"dr"===k?s.dr?(c="drtag",h=_drHandIconSvg(s.dr)+_drFmt(s.dr)):(c="drtag"+(has?"":" empty"),h=ic("Duration")+lab,e=1):
+"gr"===k?s.gr&&s.gr.length?(c="grtag",h=_grTagHtml(s.gr)):(c="grtag"+(has?"":" grtag-empty"),h=ic("Genre")+lab,e=1):
+"ck"===k?(_ckPaint(x,s.ck||s.cks?s:has?{ck:1}:{}),c="ctag "+x.className,h=x.innerHTML+lab,e=!s.ck&&!s.cks):
+"pg"===k?(e=!(parseInt(s.pg)>0),lab?(c=fam,h=ic("Progress")+lab):(c="pgp pg-"+_pgTier(parseInt(s.pg)||0),st="--f:"+(parseInt(s.pg)||0)/100,h=_pgTagHtml(parseInt(s.pg)||0))):
+"lk"===k||"nt"===k?(x.className="ntd"+("lk"===k?" lkd":""),e=!String(s[k]||"").trim(),e&&lab?x.innerHTML=("lk"===k?_NT_LINK_ICO:_NT_ICO)+'<span class="ntd-t">'+lab+"</span>":"lk"===k?_lkPaint(x,s.lk):(x.innerHTML=_NT_ICO+'<span class="ntd-t">'+(E(String(s.nt||"").replace(/\s+/g," ").trim().slice(0,160))||"note")+"</span>"),c=x.className+(e&&!has?" ntd-empty":""),h=x.innerHTML):
+"fb"===k&&(e=!s.fb,c=lab?fam:"tic ti ti-message"+(e?"":" fbon"),h=lab?ic("Feedback")+lab:"");
+return'<span class="'+c+(e&&!has?" mrw-e":"")+(o.cls?" "+o.cls:"")+'" data-k="'+k+'"'+(st?' style="'+st+'"':"")+(o.at||"")+">"+h+"</span>"}
+function _mrwHtml(s,o){const i=s?stages.indexOf(s):0,d=s||_MRW_S,off=o.off||(()=>!1),tag=k=>_mrwTag(d,k,{off:off(k),lab:o.lab&&o.lab(k,d),at:o.at?o.at(k):""}),cv=s?_scCv(s):"background-image:linear-gradient(160deg,#5b4bd0,#d0638a 60%,#f0a35e)",c=s&&!hideStatusDot?stClr(i):"";
+return'<div class="mrw'+(!1===o.cv?" mrw-nc":"")+(o.cls?" "+o.cls:"")+'" onkeydown="_mrwKey(event)"><i class="mrw-cv" style="'+cv+'"></i><span class="rnchip'+(c?"":" rnchip-plain")+'"'+(c?' style="--rn:'+c+'"':"")+'><span class="rnn">'+(i+1)+"</span>"+(c?'<span class="sdot" style="background:'+c+';width:5px;height:5px;border-radius:50%"></span>':"")+'</span><div class="mrw-m"><div class="sn">'+o.main.map(tag).join("")+"</div>"+(o.sub?'<div class="mrw-u">'+o.sub.map(tag).join("")+"</div>":"")+'</div><div class="mrw-s">'+o.side.map((g=>"<div>"+g.map((k=>"string"==typeof k&&k.length<3?tag(k):k)).join("")+"</div>")).join("")+"</div></div>"}
+/* the tags are spans, like in the table, so Enter and Space click them here */
+function _mrwKey(e){"Enter"!==e.key&&" "!==e.key||"button"!==e.target.getAttribute("role")&&"switch"!==e.target.getAttribute("role")||(e.preventDefault(),e.target.click())}
+
+/* ---- What Scan and Fetch read: a random row from your table. Click a part and it is left alone, which looks the same as an empty tag in the table ---- */
+const _RDX=[["scanSkipName","Titles","nm","Scan and Fetch fill in stage names"],["scanSkipId","IDs","sv","Scan and Fetch fill in stage IDs"],["scanSkipPl","Players","pl","Scan and Fetch fill in player counts"],["scanSkipDr","Times","dr","Scan and Fetch fill in times"],["scanSkipGr","Genres","gr","Scan and Fetch fill in genres"],["scanSkipTr","Translations","tr","Scan fills in translations"],["scanSkipNt","Descriptions","nt","Scan copies the description into Note"],["scanSkipCv","Covers","cv","Scan and Fetch take the cover picture"]];
 function _rdxGet(k){return!!{scanSkipName,scanSkipId,scanSkipPl,scanSkipDr,scanSkipGr,scanSkipTr,scanSkipNt,scanSkipCv}[k]}
-const _RDX_S={scanSkipName:"Lantern Harbor Run",scanSkipTr:"Puerto Farol",scanSkipId:"2904 4306",scanSkipPl:"2-8",scanSkipDr:"9m",scanSkipGr:"Party",scanSkipNt:"Run the docks before the lamps go out"};
-/* what each part says: the stage's own value, or the part's name when that stage has none */
-function _rdxVal(k){const s=_scPick().rd;if(!s)return _RDX_S[k]||"";const g=s.gr||[];
-return{scanSkipName:s.name,scanSkipTr:s.tr,scanSkipId:s.sv,scanSkipPl:s.pl&&"none"!==s.pl?String(s.pl).replace(/,/g,", "):"",scanSkipDr:s.dr?_drFmt(s.dr):"",scanSkipGr:g.length?g[0]+(g.length>1?" +"+(g.length-1):""):"",scanSkipNt:String(s.nt||"").replace(/\s+/g," ").trim().slice(0,160)}[k]||("scanSkipCv"===k?"":_RDX_N[k])}
-const _RDX_N={scanSkipName:"Title",scanSkipTr:"Translation",scanSkipId:"ID",scanSkipPl:"Players",scanSkipDr:"Time",scanSkipGr:"Genre",scanSkipNt:"Description"};
-function _rdxTip(k,on){const r=_RDX.find((e=>e[0]===k));return r[1]+(on?" · read. Click to leave alone":" · left alone. Click to read")}
-function _rdxHtml(){const rd=_scPick().rd,part=(k,cls)=>{const v=_rdxVal(k),cv="scanSkipCv"===k?_scCv(rd):"";const r=_RDX.find((e=>e[0]===k)),on=!_rdxGet(k),c=r[2]&&_TH_CLR[r[2]]||"#94a3b8",tag=/^rdx-t/.test(cls);
-return'<button type="button" class="rdx-b '+cls+(tag&&on?" tca-tag":"")+'" data-rd="'+k+'" aria-pressed="'+on+'" aria-label="'+r[1]+'" data-tip="'+_rdxTip(k,on)+'" style="--tc:'+c+";--h:"+_hexHue(c)+";--c:"+(r[2]&&_thInk(r[2])||c)+(cv?";--cv:"+cv.slice(cv.indexOf(":")+1):"")+'" onclick="_rdxTog(this)">'+("scanSkipName"===k?"":_scIc("scanSkipCv"===k?_BICO.scanSkipCv:_TH_ICO[r[2]]))+(v?"<span>"+_escH(v)+"</span>":"")+"</button>"};
-return'<div class="srow rdx"><span class="nr-t">What Scan and Fetch read</span><span class="nr-d">'+_RDX.map((e=>e[1])).join(", ")+'</span><div class="rdx-s">'+part("scanSkipCv","rdx-cv"+(rd?rd.cv?" pic":" mood":""))+'<div class="rdx-x"><div>'+part("scanSkipName","rdx-n")+part("scanSkipTr","rdx-t")+"</div><div>"+["scanSkipId","scanSkipPl","scanSkipDr","scanSkipGr"].map((e=>part(e,"rdx-t"+("scanSkipId"===e?" rdx-id":"")))).join("")+part("scanSkipNt","rdx-d")+"</div></div></div></div>"}
+function _rdxTip(r,on){return r[1]+(on?" · read. Click to leave alone":" · left alone. Click to read")}
+function _rdxAt(r,on){return' data-rd="'+r[0]+'" role="switch" tabindex="0" aria-checked="'+on+'" aria-label="'+r[1]+'" data-tip="'+_rdxTip(r,on)+'" onclick="_rdxTog(this)"'}
+/* the cover's own switch at the end of the row */
+function _rdxCvTag(on,lab){const r=_RDX[7];return'<span class="ctag mrw-cvt'+(on?" on":" mrw-e")+'"'+(lab?"":_rdxAt(r,on))+">"+_scIc(_BICO.scanSkipCv)+(lab||"")+"</span>"}
+function _rdxRow(){const s=_scPick().rd,R=k=>_RDX.find((r=>r[2]===k)),on=k=>!_rdxGet(R(k)[0]),nl={nm:"Title",tr:"Translation",sv:"ID",pl:"Players",dr:"Time",gr:"Genre",nt:"Description"};
+/* a part this stage has nothing for shows its name instead */
+const has=(k,d)=>"nm"===k?d.name:"pl"===k?d.pl&&"none"!==d.pl:"gr"===k?d.gr&&d.gr.length:d[k];
+return _mrwHtml(s,{cls:"rdx-s",cv:on("cv"),main:["nm","tr","pl","dr","gr"],sub:["sv"],side:[["nt"],[_rdxCvTag(on("cv"))]],off:k=>!/^(nm|sv)$/.test(k)&&!on(k),lab:(k,d)=>has(k,d)?"":on(k)||"sv"===k?nl[k]:"",at:k=>_rdxAt(R(k),on(k))})}
+function _rdxSlot(r,on){return"cv"===r[2]?_rdxCvTag(on,"Cover"):_mrwTag(null,r[2],{lab:{nm:"Title",tr:"Translation",sv:"ID",pl:"Players",dr:"Time",gr:"Genre",nt:"Description"}[r[2]],off:!on})}
+function _rdxHtml(){return _vwBox("rd",_rdxRow(),'<div class="mtl mtl-2">'+_RDX.map((r=>{const on=!_rdxGet(r[0]);
+return'<div class="srow mtl-r'+(on?"":" of")+'" data-rr="'+r[0]+'"><span class="mtl-t">'+_rdxSlot(r,on)+'</span><span class="nr-d">What Scan and Fetch read. '+r[3]+'</span><span class="nr-t">'+r[1]+"</span>"+_stogH(on,{aria:r[1],click:"_rdxTog(this)",attr:' data-rd="'+r[0]+'"'})+"</div>"})).join("")+"</div>")}
 function _buildRdx(){const e=document.getElementById("s-rdx");e&&(e.innerHTML=_rdxHtml())}
-function _rdxTog(b){const k=b.dataset.rd,off=!_rdxGet(k);scanSkipToggle(k,off);
-document.querySelectorAll('.rdx-b[data-rd="'+k+'"]').forEach((e=>{e.classList.contains("rdx-t")&&e.classList.toggle("tca-tag",!off);e.setAttribute("aria-pressed",!off);e.dataset.tip=_rdxTip(k,!off)}));
-const s=b.closest(".rdx-s");if(!_animOff()){s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}}
+function _rdxTog(b){const k=b.dataset.rd,r=_RDX.find((e=>e[0]===k)),off=!_rdxGet(k),box=document.querySelector("#s-rdx .vw-p"),foc=document.activeElement===b&&box&&box.contains(b);scanSkipToggle(k,off);
+if(box){box.innerHTML=_rdxRow();const s=box.querySelector(".rdx-s");if(foc){const n=s.querySelector('[data-rd="'+k+'"]');n&&n.focus({focusVisible:!1})}_animOff()||(void s.offsetWidth,s.classList.add("go"))}
+document.querySelectorAll('[data-rr="'+k+'"]').forEach((e=>{e.classList.toggle("of",off);e.querySelector(".mtl-t").innerHTML=_rdxSlot(r,!off);const g=e.querySelector(".stog");g.classList.toggle("on",!off);g.setAttribute("aria-checked",!off)}))}
+
+/* ---- Date and time: four small instruments that show your own data in the format you picked. Click one to change its format ---- */
+const _DTS={df:["datefmt","Date format","Used in the session header, the log and exports"],tf:["timefmt","Time format","For log times"],rf:["drfmt","Duration display","How time shows in the Duration tag"],sb:["","Shortest stages subtotal","Adds up this many of the shortest stages in the Sub chip. 0 hides it"]};
+function _dtsDur(){const a=stages.filter((s=>s&&!s.hd&&s.dr>0)).map((s=>s.dr)).sort(((x,y)=>x-y));return a.length?{a,own:1}:{a:[3,4,5,6,7,9,10,12,15,20].map((m=>60*m))}}
+function _dtsFace(){const d=new Date,m=d.getMinutes(),h=d.getHours(),s=d.getSeconds(),f="24h"===cfg.timeFormat,n=f?24:12,hand=(a,y,w,c)=>'<line x1="24" y1="'+(c?28:24)+'" x2="24" y2="'+y+'" stroke-width="'+w+'"'+(c?' style="stroke:var(--color-text-primary)"':"")+' transform="rotate('+a+' 24 24)"/>';
+return'<svg width="30" height="30" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke-width="2.5" style="fill:color-mix(in srgb,var(--c) 10%,transparent)"/>'+Array.from({length:n},((_,i)=>'<line x1="24" y1="5.5" x2="24" y2="'+(i%(n/4)?6.5:10)+'" stroke-width="2" transform="rotate('+360*i/n+' 24 24)"/>')).join("")+hand(f?15*(h+m/60):30*(h%12+m/60),14.5,4)+hand(6*m+s/10,10,3)+hand(6*s,8,1.5,1)+"</svg>"}
+function _dtsWatch(min){return'<svg width="30" height="32" viewBox="0 0 48 51" fill="none"><path d="M20 3h8M24 3v6M39 12l3 3" stroke-width="3.5"/><circle cx="24" cy="29" r="19" style="stroke:color-mix(in srgb,var(--c) 28%,transparent)" stroke-width="5"/><circle cx="24" cy="29" r="19" stroke-width="5" pathLength="100" stroke-dasharray="'+min%60/60*100+' 100" transform="rotate(-90 24 29)"/><line x1="24" y1="29" x2="24" y2="18" stroke-width="3.5" transform="rotate('+min%60*6+' 24 29)"/></svg>'}
+/* many stages share the bars: each bar stands for its place in the list, shortest first */
+function _dtsBars(){const{a}=_dtsDur(),n=Math.min(a.length,14),top=a[a.length-1],k=cfg.minStages;return Array.from({length:n},((_,i)=>{const j=Math.floor(i*a.length/n);return"<i"+(j<k?' class="on"':"")+' style="height:'+(14+86*a[j]/top).toFixed()+'%"></i>'})).join("")}
+function _dtsSub(){const{a}=_dtsDur(),k=Math.min(cfg.minStages,a.length);return k?"shortest, "+_drFmt(a.slice(0,k).reduce(((x,y)=>x+y),0)):"subtotal off"}
+function _dtsHtml(fx){const D=_dtsDur(),tot=D.a.reduce(((x,y)=>x+y),0),d=sessionDate?new Date(sessionDate+"T00:00:00"):new Date,rose=_thInk("Emote"),or=_thInk("Duration");
+const cell=(k,c,pic,big,small)=>'<button type="button" class="dts-c'+(fx===k?" go":"")+'" data-dt="'+k+'" style="--c:'+c+'" aria-haspopup="menu" aria-label="'+_DTS[k][1]+": "+big+'" data-tip="'+_DTS[k][1]+". "+_DTS[k][2]+'" onclick="_dtsOpen(\''+k+"',this)\">"+pic+'<span class="dts-x"><b>'+big+"</b><small>"+small+"</small></span></button>";
+return'<div class="srow dts"><span class="nr-t">Date and time</span><span class="nr-d">Date format, time format, duration display, shortest stages subtotal</span><div class="dts-s">'+
+cell("df",rose,'<span class="dts-lf"><i>'+_CAL_MON[d.getMonth()].slice(0,3)+"</i><u>"+d.getDate()+"</u></span>",_fmtDate(d),_escH(String(sessionName||"").trim())||(sessionDate?"Session date":"Today"))+
+cell("tf",rose,'<span class="dts-f">'+_dtsFace()+"</span>",'<span class="dts-t">'+_fmtTsTime(new Date)+"</span>","Log times").replace(/aria-label="Time format: .*?" data-tip/,'aria-label="Time format" data-tip')+
+cell("rf",or,_dtsWatch(Math.round(tot/60)),_drFmt(tot),D.own?1===D.a.length?"Your 1 timed stage":"All "+D.a.length+" stages":"A sample")+
+'<div class="dts-c" style="--c:'+or+'" data-tip="'+_DTS.sb[1]+". "+_DTS.sb[2]+'"><span class="dts-b">'+_dtsBars()+'</span><span class="dts-x">'+_numStep("s-minstages",cfg.minStages,0,50,"_dtsMin(this)")+'<small class="dts-sb">'+_dtsSub()+"</small></span></div></div></div>"}
+function _dtsDraw(fx){const e=document.getElementById("s-dts");e&&(e.innerHTML=_dtsHtml(fx));_dtsRun()}
+function _dtsMin(i){cfg.minStages=Math.max(0,parseInt(i.value)||0);saveCfg();_updStats();document.querySelectorAll(".dts-b").forEach((e=>{const n=document.createElement("span");n.innerHTML=_dtsBars();[...e.children].forEach(((b,j)=>{b.className=n.children[j]?n.children[j].className:""}))}));document.querySelectorAll(".dts-sb").forEach((e=>e.textContent=_dtsSub()))}
+/* the clock only runs while the card is on screen */
+let _dtsT=0;
+function _dtsRun(){if(_dtsT)return;_dtsT=setInterval((()=>{const l=[...document.querySelectorAll(".dts-f")].filter((e=>e.getClientRects().length));if(!l.length)return clearInterval(_dtsT),void(_dtsT=0);
+l.forEach((e=>{e.innerHTML=_dtsFace();const t=e.parentElement.querySelector(".dts-t");t&&(t.textContent=_fmtTsTime(new Date))}))}),1e3)}
+function _dtsOpen(k,b){const L={df:[cfg.dateFormat,setDateFmt,[["mdy",_fmtEx("d","mdy"),"MM/DD/YYYY"],["dmy",_fmtEx("d","dmy"),"DD/MM/YYYY"],["ymd",_fmtEx("d","ymd"),"YYYY/MM/DD"]]],tf:[cfg.timeFormat,setTimeFmt,[["12h",_fmtEx("t","12h"),"12-hour"],["24h",_fmtEx("t","24h"),"24-hour"]]],rf:[cfg.drFmt||"short",setDrFmt,[["short","Short","30m · 1h 30m"],["hm","Always hours","0h 30m · 1h 30m"],["total","Total minutes","30m · 90m"]]]}[k];
+_ddOpen("s-dts-menu",b,{key:k,z:10050,minW:170,html:L[2].map((([v,l,h])=>_ddRow(v,l,{on:v===L[0],h}))).join(""),pick:v=>L[1](v)})}
+function _dtsReset(b){btnFlash(b,"d");cfg.minStages=5;setDateFmt("mdy");setTimeFmt("12h");setDrFmt("short");_updStats();_dtsDraw();showInf("Date and time reset.","s")}
