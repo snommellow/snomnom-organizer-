@@ -18,6 +18,7 @@ A stage organizer, ranker and session tool that runs entirely in the browser.
 - `js/theme-kit.js` answers questions about themes and runs before the first paint.
 - `js/gallery.js` is the theme list in Settings and the gallery (`#thmpop`); `js/theme-maker.js` makes, shares and adds themes. `js/theme-counts.js` shows and sends the view and favorite counts, which the relay keeps in its database (`/themes`). All use `css/gallery.css`. A theme file saved from the maker can be put in `themes/` as it is.
 - `js/core.js`, `js/card.js`, `js/timer.js`, `js/goals.js`, `js/playlist.js` and the others are each one feature area.
+- `js/settings-cards.js` and `css/settings-cards.css` are the Columns, Categories and Region priority cards in Settings > General, and the "What Scan and Fetch read" chips in Behavior. Dragging comes from `_mkOrderList` in app.js.
 - `js/show.js` and `css/show.css` are the optional opening briefing and ending playback (full-screen layer `#shov`). They hook in at:
   - the score celebration in app.js, through `_shEndHook("sc")`
   - the checkmark bar, through `_shCkTick`
