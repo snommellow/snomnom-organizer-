@@ -80,14 +80,33 @@
 /* the bar along the bottom */
 #filepop .xf-ft{gap:6px;padding:9px 0 11px;margin-top:0}
 .xf-ft>span{display:flex;gap:6px}
+.scard>.sgrp.sc-hd:only-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+/* Match: single cells, your own text, and the sheet you can click */
+.xf-mt{grid-template-columns:26px minmax(0,1fr) 30px 150px 150px}
+#filebody .xf-mt>.tbx{min-height:23px;height:23px}#filebody input.xf-at{padding:0 2px;text-align:center;font-size:11px;min-height:18px!important;height:18px!important}
+.xf-mt:has(.xf-at){grid-template-columns:36px minmax(0,1fr) 30px 150px 150px}
+.xf-sg .xf-s{flex:0 1 auto;max-height:none}#filebody>.xf-sg:has(.xf-s){flex:none}
+.xf-gr td{padding:0;position:relative}.xf-gr td button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:100%;padding:0 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-secondary)}
+.xf-gr td.h button{justify-content:center;text-align:center;white-space:normal;color:inherit;font-weight:600}
+.xf-gr td button:hover{box-shadow:inset 0 0 0 1.5px var(--hc)}
+.xf-gr tr.x{opacity:.45}
+.xf-tg{--ff:var(--f,var(--f0,var(--lg-w)));display:flex;align-items:center;gap:3px;width:100%;height:17px;padding:0 4px;box-sizing:border-box;border-radius:4px;font-size:10px;font-weight:600;color:var(--ff);background:var(--fb,color-mix(in srgb,var(--ff) 14%,transparent));border:.5px solid var(--fr,color-mix(in srgb,var(--ff) 50%,transparent))}
+:root.lt .xf-tg{--ff:var(--f,color-mix(in srgb,var(--f0,var(--lg-w)) 62%,#000))}
+.xf-tg svg{width:10px;height:10px;flex:none}.xf-tg span{overflow:hidden;text-overflow:ellipsis}.xf-tg.un{border-style:dashed}
+.xf-gr td.dn{background:var(--fb,color-mix(in srgb,var(--f0) 8%,transparent));opacity:.6}
+.xf-2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding-top:2px}.xf-c2{display:grid;grid-template-columns:auto 104px minmax(0,1fr);gap:8px;align-items:center;font-size:12px}
 @media(hover:none){.xf-dk{display:none}}
 @media(max-width:600px){
  #filepop .xf-lg{display:none}.xf-cap{display:inline-block}.xf-cap::first-letter{text-transform:uppercase}
  #filepop #ftab-n{padding:0;width:6px;height:6px;font-size:0;background:var(--lg-w)}
- .xf-mt{grid-template-columns:24px minmax(0,1fr) 12px 136px}.xf-mt .xf-ex{display:none}
+ .xf-mt,.xf-mt:has(.xf-at){grid-template-columns:24px minmax(0,1fr) 12px 136px}.xf-mt>.tbx:not(.xf-at){grid-column:2/-1;margin-bottom:6px}.xf-mt:has(.xf-at){grid-template-columns:44px minmax(0,1fr) 12px 136px}.xf-2{grid-template-columns:1fr}.xf-mt .xf-ex{display:none}
  .xf-fd{grid-template-columns:18px 92px 1fr auto}
  .xf-dt{grid-template-columns:20px minmax(0,1fr) auto;padding:6px 0}.xf-dt .tbx{grid-column:2/4;grid-row:2}#filebody input.tbx{min-height:32px;font-size:16px}
  .xf-n{flex-wrap:wrap}.xf-n>div{flex:1 1 60%}.xf-n .xf-a{width:100%;padding-left:40px;box-sizing:border-box;flex-wrap:wrap}
  .xf-st button{width:30px;height:27px;line-height:26px}#filebody .xf-mb{height:27px}
  #filepop .xf-ft{flex-wrap:wrap}.xf-ft>span{width:100%;display:grid;grid-template-columns:1.4fr 1.4fr 1fr 1fr}.xf-ft>span+span{grid-template-columns:1fr 1fr}.xf-ft .btn{justify-content:center}
 }
+.xf-gr td.h button{overflow-wrap:anywhere;line-height:1.1;font-size:10.5px;padding:0 2px}.xf-gr td button{padding:0 3px}.xf-tg{padding:0 3px;gap:2px}
+
+#filebody input.xf-at.bad{border-color:var(--lg-e)!important}
+.xf-gr td button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
