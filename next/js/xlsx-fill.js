@@ -1,46 +1,17 @@
-/* Excel templates: reads an .xlsx, works out where things go, and fills a copy of it. No library and nothing sent anywhere.
-   An .xlsx is a zip of small XML files. Only the files that have to change are rewritten (the sheet itself, and its table when
-   rows are added); every other file goes into the copy byte for byte, so the template's own formatting stays.
-   _xl.open(buffer) -> workbook   _xl.sheet(wb, i) -> cells   _xl.plan(sheet, head) -> what was found   _xl.fill(wb, i, plan, data) -> Blob
-   Errors carry .code: "type" (not an .xlsx), "lock" (password or old .xls), "big", "bad" (damaged). */
+/* Filling an Excel template: works out where things go in the template and fills a copy of it. Only the files that have
+   to change are rewritten (the sheet itself, and its table when rows are added); every other file goes into the copy
+   byte for byte, so the template's own formatting stays. Builds on the shared reader in xlsx.js.
+   _xl.plan(sheet, head) -> what was found   _xl.match(plan, categories) -> what each column takes   _xl.fill(wb, i, plan, data) -> Blob */
 (function(){
-const NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main",RN="http://schemas.openxmlformats.org/officeDocument/2006/relationships",MAX=20*1048576,MAXX=80*1048576;
-const bad=(code,m)=>Object.assign(new Error(m||code),{code}),dec=new TextDecoder,enc=new TextEncoder;
-const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
-const colN=s=>{let n=0;for(const c of s)n=26*n+c.charCodeAt(0)-64;return n},colL=n=>{let s="";for(;n>0;n=(n-1)/26|0)s=String.fromCharCode(65+(n-1)%26)+s;return s};
-const ref=s=>{const m=/^\$?([A-Z]+)\$?(\d+)$/.exec(s||"");return m?{c:colN(m[1]),r:+m[2]}:null},area=s=>{const p=String(s||"").split(":"),a=ref(p[0]),b=ref(p[1]||p[0]);return a&&b?{c1:a.c,r1:a.r,c2:b.c,r2:b.r}:null};
-const els=(n,t)=>[...n.getElementsByTagNameNS(NS,t)],kid=(n,t)=>{for(let e=n.firstElementChild;e;e=e.nextElementSibling)if(e.localName===t)return e;return null};
-const norm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}#]+/gu,"");
-
-/* ---- the zip ---- */
-function unzip(buf){const u=new Uint8Array(buf),d=new DataView(buf);if(u.length<22)throw bad("type");const sig=d.getUint32(0,!1);if(0xd0cf11e0===sig)throw bad("lock");if(0x504b0304!==sig)throw bad("type");
-let e=u.length-22;const lo=Math.max(0,e-65535);for(;e>=lo&&0x06054b50!==d.getUint32(e,!0);)e--;if(e<lo)throw bad("bad");
-let n=d.getUint16(e+10,!0),p=d.getUint32(e+16,!0);const out=[];for(;n--;){if(0x02014b50!==d.getUint32(p,!0))throw bad("bad");const fl=d.getUint16(p+8,!0),nl=d.getUint16(p+28,!0),o=d.getUint32(p+42,!0),cs=d.getUint32(p+20,!0),us=d.getUint32(p+24,!0);if(1&fl)throw bad("lock");if(0xffffffff===o||0xffffffff===cs)throw bad("big");
-const at=o+30+d.getUint16(o+26,!0)+d.getUint16(o+28,!0);out.push({name:dec.decode(u.subarray(p+46,p+46+nl)),m:d.getUint16(p+10,!0),tm:d.getUint32(p+12,!0),crc:d.getUint32(p+16,!0),cs,us,raw:u.subarray(at,at+cs)});p+=46+nl+d.getUint16(p+30,!0)+d.getUint16(p+32,!0)}return out}
-async function text(wb,name){if(wb.out&&name in wb.out)return wb.out[name];const e=wb.ents.find((x=>x.name===name));if(!e)return null;if(e.us>MAXX)throw bad("big");if(0!==e.m&&8!==e.m)throw bad("bad");try{return dec.decode(e.m?await pipe(e.raw,new DecompressionStream("deflate-raw")):e.raw)}catch(x){throw bad("bad")}}
+const X=window._xl,{NS,bad,enc,pipe,ref,area,els,kid,xml,text}=X._,{sheet,colL,norm}=X;
 let T=null;function crc(b){T||(T=Array.from({length:256},((_,n)=>{for(let k=8;k--;)n=1&n?0xedb88320^n>>>1:n>>>1;return n>>>0})));let c=-1;for(let i=0;i<b.length;i++)c=T[255&(c^b[i])]^c>>>8;return~c>>>0}
 async function zip(wb){const parts=[],dir=[];let off=0,len=0;for(const e of wb.ents){let x=e;if(e.name in wb.out){const b=enc.encode(wb.out[e.name]);const raw=await pipe(b,new CompressionStream("deflate-raw"));x={name:e.name,m:8,tm:e.tm,crc:crc(b),cs:raw.length,us:b.length,raw}}
 const nm=enc.encode(x.name),hd=c=>{const v=new DataView(new ArrayBuffer((c?46:30)+nm.length));let q=0;const w=(...a)=>a.forEach((n=>{v.setUint16(q,n,!0);q+=2})),l=(...a)=>a.forEach((n=>{v.setUint32(q,n,!0);q+=4}));l(c?0x02014b50:0x04034b50);c&&w(20);w(20,2048,x.m);l(x.tm,x.crc,x.cs,x.us);w(nm.length,0);c&&(w(0,0,0),l(0,off));const b=new Uint8Array(v.buffer);b.set(nm,q);return b};
 const h=hd(0);dir.push(hd(1));parts.push(h,x.raw);off+=h.length+x.raw.length}dir.forEach((b=>len+=b.length));const v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,!0);v.setUint16(8,dir.length,!0);v.setUint16(10,dir.length,!0);v.setUint32(12,len,!0);v.setUint32(16,off,!0);return new Blob([...parts,...dir,v.buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 
-/* ---- the workbook ---- */
-const xml=s=>{const d=new DOMParser().parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw bad("bad");return d};
-const join=(base,t)=>{if("/"===t[0])return t.slice(1);const a=base.split("/").slice(0,-1);t.split("/").forEach((p=>{".."===p?a.pop():"."!==p&&a.push(p)}));return a.join("/")};
-async function rels(wb,part){const i=part.lastIndexOf("/"),s=await text(wb,part.slice(0,i+1)+"_rels/"+part.slice(i+1)+".rels"),o={};s&&[...xml(s).documentElement.children].forEach((r=>o[r.getAttribute("Id")]={type:r.getAttribute("Type")||"",path:join(part,r.getAttribute("Target")||"")}));return o}
-const words=n=>els(n,"t").filter((t=>"rPh"!==t.parentNode.localName)).map((t=>t.textContent)).join("");
-async function open(buf){if(buf.byteLength>MAX)throw bad("big");const wb={ents:unzip(buf),out:{}};const s=await text(wb,"xl/workbook.xml");if(!s)throw bad("type");const d=xml(s),R=await rels(wb,"xl/workbook.xml");
-wb.sheets=els(d,"sheet").map((e=>({name:e.getAttribute("name")||"Sheet",hidden:/hidden/i.test(e.getAttribute("state")||""),path:(R[e.getAttributeNS(RN,"id")]||{}).path}))).filter((e=>e.path&&/worksheets\//.test(e.path)&&wb.ents.some((x=>x.name===e.path))));if(!wb.sheets.length)throw bad("type");const vis=wb.sheets.filter((e=>!e.hidden));vis.length&&(wb.sheets=vis);
-const ss=await text(wb,"xl/sharedStrings.xml");wb.ss=ss?els(xml(ss),"si").map(words):[];
-const st=await text(wb,"xl/styles.xml");wb.txt=[];if(st){const q=xml(st),as=new Set(["49"]);els(q,"numFmt").forEach((e=>"@"===e.getAttribute("formatCode")&&as.add(e.getAttribute("numFmtId"))));const x=els(q,"cellXfs")[0];x&&els(x,"xf").forEach((e=>wb.txt.push(as.has(e.getAttribute("numFmtId")))))}
-return wb}
-async function sheet(wb,i){const path=wb.sheets[i].path,d=xml(await text(wb,path)),S={path,doc:d,rows:new Map,cell:new Map,maxR:0,maxC:0,merges:els(d,"mergeCell").map((e=>area(e.getAttribute("ref")))).filter(Boolean),tables:[]};let r=0;
-els(d,"row").forEach((e=>{r=+e.getAttribute("r")||r+1;S.rows.set(r,e);let c=0;for(let k=e.firstElementChild;k;k=k.nextElementSibling){if("c"!==k.localName)continue;const a=ref(k.getAttribute("r"));c=a?a.c:c+1;const v=kid(k,"v"),t=k.getAttribute("t"),x="s"===t?wb.ss[+(v&&v.textContent)]||"":"inlineStr"===t?words(k):v?v.textContent:"";S.cell.set(r+","+c,{el:k,t:x,f:!!kid(k,"f"),s:+k.getAttribute("s")||0});if(""!==x.trim()||kid(k,"f"))S.maxR=Math.max(S.maxR,r),S.maxC=Math.max(S.maxC,c)}}));
-const R=await rels(wb,path);for(const k in R)if(/\/table$/.test(R[k].type)){const x=await text(wb,R[k].path);if(x){const t=xml(x).documentElement;S.tables.push({path:R[k].path,a:area(t.getAttribute("ref")),tot:+t.getAttribute("totalsRowCount")||0})}}
-S.at=(r,c)=>{const x=S.cell.get(r+","+c);return x?x.t.trim():""};return S}
-
 /* ---- what is in it ---- */
-const isNum=s=>/^(no|#|number|num|index|row)$/.test(norm(s)),isName=s=>/^(stage|level|game|map|stages)?(name|title)$|^stage$/.test(norm(s)),isFb=s=>/^(your)?(feedback|comments?|review|remarks?)$/.test(norm(s)),isScore=s=>/(rank|ranking|score|rating|points)$/.test(norm(s));
-const REG=[["na",/^(na|us|usa|america|northamerica)$/],["eu",/^(eu|eur|euro|europe)$/],["asia",/^asia$/],["tw",/^(tw|cht|sar|taiwan|twhk|twhkmo)$/]],reg=s=>{const n=norm(s).replace(/^os(?=.)/,"").replace(/(id|code|server)$/,"");const h=REG.find((e=>e[1].test(n)));return h?h[0]:""};
+/* column names come from the shared list in xlsx.js; score columns are matched here, to the categories */
+const L=s=>X.lab(s)||{},isNum=s=>"num"===L(s).k,isName=s=>"nm"===L(s).k,isFb=s=>"fb"===L(s).kind,isScore=s=>/(rank|ranking|score|rating|points)$/.test(norm(s)),reg=s=>{const k=L(s).k;return X.RG.includes(k)?k:""};
 const INF=[["user",/^(your)?discord(user)?(name|tag|handle)?$|^username$/],["did",/^(your)?discord(user)?id$/],["uid",/^(main|game|player|your|account)?uid$/],["mail",/^(your)?e?mail(address)?$/]];
 /* one score for a row: how many of its cells are names we know */
 const hits=(S,r)=>{let n=0,nm=0,all=0;for(let c=1;c<=S.maxC;c++){const t=S.at(r,c);if(!t)continue;all++;isName(t)&&(nm=1);(isName(t)||isFb(t)||isScore(t)||reg(t))&&n++}return{r,n,nm,all}};
@@ -85,5 +56,5 @@ const dm=els(d,"dimension")[0],da=dm&&area(dm.getAttribute("ref"));da&&end>da.r2
 /* a template with formulas works them out again when it opens */
 if(els(d,"f").length||wb.ents.some((e=>"xl/calcChain.xml"===e.name))){const w=xml(await text(wb,"xl/workbook.xml")),c=els(w,"calcPr")[0];c&&(c.setAttribute("fullCalcOnLoad","1"),wb.out["xl/workbook.xml"]=save(w))}
 return{blob:await zip(wb),skipF}}
-window._xl={open,sheet,plan,match,fill,norm,colL};
+Object.assign(X,{plan,match,fill});
 })();

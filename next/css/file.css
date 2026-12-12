@@ -1,18 +1,18 @@
 /* The File screen (js/file.js). The frame, tabs, cards, buttons, switches, text boxes, menus and empty states are the shared ones;
    this holds only the thin lines, the sheet picture and the bar along the bottom.
    Colours: --f0 is a family colour meant for dark, darkened on light themes. --f is used as it is (the region tags bring their own for each theme). */
-#filebody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:1px 2px 12px;margin:0 -2px;overscroll-behavior:contain}
-#filebody>.scard{flex:none}
-#filepop .sgrp.sc-hd{flex-wrap:wrap}
-#filepop #ftab-n{margin-left:5px}#filepop #ftab-n[hidden]{display:none}
+:is(#filebody,#impbody){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:1px 2px 12px;margin:0 -2px;overscroll-behavior:contain}
+:is(#filebody,#impbody)>.scard{flex:none}
+:is(#filepop,#imppop) .sgrp.sc-hd{flex-wrap:wrap}
+:is(#filepop,#imppop) #ftab-n{margin-left:5px}:is(#filepop,#imppop) #ftab-n[hidden]{display:none}
 /* the menu sits over coloured buttons, so it is solid */
 #xf-menu{background:var(--color-background-primary)!important}
 .xf-r{margin-left:auto;display:inline-flex;gap:6px}
-#filebody .btn,.xf-ft .btn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
-#filebody .btn>svg{width:12px;height:12px;flex:none}
-#filebody .pt svg{width:13px;height:13px;display:block}
-#filebody input.tbx{width:100%;box-sizing:border-box;padding:0 8px;min-height:24px;color:var(--color-text-primary)!important;border-color:var(--color-border-primary)!important;background:var(--color-background-primary)!important}
-#filebody input.tbx::placeholder{color:var(--color-text-tertiary);opacity:1}
+:is(#filebody,#impbody) .btn,.xf-ft .btn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+:is(#filebody,#impbody) .btn>svg{width:12px;height:12px;flex:none}
+:is(#filebody,#impbody) .pt svg{width:13px;height:13px;display:block}
+:is(#filebody,#impbody) input.tbx{width:100%;box-sizing:border-box;padding:0 8px;min-height:24px;color:var(--color-text-primary)!important;border-color:var(--color-border-primary)!important;background:var(--color-background-primary)!important}
+:is(#filebody,#impbody) input.tbx::placeholder{color:var(--color-text-tertiary);opacity:1}
 /* a file or message with its round icon */
 .xf-n{display:flex;align-items:center;gap:10px;min-width:0}
 .xf-n>div{flex:1;min-width:0}
@@ -28,7 +28,7 @@
 .xf-d{display:grid;justify-items:center;gap:8px;padding:20px 12px;border:1px dashed var(--color-border-primary);border-radius:8px;transition:border-color .15s,background-color .15s}
 .xf-over .xf-d{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 8%,transparent)}
 .xf-d .emp,.xf-none .emp{padding:0}.xf-d .emp-h{max-width:330px}.xf-sk{width:160px;height:8px;border-radius:4px}
-#filebody>.xf-none{flex:1 0 auto;display:grid;place-content:center;justify-items:center;gap:10px}
+:is(#filebody,#impbody)>.xf-none{flex:1 0 auto;display:grid;place-content:center;justify-items:center;gap:10px}
 /* thin lines */
 .xf-l{display:grid;align-items:center;gap:8px;min-height:30px;font-size:12px;border-bottom:.5px solid var(--color-border-tertiary)}
 .xf-l:last-child,.xf-l:has(+.xf-h){border-bottom:0}.xf-l>*{min-width:0}
@@ -43,7 +43,7 @@
 .xf-mt .xf-ex{font-size:11px;color:var(--color-text-tertiary);font-variant-numeric:tabular-nums}
 .xf-dt{grid-template-columns:20px 114px minmax(0,1fr) auto;min-height:34px}
 .xf-kp{grid-template-columns:20px 1fr;padding:6px 0}.xf-kp b{font-weight:600}.xf-kp i{display:block;font-style:normal;font-size:11px;line-height:1.45;color:var(--color-text-secondary)}
-#filebody .srow.nr{border-bottom:0;padding-bottom:0}
+:is(#filebody,#impbody) .srow.nr{border-bottom:0;padding-bottom:0}
 .xf-st{display:inline-flex;align-items:center;border:.5px solid var(--color-border-secondary);border-radius:6px;overflow:hidden}
 .xf-st button{all:unset;width:20px;height:19px;text-align:center;font-size:13px;line-height:18px;cursor:pointer;color:var(--color-text-secondary);touch-action:manipulation}
 .xf-st button:hover{background:var(--hov)}.xf-st button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
@@ -54,13 +54,13 @@
 .xf-f{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--ff)}.xf-f>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xf-f svg{width:11px;height:11px;flex:none}
 .xf-mt.un,.xf-mb.un{--f0:#fbbf24}.xf-mb.un .xf-f{--ff:var(--lg-w)}
 .xf-da{height:2px;opacity:.6;background:repeating-linear-gradient(90deg,var(--ff) 0 4px,transparent 4px 8px)}
-#filebody .xf-mb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;height:23px;box-sizing:border-box;padding:0 7px;font-size:11.5px;border-color:var(--fr,color-mix(in srgb,var(--ff) 50%,transparent));background:var(--fb,color-mix(in srgb,var(--ff) 11%,transparent))}
-#filebody .xf-mb:is(.un,.bl){border-style:dashed}#filebody .xf-mb.bl{background:0 0}
+:is(#filebody,#impbody) .xf-mb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;height:23px;box-sizing:border-box;padding:0 7px;font-size:11.5px;border-color:var(--fr,color-mix(in srgb,var(--ff) 50%,transparent));background:var(--fb,color-mix(in srgb,var(--ff) 11%,transparent))}
+:is(#filebody,#impbody) .xf-mb:is(.un,.bl){border-style:dashed}:is(#filebody,#impbody) .xf-mb.bl{background:0 0}
 /* preview */
 .xf-p{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
 .xf-p .lfbtn:not(.on){opacity:1}.xf-p .lfbtn i{width:6px;height:6px;border-radius:50%;background:var(--c)}
-#filebody>.xf-g{flex:1 0 auto;display:flex;flex-direction:column}
-#filebody>.xf-g:has(.xf-s){flex:1 1 0;min-height:220px}
+:is(#filebody,#impbody)>.xf-g{flex:1 0 auto;display:flex;flex-direction:column}
+:is(#filebody,#impbody)>.xf-g:has(.xf-s){flex:1 1 0;min-height:220px}
 .xf-s{flex:1 1 0;min-height:0;overflow:auto;border:.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);overscroll-behavior:contain}
 .xf-s:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
 .xf-s table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:11px;font-variant-numeric:tabular-nums}
@@ -78,14 +78,14 @@
 .xf-nf{grid-column:2/-1;margin-top:-3px;font-size:11px;color:var(--lg-w)}
 .xf-ps.wide{grid-template-columns:26px auto 1fr}.xf-ps.wide .xf-nm{grid-column:2/4}.xf-ps.wide .xf-rg{grid-column:2}.xf-ps.wide .xf-sc{grid-column:3;justify-content:flex-end}
 /* the bar along the bottom */
-#filepop .xf-ft{gap:6px;padding:9px 0 11px;margin-top:0}
+:is(#filepop,#imppop) .xf-ft{gap:6px;padding:9px 0 11px;margin-top:0}
 .xf-ft>span{display:flex;gap:6px}
 .scard>.sgrp.sc-hd:only-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
 /* Match: single cells, your own text, and the sheet you can click */
 .xf-mt{grid-template-columns:26px minmax(0,1fr) 30px 150px 150px}
-#filebody .xf-mt>.tbx{min-height:23px;height:23px}#filebody input.xf-at{padding:0 2px;text-align:center;font-size:11px;min-height:18px!important;height:18px!important}
+:is(#filebody,#impbody) .xf-mt>.tbx{min-height:23px;height:23px}:is(#filebody,#impbody) input.xf-at{padding:0 2px;text-align:center;font-size:11px;min-height:18px!important;height:18px!important}
 .xf-mt:has(.xf-at){grid-template-columns:36px minmax(0,1fr) 30px 150px 150px}
-.xf-sg .xf-s{flex:0 1 auto;max-height:none}#filebody>.xf-sg:has(.xf-s){flex:none}
+.xf-sg .xf-s{flex:0 1 auto;max-height:none}:is(#filebody,#impbody)>.xf-sg:has(.xf-s){flex:none}
 .xf-gr td{padding:0;position:relative}.xf-gr td button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:100%;padding:0 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-secondary)}
 .xf-gr td.h button{justify-content:center;text-align:center;white-space:normal;color:inherit;font-weight:600}
 .xf-gr td button:hover{box-shadow:inset 0 0 0 1.5px var(--hc)}
@@ -97,16 +97,18 @@
 .xf-2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding-top:2px}.xf-c2{display:grid;grid-template-columns:auto 104px minmax(0,1fr);gap:8px;align-items:center;font-size:12px}
 @media(hover:none){.xf-dk{display:none}}
 @media(max-width:600px){
- #filepop .xf-lg{display:none}.xf-cap{display:inline-block}.xf-cap::first-letter{text-transform:uppercase}
- #filepop #ftab-n{padding:0;width:6px;height:6px;font-size:0;background:var(--lg-w)}
+ :is(#filepop,#imppop) .xf-lg{display:none}.xf-cap{display:inline-block}.xf-cap::first-letter{text-transform:uppercase}
+ :is(#filepop,#imppop) #ftab-n{padding:0;width:6px;height:6px;font-size:0;background:var(--lg-w)}
  .xf-mt,.xf-mt:has(.xf-at){grid-template-columns:24px minmax(0,1fr) 12px 136px}.xf-mt>.tbx:not(.xf-at){grid-column:2/-1;margin-bottom:6px}.xf-mt:has(.xf-at){grid-template-columns:44px minmax(0,1fr) 12px 136px}.xf-2{grid-template-columns:1fr}.xf-mt .xf-ex{display:none}
  .xf-fd{grid-template-columns:18px 92px 1fr auto}
- .xf-dt{grid-template-columns:20px minmax(0,1fr) auto;padding:6px 0}.xf-dt .tbx{grid-column:2/4;grid-row:2}#filebody input.tbx{min-height:32px;font-size:16px}
+ .xf-dt{grid-template-columns:20px minmax(0,1fr) auto;padding:6px 0}.xf-dt .tbx{grid-column:2/4;grid-row:2}:is(#filebody,#impbody) input.tbx{min-height:32px;font-size:16px}
  .xf-n{flex-wrap:wrap}.xf-n>div{flex:1 1 60%}.xf-n .xf-a{width:100%;padding-left:40px;box-sizing:border-box;flex-wrap:wrap}
- .xf-st button{width:30px;height:27px;line-height:26px}#filebody .xf-mb{height:27px}
- #filepop .xf-ft{flex-wrap:wrap}.xf-ft>span{width:100%;display:grid;grid-template-columns:1.4fr 1.4fr 1fr 1fr}.xf-ft>span+span{grid-template-columns:1fr 1fr}.xf-ft .btn{justify-content:center}
+ .xf-st button{width:30px;height:27px;line-height:26px}:is(#filebody,#impbody) .xf-mb{height:27px}
+ :is(#filepop,#imppop) .xf-ft{flex-wrap:wrap}.xf-ft>span{width:100%;display:grid;grid-template-columns:1.4fr 1.4fr 1fr 1fr}.xf-ft>span+span{grid-template-columns:1fr 1fr}.xf-ft .btn{justify-content:center}
 }
 .xf-gr td.h button{overflow-wrap:anywhere;line-height:1.1;font-size:10.5px;padding:0 2px}.xf-gr td button{padding:0 3px}.xf-tg{padding:0 3px;gap:2px}
 
-#filebody input.xf-at.bad{border-color:var(--lg-e)!important}
+:is(#filebody,#impbody) input.xf-at.bad{border-color:var(--lg-e)!important}
 .xf-gr td button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+
+#si-box-xl{--bc:#2dd4bf}

@@ -6,6 +6,14 @@ function _denLoad(){if(_denP)return _denP;const s=document.getElementById("den-s
 /* right after main.css, where these rules used to be, so the same ones win */
 const css=document.getElementById("den-css")?Promise.resolve():_denAdd("link",(e=>{e.id="den-css",e.rel="stylesheet",e.href=s.dataset.href,document.querySelector('link[href^="css/main.css"]').after(e)}));
 return _denP=css.then((()=>_denAdd("script",(e=>{e.src=s.dataset.src,document.head.appendChild(e)})))).catch((e=>{throw _denP=null,e}))}
+/* SHARED: the spreadsheet reader (js/xlsx.js) and its two users load on first use: "fill" for the File screen's template,
+   "read" for adding stages from a spreadsheet (the reader of layouts and the confirm step). Each comes from a <template id=..-src>
+   in index.html so the build step versions it. A failed load can be tried again; the error carries code "net". */
+const _XL_P={};function _xlLoad(part){const one=id=>_XL_P[id]||(_XL_P[id]=new Promise(((ok,no)=>{const t=document.getElementById(id),e=document.createElement("script");if(!t)return no(Object.assign(new Error("net"),{code:"net"}));e.src=t.dataset.src;e.onload=ok;e.onerror=()=>{_XL_P[id]=null;e.remove();no(Object.assign(new Error("net"),{code:"net"}))};document.head.appendChild(e)})));
+return one("xl-src").then((()=>"fill"===part?one("xlf-src"):"read"===part?one("xlr-src").then((()=>one("imp-src"))):0))}
+/* a spreadsheet dropped on the paste box or chosen with its button: read it, then show what was found before anything is added */
+function _impFile(f){f&&_xlLoad("read").then((()=>_imp.open(f))).catch((e=>{"net"===e.code?showInf("The spreadsheet reader couldn’t be loaded. Try again when you are online.","e"):showInf("That spreadsheet couldn’t be read.","e")}))}
+function _impPick(){const i=document.getElementById("si-xl");i&&(i.value="",i.click())}
 function _denNo(){showInf("That could not be loaded. Try again when you are online.","e")}
 /* js/den.js replaces this one with the real thing */
 function openSnom(){const b=document.getElementById("snombtn");if(b._wait)return;b._wait=1;_denLoad().then((()=>openSnom()),_denNo).finally((()=>{b._wait=0}))}
