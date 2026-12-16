@@ -15,11 +15,16 @@ const L=s=>X.lab(s)||{},isNum=s=>"num"===L(s).k,isName=s=>"nm"===L(s).k,isFb=s=>
 const INF=[["user",/^(your)?discord(user)?(name|tag|handle)?$|^username$/],["did",/^(your)?discord(user)?id$/],["uid",/^(main|game|player|your|account)?uid$/],["mail",/^(your)?e?mail(address)?$/]];
 /* one score for a row: how many of its cells are names we know */
 const hits=(S,r)=>{let n=0,nm=0,all=0;for(let c=1;c<=S.maxC;c++){const t=S.at(r,c);if(!t)continue;all++;isName(t)&&(nm=1);(isName(t)||isFb(t)||isScore(t)||reg(t))&&n++}return{r,n,nm,all}};
+/* the grades the template works with, best first: {l: name, max: last rank, 0 when not said}. From its formulas, or else from cells that hold a grade name.
+They are only read, to say when they differ from yours; the template is never changed to match */
+function grades(S){const G=["S+","A+","B+","C+","D+","E+","F+"],run=L=>L.length>1&&L.every(((e,i)=>e.l===G[i])),nm=t=>(/(?:^|[^A-Za-z0-9])([SA-F]\+)(?![A-Za-z0-9+])/.exec(t)||[])[1];
+for(const f of els(S.doc,"f")){const t=f.textContent;if(!/^\s*IFS?\(/i.test(t))continue;const L=[];for(const m of t.matchAll(/(?:<=\s*(\d+)\s*,\s*)?"([^"]*)"/g)){const l=nm(m[2]);l&&!L.some((e=>e.l===l))&&L.push({l,max:+m[1]||0})}if(run(L))return L}
+const s=new Set;for(const x of S.cell.values()){const m=/^([SA-F]\+)(\s*[(:–-].*)?$/.exec(x.t.trim());m&&s.add(m[1])}const L=G.filter((l=>s.has(l))).map((l=>({l,max:0})));return run(L)?L:[]}
 function plan(S,head){const C=[];for(let r=1;r<=Math.min(S.maxR,200);r++){const h=hits(S,r);(h.nm&&h.n>1||h.n>2)&&C.push(h)}
 const blank=r=>{for(let c=1;c<=S.maxC;c++){const t=S.at(r,c);if(t&&!/^\d+$/.test(t))return!1}return!0};
 /* the same labels can appear twice (an example with its own header): the real one has the most empty rows under it */
 let auto=0;if(C.length){const top=Math.max(...C.map((e=>e.n)));auto=C.filter((e=>e.n>=top-2)).map((e=>{let o=0;for(let r=e.r+1;r<=Math.max(S.maxR,e.r+2)&&!C.some((x=>x.r===r));r++)blank(r)&&o++;return{r:e.r,o}})).sort(((a,b)=>b.o-a.o||b.r-a.r))[0].r}
-const P={auto,head:head||auto,likely:[],cols:[],info:[],skip:[],ref:""};
+const P={auto,head:head||auto,likely:[],cols:[],info:[],skip:[],ref:"",gr:grades(S)};
 for(let r=1;r<=Math.min(S.maxR,60);r++){const l=[];for(let c=1;c<=S.maxC;c++)S.at(r,c)&&l.push(S.at(r,c));l.length&&P.likely.push({r,l})}P.likely.sort(((a,b)=>b.l.length-a.l.length||a.r-b.r));if(!P.head)return P;
 const H=P.head;for(let c=1;c<=S.maxC;c++){const t=S.at(H,c);t&&P.cols.push({c,l:colL(c),t})}
 const num=P.cols.find((e=>isNum(e.t)));P.num=num?num.c:0;const tb=S.tables.find((t=>t.a&&t.a.r1===H));P.tb=tb||null;
