@@ -82,11 +82,11 @@ pick:v=>{const n=document.querySelector('[data-cat="'+id+'"]')||b;"icon"===v?_ca
 after:m=>{const i=m.querySelector("input");i.value=c.label;const save=()=>{i.value.trim()&&i.value.trim()!==c.label&&catRename(id,i.value)};
 i.addEventListener("keydown",(e=>{"Enter"===e.key&&(e.preventDefault(),e.stopPropagation(),save(),_ddClose(m))}));i.addEventListener("change",save);matchMedia("(hover:hover)").matches&&setTimeout((()=>{i.focus();i.select()}),30)}})}
 
-/* ---- SHARED: a card that can show a picture or a short list. _vwSeg(key, icon) is the switch in the header, _vwBox(key, picture, list) holds both. The choice is remembered; a card starts on the picture unless its key is in _VW_DEF ---- */
+/* ---- SHARED: a card that can show a picture or a short list. _vwSeg(key) is the switch in the header, _vwBox(key, picture, list) holds both. The choice is remembered; a card starts on the picture unless its key is in _VW_DEF ---- */
 const _VW_LS={sk:"snomnom_list_keys",tc:"snomnom_list_clicks",rd:"snomnom_list_scan",xf:"snomnom_list_file"},_VW_DEF={pg:1,xf:1};
 function _vwOn(k){const v=_lsGet(_VW_LS[k]);return _VW_DEF[k]?"0"!==v:"1"===v}
-function _vwSeg(k,ic){const b=(n,i)=>[n,_scIc(_icP(i)),{attr:' aria-label="'+("pic"===n?"Picture":"List")+'" data-tip="'+("pic"===n?"Picture":"List")+'"'}];
-return _hpxSeg("",[b("pic",ic),b("list","app:bullet-list")],_vwOn(k)?"list":"pic",{cls:"sseg vw-seg",aria:"Show as",attr:' data-vs="'+k+'"',click:v=>"_vwSet('"+k+"','"+v+"')"})}
+function _vwSeg(k){const b=(n,i)=>[n,_scIc(_icP(i)),{attr:' aria-label="'+("pic"===n?"Picture":"List")+'" data-tip="'+("pic"===n?"Picture":"List")+'"'}];
+return _hpxSeg("",[b("pic","app:eye-open"),b("list","app:bullet-list")],_vwOn(k)?"list":"pic",{cls:"sseg vw-seg",aria:"Show as",attr:' data-vs="'+k+'"',click:v=>"_vwSet('"+k+"','"+v+"')"})}
 function _vwBox(k,pic,list){return'<div class="vw'+(_vwOn(k)?" vw-on":"")+'" data-vw="'+k+'"><div class="vw-p">'+pic+'</div><div class="vw-l">'+list+"</div></div>"}
 function _vwSet(k,v){const on="list"===v;_lsPut(_VW_LS[k],on===!!_VW_DEF[k]?null:on?"1":"0");document.querySelectorAll('[data-vs="'+k+'"]').forEach((e=>_segMark(e,v)));
 document.querySelectorAll('[data-vw="'+k+'"]').forEach((e=>{e.classList.toggle("vw-on",on);const p=e.querySelector(on?":scope>.vw-l":":scope>.vw-p");"function"==typeof _swapIn&&_swapIn(p)}))}

@@ -53,10 +53,10 @@ it.forEach((([e,n])=>{tot+=n;const g=(_DT_GROUPS.find((a=>/^snomnom_/.test(e)?a[
 const lo=_dtLeftovers(),loB=lo.reduce(((x,y)=>x+y[1]),0),cv=_dtCovers(),cvN=cv.t+cv.b,eb="function"==typeof _bkmkLoadSlots?_bkmkLoadSlots().filter((e=>!e||!Array.isArray(e.stages)||!e.stages.length)).length:0,lg="undefined"!=typeof infLog?infLog.length:0,r=_dtScan,pl=(n,w)=>n+" "+w+(1===n?"":"s");
 const D=[{k:"tb",ic:_DT_GICO.tb,c:"#60a5fa",t:"Bookmarks",d:"Your bookmarks, profiles, timers and custom genres.",b:G.tb||0},{k:"st",ic:_DT_GICO.st,c:"#a78bfa",t:"Settings",d:"Everything you picked in Settings.",b:Math.max(0,(G.st||0)-loB)},
 {k:"lg",ic:"app:ui-log",c:"#fbbf24",t:"Log",d:lg?pl(lg,"entr").replace(/entrs$/,"entries").replace(/entr$/,"entry")+".":"The log is empty.",b:lg?sz(["snomnom_log"]):0,act:"log"},
-{k:"rc",ic:"app:restore-buttons",c:"#94a3b8",t:"Recovery",d:"The last table, kept in case the page closes. It refills as you work.",b:G.rc||0,act:"rcv",w:"Remove"},
+{k:"rc",ic:"ext:life-buoy",c:"#94a3b8",t:"Recovery",d:"The last table, kept in case the page closes. It refills as you work.",b:G.rc||0,act:"rcv",w:"Remove"},
 {k:"cv",ico:_SP_IC.photo,ic:"cv",c:"#f472b6",t:"Covers",d:cvN?[cv.t&&cv.t+" in the table",cv.b&&cv.b+" in bookmarks"].filter(Boolean).join(", ")+". Colours and emotes stay.":"No stage has a cover picture.",b:cv.bytes,act:"cv",w:"Remove",sub:1},
 {k:"eb",ic:"app:bookmark-delete",c:"#60a5fa",t:"Empty bookmarks",d:"Bookmarks with no stages in them.",b:0,has:eb,side:eb+" saved",no:"None",act:"eb",w:"Remove",sub:1},
-{k:"lo",ic:"app:reset-circle",c:"#64748b",t:"Leftovers",d:lo.length?pl(lo.length,"item")+" saved by older versions and no longer used.":"Nothing left over from older versions.",b:loB,no:"None",act:"lo",w:"Remove"},
+{k:"lo",ic:"ext:brush-cleaning",c:"#64748b",t:"Leftovers",d:lo.length?pl(lo.length,"item")+" saved by older versions and no longer used.":"Nothing left over from older versions.",b:loB,no:"None",act:"lo",w:"Remove"},
 ..._DT_CACHES.map((e=>({k:"c-"+e.k,ic:e.ic,c:e.c,t:e.t,d:e.d+". Safe to clear; it looks them up again.",b:sz(e.keys),act:"c:"+e.k}))),
 {k:"sc",ic:"app:scan-screenshots",c:"#2dd4bf",t:"Scan languages",d:"Reading data for Scan"+(r&&r.n?", "+pl(r.n,"language"):"")+". Downloads again when needed. Kept apart from the limit.",b:r?r.bytes:0,has:!r,side:r?"":"…",act:r&&r.n?"scan":"",mb:1,l:1}];
 const bar=D.filter((e=>!e.sub&&!e.l)).map((e=>'<i data-k="'+e.k+'" data-n="'+e.b+'" data-w="'+e.k+'" style="flex:'+e.b+";--c:"+e.c+(e.b?"":";min-width:0")+'" data-tip="'+e.t+", "+_dtKB(e.b)+'"></i>')).join("");
@@ -87,7 +87,7 @@ function _dtArm(b,k){if(!/^(log|cv|rcv|eb|lo)$/.test(k))return!1;if(b._arm)retur
 /* one stop on the way out of this browser */
 function _dfStop(o){return'<div class="srow rt-r" style="--c:'+o.c+'"><i class="rt-n'+(o.mv?" mv":"")+'" aria-hidden="true"></i><span class="rt-d">'+_scIc(_icP(o.ic))+'</span><span class="rt-x"><span class="nr-t">'+o.t+'</span><span class="nr-d">'+o.d+(o.f?"<span hidden> "+o.f+"</span>":"")+'</span></span><span class="rt-b">'+o.b+"</span></div>"}
 const _dfBtn=(k,ic,t,x)=>'<button type="button" class="btn" data-dt="'+k+'"'+(x||"")+">"+(ic?_DT_ICO(ic):"")+t+"</button>";
-function _dfMap(stop,below){return'<div class="sgrp sc-hd">Keep a copy</div><div class="rt"><div class="rt-h"><span class="rt-d">'+_scIc(_icP("ext:laptop"))+'</span>This browser</div><div class="rt-l">'+stop+_dfStop({c:"#2dd4bf",ic:"app:export-tsv",t:"Backup",d:"One file, when you ask",b:_dfBtn("bk","ui:download","Download")+_dfBtn("rs","app:import-json","Restore")})+'</div></div><input type="file" accept=".json,application/json" id="dt-file" hidden>'+below}
+function _dfMap(stop,below){return'<div class="sgrp sc-hd">Keep a copy</div><div class="rt"><div class="rt-h"><span class="rt-d">'+_scIc(_icP("ext:laptop"))+'</span>This browser</div><div class="rt-l">'+stop+_dfStop({c:"#2dd4bf",ic:"ext:archive",t:"Backup",d:"One file, when you ask",b:_dfBtn("bk","ui:download","Download")+_dfBtn("rs","app:import-json","Restore")})+'</div></div><input type="file" accept=".json,application/json" id="dt-file" hidden>'+below}
 
 /* ==== Behavior ==== */
 /* app.js makes the switches in their groups; here each group gets a small picture of what its switches change.
@@ -163,7 +163,7 @@ function _pgLit(k){const e=document.getElementById("bhv-tab-body");_pgK=k||"";if
 function _vzGlow(p){const v=p&&p.closest(".vz");if(!v)return;const a=v.getBoundingClientRect(),b=p.getBoundingClientRect(),c=p.querySelector(".ec:not(.nil),.ctag,.stchip,.tico,.tic,.pl-play,.pr-ico,.bkr-ic,.pl-bar,.rc-chip,.trtag,.rtag,.grtag,.drtag")||p;let k=getComputedStyle(c).color;if(c.matches(".pl-play,.pl-bar"))k=c.matches(".pl-play")?"#f472b6":"#e879f9";v.style.setProperty("--gx",(b.left+b.width/2-a.left)/a.width*100+"%");v.style.setProperty("--gy",(b.top+b.height/2-a.top)/a.height*100+"%");v.style.setProperty("--gc",k);v.style.setProperty("--ga","18%")}
 /* runs after the tab is filled */
 function _bhvWire(){const e=document.getElementById("bhv-tab-body");if(!e)return;e.dataset.vw="pg";e.classList.toggle("vw-on",_vwOn("pg"));
-const b=document.createElement("div");b.className="vwb";b.innerHTML=_vwSeg("pg","app:layout-cards");e.prepend(b);_pgDraw();if(e._bw)return;e._bw=1;
+const b=document.createElement("div");b.className="vwb";b.innerHTML=_vwSeg("pg");e.prepend(b);_pgDraw();if(e._bw)return;e._bw=1;
 const cls=()=>e.classList.contains("vw-on"),row=t=>{const r=!cls()&&t.closest(".swl .srow");return r&&r.querySelector(".stog")};
 e.addEventListener("click",(x=>{const p=x.target.closest("[data-b]"),o=x.target.closest("[data-o]");if(p){const s=document.getElementById("stog-"+p.dataset.b);s&&s.click();return}
 if(o){const b=document.getElementById(o.dataset.o);b&&b.click();setTimeout(_pgDraw,60);return}

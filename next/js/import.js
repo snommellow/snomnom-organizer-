@@ -17,7 +17,7 @@ let J=null,busy=0;
 /* the card, made once: the same frame, drop area and footer as Scan */
 let BUSY="";const SS=/\.(xlsx|xlsm|xls|csv)$/i;
 function mount(){let p=$("imppop");if(p)return p;p=document.createElement("div");p.className="cfm scn-empty";p.id="imppop";p.setAttribute("role","dialog");p.setAttribute("aria-labelledby","imp-ttl");
-p.innerHTML='<div class="scn-hd"><span>'+ic("app:export-tsv")+'<b id="imp-ttl" style="font-weight:inherit">Sheet</b></span><button type="button" class="hclose" data-a="close" aria-label="Close">&times;</button></div><input type="file" accept=".xlsx,.xlsm,.csv" hidden id="imp-file"><div class="sp-body" id="impbody"></div><div class="rc-ft" id="impft"></div>';
+p.innerHTML='<div class="scn-hd"><span>'+ic("app:sheet-import")+'<b id="imp-ttl" style="font-weight:inherit">Sheet</b></span><button type="button" class="hclose" data-a="close" aria-label="Close">&times;</button></div><input type="file" accept=".xlsx,.xlsm,.csv" hidden id="imp-file"><div class="sp-body" id="impbody"></div><div class="rc-ft" id="impft"></div>';
 document.body.appendChild(p);_PANELS.imp={pop:"imppop",btn:"si-sheet",cls:"show",close:()=>close()};
 const file=$("imp-file");file.addEventListener("change",(()=>{const f=file.files[0];open(f);file.value=""}));
 p.addEventListener("click",(e=>{const t=e.target.closest("[data-a]");t&&p.contains(t)&&!t.disabled&&act(t.dataset.a,t)}));
@@ -31,7 +31,7 @@ function show(){const p=mount(),on=_sideOn("imppop");closeRecall();_sideOn("scan
 if(!on){document.body.appendChild(p);draw();_panelShow("imp");_sfScan()}btnFlash("si-sheet","i");btnFlash("si-box-xl","i");_sideDock();const d=$("imp-drop");!on&&d&&d.focus({preventScroll:!0})}
 function close(){if(!_sideOn("imppop"))return;_panelHide("imp");J=null;_sideDock()}
 /* the drop area: tall while there is no file, one line after */
-function drop(){const n=!J||!!J.err;return'<button type="button" class="scn-drop" id="imp-drop" data-a="browse">'+(BUSY?_empHtml("Reading "+E(BUSY),"",{sm:1,ico:"upload"}):n?_empHtml("Drop a spreadsheet","or paste, or <u>browse</u>",{sm:1,ico:"upload"}):ic("app:export-tsv")+"<span>Another file: drop, paste or <u>browse</u></span>")+"</button>"}
+function drop(){const n=!J||!!J.err;return'<button type="button" class="scn-drop" id="imp-drop" data-a="browse">'+(BUSY?_empHtml("Reading "+E(BUSY),"",{sm:1,ico:"upload"}):n?_empHtml("Drop a spreadsheet","or paste, or <u>browse</u>",{sm:1,ico:"upload"}):ic("app:sheet-import")+"<span>Another file: drop, paste or <u>browse</u></span>")+"</button>"}
 
 /* ---- reading the file ---- */
 const WHY={type:["That file is not a spreadsheet","Choose an .xlsx or .csv file. Nothing was added."],lock:["This file can’t be opened","“%” is an older .xls file, or it has a password. Open it in Excel, save it as an Excel Workbook (.xlsx) without a password, then choose it again. Nothing was added."],
@@ -83,7 +83,7 @@ G.length&&!O.fd&&(h+=msg("w","Folders is off, so the groups are not used","The s
 !R.head&&(h+=msg("w","No row of column names","Each column was read from its values, and the IDs in the usual order: NA, EU, Asia, TW. Check them below."));
 h+=cols(R);
 const ex=R.extra,SK={"group title":["group title row","group title rows"],"column names again":["repeated row of column names","repeated rows of column names"],"no stage name":["row with no stage name","rows with no stage name"],"IDs but no stage name":["row with IDs but no stage name","rows with IDs but no stage name"],"a number where the name goes":["row with a number for a name","rows with a number for a name"]},sk={};R.skip.forEach((e=>SK[e.why]&&(sk[e.why]=(sk[e.why]||0)+1)));const sks=Object.entries(sk).map((([k,v])=>v+" "+SK[k][1===v?0:1])).join(", ");
-(ex.length||sks)&&(h+='<div class="scard">'+hd("Left out","Pick one to use it")+ex.map((e=>col(Object.assign({},R.cols[e.c-1],{k:"",how:"",why:e.why}),R.stages[0]))).join("")+(sks?ln(ic("app:order-lock"),"Rows skipped",sks):"")+"</div>");
+(ex.length||sks)&&(h+='<div class="scard">'+hd("Left out","Pick one to use it")+ex.map((e=>col(Object.assign({},R.cols[e.c-1],{k:"",how:"",why:e.why}),R.stages[0]))).join("")+(sks?ln(ic("app:action-none"),"Rows skipped",sks):"")+"</div>");
 fd&&(h+='<div class="scard">'+hd("Groups","Each becomes a folder")+G.map((g=>{const n=N.filter((s=>s.g===g)).length,old=_FD.some((f=>f.n===g));return ln('<svg viewBox="0 0 24 24" fill=none style="color:'+FDC+'">'+_FD_IC+"</svg>",E(g),n?pl(n,"new stage"):"Already in the table",'<span class="xf-mu">'+(n?old?"Into the folder of that name":"New folder":"")+"</span>")})).join("")+"</div>");
 return h}
 function cols(R){return'<div class="scard">'+hd("Columns",R.head?"Found in row "+R.head:"Read from their values",'<button type="button" class="sc-rst" aria-label="Match again from the column names" data-tip="Match again from the column names" data-a="rematch">'+ic("app:ui-reset")+"</button>")+R.cols.filter((e=>e.k)).map((e=>col(e))).join("")+'<div class="xf-h">Your choices are remembered for this layout, in this browser only.</div></div>'}

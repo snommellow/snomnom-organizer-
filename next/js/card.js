@@ -27,7 +27,7 @@ function _spdStats(a){const o=a.ol;if(!o)return"";const it=[];
  o.lg>1&&it.push({ic:"ext:languages",c:o.lg>=6?"#2dd4bf":o.lg>=3?"#5eead4":"#94a3b8",t:"Available in "+o.lg+" languages",h:_spdN(o.lg,"k")});
  o.cm>0&&it.push({ic:"ext:chat",c:o.cm>=50?"#c084fc":o.cm>=10?"#a78bfa":"#94a3b8",t:o.cm+" comment"+(1===o.cm?"":"s")+" on the stage's page. Click to read them",h:_spdN(o.cm,"k"),act:"cm"});
  if(o.site){let d="";try{d=new Date(o.at).toLocaleDateString(void 0,{month:"short",day:"numeric",year:"numeric"})}catch(e){}
-  it.push({ic:"ext:globe",c:"#38bdf8",t:"Info from miliastra.world"+(d?", checked "+d:""),h:'<a class="spd-a" href="'+_escH(o.site)+'" target="_blank" rel="noopener noreferrer">Site</a>'})}
+  it.push({ic:"ext:wifi",c:"#38bdf8",t:"Info from miliastra.world"+(d?", checked "+d:""),h:'<a class="spd-a" href="'+_escH(o.site)+'" target="_blank" rel="noopener noreferrer">Site</a>'})}
  return it.map(x=>'<span class="spk-s'+(x.act?" spk-act":"")+'" style="--ic:'+x.c+'"'+(x.act?' data-act="'+x.act+'" role="button" tabindex="0"':"")+' data-tip="'+_escH(x.t)+'"><span class="spk-ic" aria-hidden="true">'+_svg(x.ic)+"</span>"+x.h+"</span>").join("")}
 function _spdBelow(tr){const out=[],lim=innerHeight+240;for(let r=tr.nextElementSibling;r;r=r.nextElementSibling){if(!r.getClientRects().length)continue;if(r.getBoundingClientRect().top>lim)break;out.push(r)}return out}
 function _spdSnap(){const m=new Map;document.querySelectorAll("#mtb > tr[data-si]").forEach(r=>{r.getClientRects().length&&m.set(r.dataset.si,r.getBoundingClientRect().top)});return m}
@@ -187,7 +187,7 @@ function _spdMake(si,n,host){const a=stages[si];
  /* tools: copy, delete and the rest, plus the cover */
  n.querySelectorAll("td.th-tl .tl-b").forEach(b=>q(".spk-tl").appendChild(b));
  {const rc=n.querySelector(".rnchip");if(rc&&host){q(".spk-rn").classList.add("pres-drag");q(".spk-rn").appendChild(rc);ttOn(rc,()=>"Drag to move")}else {const rc=n.querySelector(".rnchip");if(rc){/* where the number rests, without the press or hover motion it may be in */tr._rnAt=_spRnAt||[_restRect(rc),n.getBoundingClientRect()];_spRnAt=null;q(".spk-rn").appendChild(rc);rc.setAttribute("role","button");rc.setAttribute("tabindex","0");rc.setAttribute("aria-label","Close");rc.addEventListener("click",ev=>{ev.stopPropagation();_spClose()});rc.addEventListener("keydown",ev=>{("Enter"===ev.key||" "===ev.key)&&(ev.preventDefault(),_spClose())});ttOn(rc,()=>"Close")}}}
- q(".spk-tl").insertAdjacentHTML("beforeend",'<button type="button" class="hclose spk-cvb" aria-label="'+(a.cv?"Change cover":"Add cover")+'">'+_svg("app:scan-screenshots")+'</button><button type="button" class="hclose spk-more" aria-label="Stage tools" aria-expanded="false">⋯</button>');
+ q(".spk-tl").insertAdjacentHTML("beforeend",'<button type="button" class="hclose spk-cvb" aria-label="'+(a.cv?"Change cover":"Add cover")+'">'+_spSv(_SP_IC.photo)+'</button><button type="button" class="hclose spk-more" aria-label="Stage tools" aria-expanded="false">⋯</button>');
  {const mo=q(".spk-more"),tl=q(".spk-tl");let tm=0;const set=o=>{clearTimeout(tm);tl.classList.toggle("open",o);mo.setAttribute("aria-expanded",o)};
  /* hover opens the tools; leaving closes them only after a short pause, so moving across the gap or a menu does not snap them shut */
  mo.addEventListener("click",ev=>{ev.stopPropagation();set(!tl.classList.contains("open"))});
