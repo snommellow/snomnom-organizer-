@@ -3,7 +3,7 @@
 /* SHARED: the colour a score has in the table, and a stage's average */
 function _scInk(v){const g=cfg.gr.find((g=>v<=g.maxScore&&v>=g.min))||cfg.gr[cfg.gr.length-1],m=g&&GR_DEF.find((e=>e.label===g.label));return _gradeLt()?g.color:m&&m.dkColor||g.color}
 /* the same colour for a filled area: on a light theme the text colours are too dark for that */
-function _scFill(v){const i=_scInk(v);if(!_gradeLt())return i;const g=cfg.gr.find((g=>v<=g.maxScore&&v>=g.min))||cfg.gr[cfg.gr.length-1],m=g&&["#34b98a","#eaa23c","#e0804f","#dc5f5f"][cfg.gr.indexOf(g)];return m||i}
+function _scFill(v){const i=_scInk(v);if(!_gradeLt())return i;const g=cfg.gr.find((g=>v<=g.maxScore&&v>=g.min))||cfg.gr[cfg.gr.length-1],m=g&&["#34b98a","#eaa23c","#e0804f","#dc5f5f","#c9588f","#8f6ad0"][cfg.gr.indexOf(g)];return m||i}
 function _scAvg(s,cats){const v=(cats||categories).map((c=>s[_catSf(c.id)])).filter((e=>null!=e&&""!==e&&!isNaN(+e))).map(Number);return v.length?v.reduce(((a,b)=>a+b),0)/v.length:null}
 /* SHARED: a thin strip, one cell for each thing. cells = colours, "" for an empty one. Long lists are joined so it never gets too fine */
 function _strip(cells,o){o=o||{};const M=o.max||60,n=cells.length;if(!n)return"";if(n>M){const L=[];for(let i=0;i<M;i++){const a=cells.slice(Math.floor(i*n/M),Math.floor((i+1)*n/M));L.push(o.pick?o.pick(a):a.find(Boolean)||"")}cells=L}
