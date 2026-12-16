@@ -116,7 +116,7 @@ function _scanRing(){const g=document.querySelector("#scn-status .scn-ring:not(.
 
 /* SHARED (scan, recall): while a side panel lists stages the page makes room beside it, and the table marks the stages it lists */
 function _sideOn(i){const e=document.getElementById(i);return!!e&&e.classList.contains("show")&&!e._outAnim}
-function _sideDock(){document.documentElement.classList.toggle("scan-dock",_sideOn("scanpop")&&_SCAN.items.length>0||_sideOn("rcpop")&&!!document.querySelector("#rcpop .rc-go"));setTimeout(_scanMarkRows)}
+function _sideDock(){document.documentElement.classList.toggle("scan-dock",_sideOn("scanpop")&&_SCAN.items.length>0||_sideOn("rcpop")&&!!document.querySelector("#rcpop .rc-go")||_sideOn("imppop")&&!document.querySelector("#imppop.scn-empty"));setTimeout(_scanMarkRows)}
 /* a card near the corner */
 function _scanShape(){const e=document.getElementById("scanpop");if(!e)return;const n=!_SCAN.items.length,d=document.getElementById("scn-drop"),t=document.getElementById("scn-fids");
 if(d._n!==n){d._n=n;d.innerHTML=n?_empHtml("Drop screenshots","or paste, or <u>browse</u>",{sm:1,ico:"upload"}):'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">'+_SCN_UP+"</svg><span>Add more: drop, paste or <u>browse</u></span>";t.placeholder=n?"":"More IDs or links"}
@@ -137,7 +137,7 @@ function _scanGlow(){const e=document.getElementById("scanpop");if(_SCAN.busy||!
 /* one panel, two tools: Scan reads screenshots, Fetch looks stages up by ID */
 function _fetchMode(){const e=document.getElementById("scanpop");return!!e&&e.classList.contains("scn-fetch")}
 function _scanMode(on){const e=_scanEl(),h=e.querySelector(".scn-hd svg"),k=on?"ext:cloud":"app:scan-screenshots";e.classList.toggle("scn-fetch",!!on);document.getElementById("scn-ttl").textContent=on?"Fetch":"Scan";_PANELS.scan.btn=on?"si-fetch-btn":"si-scan";h.getAttribute("data-ic")!==k&&(h.setAttribute("data-ic",k),h.innerHTML="",_icoHydrate(e));e.classList.contains("show")&&(_hcSet(e,_PANELS.scan),_scanPaint())}
-function openScan(fetch){const e=_scanEl(),on=_sideOn("scanpop");closeRecall();if(on&&!fetch)return;_scanMode(fetch);on||(_scanLangsPaint(),_panelShow("scan"),_scanPaint(),_sfScan());btnFlash(_PANELS.scan.btn,"i");
+function openScan(fetch){const e=_scanEl(),on=_sideOn("scanpop");closeRecall();window._imp&&_imp.close();if(on&&!fetch)return;_scanMode(fetch);on||(_scanLangsPaint(),_panelShow("scan"),_scanPaint(),_sfScan());btnFlash(_PANELS.scan.btn,"i");
 /* keys and paste go to the panel, not the page behind it */
 const f=document.getElementById(fetch?"scn-fids":"scn-drop");f&&f.focus({preventScroll:!0});
 fetch||_SCAN.ws[0]||_scanWorker(0).then(_scanFoot,_scanFoot)}

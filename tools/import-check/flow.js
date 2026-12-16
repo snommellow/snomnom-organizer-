@@ -11,9 +11,9 @@ const b64=f=>fs.readFileSync(f).toString('base64');
 /* a file dropped on the paste box, the way a person drags it there */
 const drop=(p,file,name,type)=>p.evaluate(([d,name,type])=>{const u=Uint8Array.from(atob(d),c=>c.charCodeAt(0)),f=new File([u],name,{type:type||''}),t=new DataTransfer;t.items.add(f);
  const el=document.getElementById('si');el.dispatchEvent(new DragEvent('dragover',{dataTransfer:t,bubbles:!0,cancelable:!0}));el.dispatchEvent(new DragEvent('drop',{dataTransfer:t,bubbles:!0,cancelable:!0}))},[file?b64(file):Buffer.from(name).toString('base64'),name,type]);
-const shown=p=>p.waitForFunction(()=>{const e=document.getElementById('imppop');return e&&e.style.display!=='none'&&_layers.includes('imp')},null,{timeout:8000}).then(()=>p.waitForTimeout(300));
+const shown=p=>p.waitForFunction(()=>{const e=document.getElementById('imppop');return e&&e.classList.contains('show')&&!e.classList.contains('run')&&!!e.querySelector('#impbody .scard')&&_layers.includes('imp')},null,{timeout:8000}).then(()=>p.waitForTimeout(300));
 const body=p=>p.evaluate(()=>document.getElementById('impbody').innerText.replace(/\s+/g,' '));
-const addBtn=p=>p.evaluate(()=>{const b=document.querySelector('#impft [data-a=add]');return{dis:b.disabled,t:b.textContent.trim()}});
+const addBtn=p=>p.evaluate(()=>{const b=document.querySelector('#impft [data-a=add]');return{dis:!b||b.disabled,t:b?b.textContent.trim():''}});
 /* on a phone the messages sit over a panel's footer for a few seconds; close them first, as a person would with their × */
 const click=async(p,sel)=>{PHONE&&await p.evaluate(()=>document.querySelectorAll('#tstack .tcard-x').forEach(x=>x.click()));PHONE&&await p.waitForTimeout(400);await p.click(sel);await p.waitForTimeout(350)};
 const state=p=>p.evaluate(()=>({n:stages.length,fd:_FD.map(f=>f.n),per:_FD.map(f=>stages.filter(s=>s.fd===f.id).length),name:sessionName,first:stages[0]&&{n:stages[0].name,as:stages[0].as},
@@ -41,7 +41,7 @@ const W4=REAL&&fs.existsSync(REAL)?REAL:path.join(FX,'01 this week.xlsx');
 /* 3. the same file again: everything is already there */
  await drop(p,W4,'UGC Tasks (Week 4)_v1.xlsx');await shown(p);t=await body(p);const a=await addBtn(p);
  ok(/All of them are already in the table/.test(t)&&a.dis,'a second import finds only repeats and adds nothing',[t.slice(0,160),a]);
- ok(!/The session will be named/.test(t),'a named session keeps its name');await click(p,'#impft [data-a=close]');
+ ok(!/The session will be named/.test(t),'a named session keeps its name');await click(p,'#imppop [data-a=close]');
 /* 4. undo takes the import away in one step */
  await p.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await p.waitForTimeout(500);
  S=await state(p);ok(S.n===0,'one undo removes the whole import',S.n);
@@ -49,7 +49,15 @@ const W4=REAL&&fs.existsSync(REAL)?REAL:path.join(FX,'01 this week.xlsx');
 
 /* 5. Folders on: a folder per group, in file order; undo and redo take the folders too */
 {const {b,p,errs}=await page();await p.evaluate(()=>{O.fd||togO('fd')});
- await p.setInputFiles('#si-xl',W4);await shown(p);let t=await body(p);ok(/Groups/.test(t)&&/A 12 new stages New folder/.test(t)&&/D 12 new stages/.test(t),'chosen with the button; groups listed as new folders',t.slice(-260));
+ await p.click('#si-box-xl');await p.waitForTimeout(700);
+ ok(await p.evaluate(()=>{const e=document.getElementById('imppop');return _sideOn('imppop')&&e.classList.contains('scn-empty')&&/Drop a spreadsheet/.test(e.innerText)&&document.getElementById('impft').hidden}),'the button opens the Sheet card with its drop area, like Scan');
+ await click(p,'#imppop [data-a=close]');ok(await p.evaluate(()=>!_sideOn('imppop')),'and × closes it');
+ await p.evaluate(()=>openScan());await p.waitForTimeout(400);await p.evaluate(()=>_impOpen());await p.waitForTimeout(500);ok(await p.evaluate(()=>_sideOn('imppop')&&!_sideOn('scanpop')),'opening Sheet closes an empty Scan');
+ await p.evaluate(()=>openRecall());await p.waitForTimeout(500);ok(await p.evaluate(()=>_sideOn('rcpop')&&!_sideOn('imppop')),'opening Recall closes Sheet');
+ await p.evaluate(()=>document.getElementById('si-sheet').click());await p.waitForTimeout(500);ok(await p.evaluate(()=>_sideOn('imppop')&&!_sideOn('rcpop')),'the Sheet button in the row does the same');
+ const onCard=(kind)=>p.evaluate(([d,kind])=>{const u=Uint8Array.from(atob(d),c=>c.charCodeAt(0)),t=new DataTransfer;t.items.add(new File([u],'02 renamed.xlsx'));const e=document.getElementById('imp-drop');e.dispatchEvent(kind==='paste'?new ClipboardEvent('paste',{clipboardData:t,bubbles:!0,cancelable:!0}):new DragEvent('drop',{dataTransfer:t,bubbles:!0,cancelable:!0}))},[b64(path.join(FX,'02 renamed.xlsx')),kind]);
+ for(const k of['drop','paste']){await onCard(k);await shown(p);ok(/5 stages/.test(await body(p)),'a file '+(k==='drop'?'dropped on':'pasted into')+' the card is read');await click(p,'#imppop [data-a=close]');await p.evaluate(()=>_impOpen());await p.waitForTimeout(500);ok(await p.evaluate(()=>document.getElementById('imppop').classList.contains('scn-empty')),'and the card opens empty again after ×')}
+ const ch=p.waitForEvent('filechooser');await p.click('#imp-drop');await (await ch).setFiles(W4);await shown(p);let t=await body(p);ok(/Groups/.test(t)&&/A 12 new stages New folder/.test(t)&&/D 12 new stages/.test(t),'chosen with the button; groups listed as new folders',t.slice(-260));
  await click(p,'#impft [data-a=add]');let S=await state(p);
  ok(S.n===49&&JSON.stringify(S.fd)==='["A","B","C","D"]'&&JSON.stringify(S.per)==='[12,13,12,12]','4 folders A to D with 12, 13, 12, 12 stages',S);
  ok(S.log==='49 stages added in 4 folders. Saved as the bookmark UGC Tasks (Week 4)_v1.','message: 49 stages added in 4 folders, and the bookmark',S.log);
@@ -69,20 +77,20 @@ const W4=REAL&&fs.existsSync(REAL)?REAL:path.join(FX,'01 this week.xlsx');
  await click(p,'#impft [data-a=add]');let S=await state(p);ok(S.n===5&&S.first.as.tw==='','the left-out column is not used',S.first);
  let K=await bk(p);ok(K.active==='02 renamed','a .xlsx named 02 renamed makes the bookmark 02 renamed',K);
  await drop(p,W4,'UGC Tasks (Week 4)_v1.xlsx');await shown(p);t=await body(p);ok(/The bookmark you are working in keeps it/.test(t),'adding to a table already in a bookmark: it says that bookmark keeps it',t.slice(0,240));
- await click(p,'#impft [data-a=close]');K=await bk(p);ok(K.labels.length===1,'and no new bookmark is made',K);
+ await click(p,'#imppop [data-a=close]');K=await bk(p);ok(K.labels.length===1,'and no new bookmark is made',K);
  await drop(p,path.join(FX,'02 renamed.xlsx'),'another name.xlsx');await shown(p);const r=await p.evaluate(()=>{const R=document.getElementById('impbody').innerText;return /remembered/.test(R)||/Left out/.test(R)});ok(r,'the same layout under another file name opens with the fix');
- await click(p,'#impbody [data-a=rematch]');t=await body(p);ok(!/Left out/.test(t),'Match again forgets it');await click(p,'#impft [data-a=close]');
+ await click(p,'#impbody [data-a=rematch]');t=await body(p);ok(!/Left out/.test(t),'Match again forgets it');await click(p,'#imppop [data-a=close]');
 /* 8. wrong and odd files */
  await drop(p,null,'not a sheet.xlsx');await p.waitForTimeout(1200);let L=await p.evaluate(()=>infLog[0].msg);ok(/not a spreadsheet/.test(L)&&await p.evaluate(()=>!_layers.includes('imp')),'a .xlsx that is not one: a clear message, nothing added',L);
- await drop(p,null,'old.xls');await shown(p);t=await body(p);ok(/older \.xls/.test(t)&&(await addBtn(p)).dis,'an old .xls: explained, nothing to add');await click(p,'#impft [data-a=close]');
- await p.evaluate(()=>{const f=new File([new Uint8Array(21*1048576)],'huge.xlsx'),t=new DataTransfer;t.items.add(f);document.getElementById('si').dispatchEvent(new DragEvent('drop',{dataTransfer:t,bubbles:!0,cancelable:!0}))});await shown(p);t=await body(p);ok(/too large/.test(t)&&/21 MB/.test(t),'too large: explained, nothing to add',t);await click(p,'#impft [data-a=close]');
- fs.writeFileSync('/tmp/fx/notes.csv','Some notes\nNothing here\n');await drop(p,'/tmp/fx/notes.csv','notes.csv');await shown(p);t=await body(p);ok(/No column names found|No stages on this sheet/.test(t)&&(await addBtn(p)).dis,'no header and no stages: explained, nothing to add',t);await click(p,'#impft [data-a=close]');
+ await drop(p,null,'old.xls');await shown(p);t=await body(p);ok(/older \.xls/.test(t)&&(await addBtn(p)).dis,'an old .xls: explained, nothing to add');await click(p,'#imppop [data-a=close]');
+ await p.evaluate(()=>{const f=new File([new Uint8Array(21*1048576)],'huge.xlsx'),t=new DataTransfer;t.items.add(f);document.getElementById('si').dispatchEvent(new DragEvent('drop',{dataTransfer:t,bubbles:!0,cancelable:!0}))});await shown(p);t=await body(p);ok(/too large/.test(t)&&/21 MB/.test(t),'too large: explained, nothing to add',t);await click(p,'#imppop [data-a=close]');
+ fs.writeFileSync('/tmp/fx/notes.csv','Some notes\nNothing here\n');await drop(p,'/tmp/fx/notes.csv','notes.csv');await shown(p);t=await body(p);ok(/No column names found|No stages on this sheet/.test(t)&&(await addBtn(p)).dis,'no header and no stages: explained, nothing to add',t);await click(p,'#imppop [data-a=close]');
  S=await state(p);ok(S.n===5,'none of the wrong files added anything',S.n);
  await drop(p,null,'list.txt');await p.waitForTimeout(600);ok(await p.evaluate(()=>document.getElementById('si').value==='list.txt'),'other files still go into the paste box as text');await p.evaluate(()=>document.getElementById('si').value='');
 /* 9. sheets: the stage sheet is picked; another can be chosen; one group per sheet */
  await drop(p,path.join(FX,'09 two sheets.xlsx'),'09 two sheets.xlsx');await shown(p);t=await body(p);ok(/Sheet Tasks/.test(t)&&/4 stages/.test(t),'two sheets: the one with stages is picked',t.slice(0,120));
  await click(p,'#impbody [data-a=sheet]');await click(p,'#imp-sheet .sdrop-item[data-v="0"]');t=await body(p);ok(/No stages on this sheet/.test(t)&&/Use Tasks/.test(t),'the instructions sheet: empty, with a way back',t.slice(0,240));
- await click(p,'#impbody [data-a="use:1"]');t=await body(p);ok(/4 stages/.test(t),'Use Tasks goes back');await click(p,'#impft [data-a=close]');
+ await click(p,'#impbody [data-a="use:1"]');t=await body(p);ok(/4 stages/.test(t),'Use Tasks goes back');await click(p,'#imppop [data-a=close]');
  await p.evaluate(()=>{_clearAllNow();O.fd||togO('fd')});await drop(p,path.join(FX,'10 sheet per group.xlsx'),'10 sheet per group.xlsx');await shown(p);await click(p,'#impbody [data-a=sheet]');await click(p,'#imp-sheet .sdrop-item[data-v="all"]');t=await body(p);
  ok(/6 stages in 2 groups/.test(t),'All sheets: one group per sheet',t.slice(0,160));await click(p,'#impft [data-a=add]');S=await state(p);ok(S.fd.includes('Group A')&&S.fd.includes('Group B')&&S.n===6,'sheet names become folders',S);
  ok(errs.length===0,'no console errors (files and sheets)',errs);await b.close()}

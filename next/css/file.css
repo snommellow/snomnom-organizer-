@@ -111,4 +111,7 @@
 :is(#filebody,#impbody) input.xf-at.bad{border-color:var(--lg-e)!important}
 .xf-gr td button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
 
-#si-box-xl{--bc:#2dd4bf}
+/* the Sheet card (js/import.js): the same width as Scan and Recall, so the thin lines take their narrow shape at every size */
+#imppop .xf-n{flex-wrap:wrap}#imppop .xf-n>div{flex:1 1 60%}#imppop .xf-n .xf-a{width:100%;padding-left:40px;box-sizing:border-box;flex-wrap:wrap}
+#imppop .xf-mt{grid-template-columns:24px minmax(0,1fr) 12px 136px}#imppop .xf-fd{grid-template-columns:18px 92px minmax(0,1fr) auto}
+#impbody:has(>:only-child){padding-bottom:0}#impbody:has(>:only-child) .scn-drop{margin-bottom:0}

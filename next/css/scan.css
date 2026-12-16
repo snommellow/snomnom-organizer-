@@ -1,15 +1,15 @@
-/* Scan and Fetch panel (js/scan.js). Panel frame, header, group cards and toggles are shared with Recall and live in base.css.
+/* Scan and Fetch panel (js/scan.js); the drop area is shared with the Sheet card (#imppop, js/import.js). Panel frame, header, group cards and toggles are shared with Recall and live in base.css.
    --hc is the tool's colour (set by _hcSet), --c the group's colour, --scp how far a stage is (0 to 1). */
 #scanpop{--rng:color-mix(in srgb,var(--hc) 18%,transparent)}
-#scanpop [hidden]{display:none!important}
-#scanpop :is(.scn-drop,.scn-fetchbox,.scn-opt,.rc-sub){flex:none;margin:0 0 12px}
+:is(#scanpop,#imppop) [hidden]{display:none!important}
+:is(#scanpop,#imppop) :is(.scn-drop,.scn-fetchbox,.scn-opt,.rc-sub){flex:none;margin:0 0 12px}
 #scanpop .scn-status{display:inline-flex;align-items:center;gap:6px;margin:0 auto 0 10px;font-size:11px;font-weight:500;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
 #scanpop .scn-ring{flex:none;width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--hc) calc(var(--scp,0) * 360deg),var(--rng) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transition:--scp .35s ease}
 #scanpop .scn-ring.bad{background:var(--color-text-danger)}
 #scanpop .scn-done{display:inline-flex;width:14px;height:14px;border-radius:50%;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px solid var(--color-text-success);color:var(--color-text-success);animation:scn-ok .35s var(--e-soft)}
 #scanpop .scn-done svg{width:9px;height:9px}
 /* the header icon moves while the tool works */
-#scanpop.run .scn-hd>span>svg{animation:scn-beat 1s ease-in-out infinite}
+:is(#scanpop,#imppop).run .scn-hd>span>svg{animation:scn-beat 1s ease-in-out infinite}
 #scanpop.run.scn-fetch .scn-hd>span>svg{animation:scn-bob 1.1s ease-in-out infinite}
 @keyframes scn-beat{50%{transform:scale(.82)}}
 @keyframes scn-bob{50%{transform:translateY(-3px)}}
@@ -17,17 +17,17 @@
 
 /* drop area: one line once there are stages; opens up and glows when something is dragged over the panel */
 #scanpop:not(.scn-fetch) .scn-fetchbox,#scanpop.scn-fetch :is(.scn-drop,.scn-opt){display:none}
-#scanpop .scn-drop{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:32px;flex:none;margin:0 0 12px;font-size:11px;color:var(--color-text-secondary);border:1px dashed color-mix(in srgb,var(--hc) 50%,transparent);border-radius:12px;background:color-mix(in srgb,var(--hc) 5%,var(--color-background-primary));transition:background .2s,border-color .2s,box-shadow .25s,height .25s var(--e-out)}
+:is(#scanpop,#imppop) .scn-drop{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:32px;flex:none;margin:0 0 12px;font-size:11px;color:var(--color-text-secondary);border:1px dashed color-mix(in srgb,var(--hc) 50%,transparent);border-radius:12px;background:color-mix(in srgb,var(--hc) 5%,var(--color-background-primary));transition:background .2s,border-color .2s,box-shadow .25s,height .25s var(--e-out)}
 #scanpop.scn-fetch .scn-drop{display:none}
-#scanpop.scn-empty .scn-drop{height:96px}
-#scanpop .scn-drop>svg{width:13px;height:13px;color:var(--hc);transition:transform .25s var(--e-soft)}
-#scanpop :is(.scn-drop,.scn-fetchbox) .emp-i{color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,transparent);transition:background .2s,color .2s}
-#scanpop .scn-drop u{color:var(--color-text-info);text-underline-offset:2px}
-#scanpop .scn-drop:hover{background:color-mix(in srgb,var(--hc) 9%,var(--color-background-primary))}
-#scanpop .scn-drop:hover>svg{transform:translateY(-2px)}
-#scanpop.drag .scn-drop{height:64px;border-style:solid;border-color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,var(--color-background-primary));box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 40%,transparent),0 0 22px -6px var(--hc)}
-#scanpop.drag.scn-empty .scn-drop{height:96px}
-#scanpop.drag .scn-drop .emp-i{background:var(--hc);color:var(--color-background-primary)}
+:is(#scanpop,#imppop).scn-empty .scn-drop{height:96px}
+:is(#scanpop,#imppop) .scn-drop>svg{width:13px;height:13px;color:var(--hc);transition:transform .25s var(--e-soft)}
+:is(#scanpop,#imppop) :is(.scn-drop,.scn-fetchbox) .emp-i{color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,transparent);transition:background .2s,color .2s}
+:is(#scanpop,#imppop) .scn-drop u{color:var(--color-text-info);text-underline-offset:2px}
+:is(#scanpop,#imppop) .scn-drop:hover{background:color-mix(in srgb,var(--hc) 9%,var(--color-background-primary))}
+:is(#scanpop,#imppop) .scn-drop:hover>svg{transform:translateY(-2px)}
+:is(#scanpop,#imppop).drag .scn-drop{height:64px;border-style:solid;border-color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,var(--color-background-primary));box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 40%,transparent),0 0 22px -6px var(--hc)}
+:is(#scanpop,#imppop).drag.scn-empty .scn-drop{height:96px}
+:is(#scanpop,#imppop).drag .scn-drop .emp-i{background:var(--hc);color:var(--color-background-primary)}
 
 /* Fetch: IDs, region and All stages */
 #scanpop .scn-fetchbox{padding:10px 12px}
