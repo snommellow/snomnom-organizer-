@@ -16,7 +16,7 @@ const _shE=e=>String(null==e?"":e).replace(/[&<>"]/g,(c=>({"&":"&amp;","<":"&lt;
 const _shIc=(n,c,z)=>'<svg width="'+(z||14)+'" height="'+(z||14)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" data-ic="'+n+'"></svg>';
 const _shCV=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 /* family colours, the same ones the app uses for each part: Score and Rank columns (.tbn.msc / .tbn.mrk), Goals, Timer and Calculation buttons (--bc) */
-const _SH_FAM={score:"#a78bfa",rank:"#818cf8",goals:"#a3e635",timer:"#fbbf24",calc:"#fb923c"};
+const _SH_FAM={get score(){return _famC("sc")},get rank(){return _famC("rk")},get goals(){return _famC("gol")},get timer(){return _famC("tmr")},get calc(){return _famC("calc")}};
 const _shHand=z=>("function"==typeof _drHandIconSvg?_drHandIconSvg(300):"").replace(/width="[^"]*"/,'width="'+z+'"').replace(/height="[^"]*"/,'height="'+z+'"');
 const _shW=t=>new Promise((r=>setTimeout(r,t)));
 const _shEZ="cubic-bezier(.22,1,.36,1)",_shSP="cubic-bezier(.34,1.4,.64,1)";

@@ -127,8 +127,6 @@ html.rd-on .ftt{display:none!important}
 .rdx-s::after{content:"";position:absolute;top:0;bottom:0;left:-30px;width:26px;opacity:0;pointer-events:none;border-right:1.5px solid var(--color-text-info);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--color-text-info) 38%,transparent))}
 .rdx-s.go::after{animation:rdx-scan .9s var(--e-out)}
 @keyframes rdx-scan{0%{left:-30px;opacity:1}90%{opacity:1}to{left:100%;opacity:0}}
-/* the ID family is slate, which has almost no hue, so it mixes its own colour */
-:root .tca-id.tca-tag:not(#_){color:color-mix(in srgb,var(--tc) 75%,var(--color-text-primary))!important;background:color-mix(in srgb,var(--tc) 16%,transparent)!important;border-color:color-mix(in srgb,var(--tc) 55%,transparent)!important}
 
 /* SHARED: a short table, one thin line per item */
 .mtl{border:.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden;background:var(--color-background-primary)}

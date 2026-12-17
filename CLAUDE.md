@@ -32,6 +32,11 @@ A stage organizer, ranker and session tool that runs entirely in the browser.
   - the Goals panel, where `_golHtml` appends `_shGolHtml()`
   - card.js, which exports `window._spdStats`
 
+### Tags
+
+- Family colours (Rank, Score, Region and so on) are written once, as `--fam-*` at the top of `next/css/main.css`. Scripts read them with `_famC(key)`. A tag is `.tca-tag` with `_tagVars(colour)`; its fill, border and text follow the Accent style.
+- After changing tags, run `node tools/tag-check/check.js` (8 themes) or `node tools/tag-check/check.js all`.
+
 ## Build and publish
 
 After any change in `next/`:

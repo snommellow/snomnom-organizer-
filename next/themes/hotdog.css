@@ -23,7 +23,8 @@ order: 230
   --color-border-primary: #5a0000;
   --color-border-secondary: #3a0000;
   --color-border-tertiary: #220000;
-  --color-border-info: #cc2200
+  --color-border-info: #cc2200;
+  --seg-ink: 25%
 }
 
 /* theme personality: corners, edges and texture, when that setting is on */

@@ -175,7 +175,7 @@
 
 
 /* light themes: the layer follows the theme. Text that sits on a stage cover keeps its dark scrim. */
-:root.lt #shov{background:var(--color-background-primary);color:var(--color-text-primary);--sh-acc:var(--color-text-info);--sh-gold:#a16207}
+:root.lt #shov{background:var(--color-background-primary);color:var(--color-text-primary);--sh-acc:var(--color-text-info);--sh-gold:#8a5206}
 :root.lt .sh-cbh b{color:color-mix(in srgb,var(--c) 45%,var(--color-text-primary))}
 :root.lt .sh-et{filter:grayscale(1) opacity(.35)}:root.lt .sh-et.on{filter:none}:root.lt .sh-et.on.side{filter:saturate(.5) opacity(.45)}
 :root.lt #shov.end.res{background:var(--color-background-primary)}
