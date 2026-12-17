@@ -105,14 +105,14 @@ html.dbg-cvinfo .spk-tr[data-cvf] .spk-rn::after{position:absolute;left:calc(100
 /* odometer reels: one digit tall, the column of digits slides behind it */.spd-n{--odo-h:1.2em}.odo-c{display:inline-block;height:var(--odo-h);overflow:hidden;vertical-align:bottom;line-height:var(--odo-h)}.odo-r{display:block;line-height:var(--odo-h);text-align:center}.odo-s{display:inline-block;line-height:var(--odo-h);vertical-align:bottom}
 /* SHARED (recall, scan): a group card is tinted in its colour (--c) and each row in it has a stripe */:is(#rcpop,#scanpop,#imppop) .rc-card{position:relative;background:color-mix(in srgb,var(--c) 5%,var(--color-background-primary));border-color:color-mix(in srgb,var(--c) 26%,var(--color-border-tertiary));transition:background .3s,border-color .3s}
 :is(#rcpop .rc-r,#scanpop .scn-it)::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--c) 70%,transparent);transition:opacity .2s}
-:is(#rcpop .rc-r:has(.stog:not(.on)),#scanpop .scn-it.off)::before{opacity:.25}
+:is(#rcpop .rc-r.rc-no,#scanpop .scn-it.off)::before{opacity:.25}
 #rcpop .rc-card{--c:var(--hc)}
 #rcpop .rc-r{position:relative}
 /* Recall: a ring and a badge on each picture, quiet when the stage is switched off */#rcpop .rc-r .rc-cv{position:relative;outline:1.5px solid var(--c);outline-offset:1.5px;box-shadow:0 4px 12px -3px color-mix(in srgb,var(--c) 60%,transparent);transition:outline-color .2s,filter .2s,box-shadow .2s}
 #rcpop .rc-cv i{position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--color-background-primary);box-shadow:0 0 0 1.5px var(--color-background-primary);transition:scale .25s var(--e-soft),opacity .2s}
 #rcpop .rc-cv i svg{width:9px;height:9px;stroke-width:2.6}
-#rcpop .rc-r:has(.stog:not(.on)) .rc-cv{outline-color:color-mix(in srgb,var(--c) 25%,transparent);filter:grayscale(.8) opacity(.6);box-shadow:none}
-#rcpop .rc-r:has(.stog:not(.on)) .rc-cv i{scale:.3;opacity:0}
+#rcpop .rc-r.rc-no .rc-cv{outline-color:color-mix(in srgb,var(--c) 25%,transparent);filter:grayscale(.8) opacity(.6);box-shadow:none}
+#rcpop .rc-r.rc-no .rc-cv i{scale:.3;opacity:0}
 /* when Recall opens, its rows come in one after the other */#rcpop.rc-in .rc-r{animation:hd-in .28s var(--e-out) backwards;animation-delay:calc(var(--i,0) * .045s)}
 #rcpop.rc-in .rc-cv i{animation:scn-ok .35s var(--e-soft) backwards;animation-delay:calc(.15s + var(--i,0) * .045s)}
 html.no-anim #rcpop.rc-in :is(.rc-r,.rc-cv i){animation:none}
