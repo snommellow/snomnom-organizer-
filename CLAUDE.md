@@ -52,6 +52,8 @@ After any change in `next/`:
 - No emoji, in the UI or in text.
 - Don't show the same information twice on one screen.
 - Keep anything that contacts other websites gentle: one request at a time, use the cache, no retry loops.
+- In CSS, never put a part match on a class or style (`[class*=..]`, `[style*=..]`) before a space or `>`, and never change a cursor, pointer or other inherited rule on the page root for a moment: either one restyles every row of the table. Name whole classes instead.
+- Table rows are kept between redraws (`_rowReuse` in app.js). A script that changes a row for a moment (a slide, a flash) wraps it in `_rowHush`, and one that writes column widths after drawing uses `_rowQuiet`, or every row is built again on the next redraw.
 - Public text (changelog, notes, UI) doesn't name specific browsers.
 
 ## Commits
