@@ -201,8 +201,8 @@ function wire(){
  const of=e=>{const b=e.target.closest&&e.target.closest('button[id]');return b&&_imHas(b.id)&&!b.disabled?b:null};
  document.addEventListener('pointerover',e=>{const b=of(e);if(!b||'mouse'!==e.pointerType||b.contains(e.relatedTarget)||busy(b))return;on(b)});
  const was=new Map(),t0=performance.now();
- /* a tap has no hover, so the press plays it (a frame later, after the button's own click has redrawn it); buttons that turn on and off are played below, however they were switched */
- document.addEventListener('click',e=>{const b=of(e);b&&!was.has(b)&&'mouse'!==e.pointerType&&requestAnimationFrame(()=>on(b))},true);
+ /* a tap has no hover, so the press plays it (a frame later, after the button's own click has redrawn it); buttons that turn on and off are played below, however they were switched, and a mode already on plays on its press */
+ document.addEventListener('click',e=>{const b=of(e);b&&(!was.has(b)||'opt'!==b.dataset.bar&&b.classList.contains('on'))&&'mouse'!==e.pointerType&&requestAnimationFrame(()=>on(b))},true);
  const see=new MutationObserver(L=>{new Set(L.map(x=>x.target)).forEach(b=>{const v=b.classList.contains('on');if(v===was.get(b))return;was.set(b,v);
   if(performance.now()-t0<1500)return;const m=IM[b.id];if('opt'===b.dataset.bar){play(b,v?m.on:m.off);fill(b,v)}else v&&on(b)})});
  document.querySelectorAll('#mbar .tbn,#obar .tbn').forEach(b=>{if(!_imHas(b.id))return;was.set(b,b.classList.contains('on'));see.observe(b,{attributes:true,attributeFilter:['class']})})}

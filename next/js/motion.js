@@ -12,7 +12,7 @@
    _moList(els, name)    plays "in" on the elements on screen, up to 12 in turn; skipped when the table draws more than 60 rows
    _moValue(bar, a, b)   a bar from a to b (0 to 1, scaleX)      _moRoll(el, up)   digits roll in
    _moSpring(el, x, y, vx, vy)   lets go of a dragged element, keeping the speed of the hand
-   _moMark(row, fam)     the mark tint over a table row, in its family colour (--fam-ck, --fam-sc); more than 6 at once are skipped
+   _moMark(row, fam)     the mark tint over a table row, in its family colour (--fam-ck, --fam-sc), on the next frame; only rows on screen, 6 at most
    Phones: a panel follows the finger down from its header and closes past a third of its height or on a quick flick (_moSheet).
    Motion is off with Disable animations or the system reduce-motion preference (_animOff), always.
    Adaptive, with no setting: while something moves, frames are watched. When many come late the page steps down to light motion
@@ -57,8 +57,11 @@ document.addEventListener("pointerdown",(e=>{const b=e.target.closest&&e.target.
 document.addEventListener("pointerup",(e=>{const b=_moPrs;_moPrs=null;b&&b.isConnected&&"win95"!==document.documentElement.dataset.theme&&_mo(b,"press","in")}),{passive:!0,capture:!0});
 
 /* mark: a layer laid over the row from outside the table (the row itself is never touched, so it is kept on the next redraw), faded by opacity */
-let _moMkN=0;
-function _moMark(tr,fam){if(!tr||!tr.isConnected||_animOff()||_moMkN>5)return _MO_NONE;_moMkN++||requestAnimationFrame((()=>{_moMkN=0}));const r=tr.getBoundingClientRect(),w=tr.closest(".tw-inner"),c=w?w.getBoundingClientRect():r,L=Math.max(r.left,c.left),R=Math.min(r.right,c.right);if(!r.height||R<=L||r.bottom<0||r.top>innerHeight)return _MO_NONE;const m=document.createElement("div");m.className="mo-mark",m.setAttribute("aria-hidden","true"),m.style.cssText="--mk:var(--fam-"+(fam||"ck")+");left:"+(L+scrollX)+"px;top:"+(r.top+scrollY)+"px;width:"+(R-L)+"px;height:"+r.height+"px",document.body.appendChild(m);const a=_mo(m,"mark","in",{fill:"forwards"}),x=()=>m.remove();a.none?x():a.finished.then(x,x);return a}
+/* marks wait for the next frame: every row is measured there in one go (not in the middle of the click that changed it), then the layers go in */
+let _moMkQ=null;
+function _moMark(tr,fam){if(!tr||_animOff())return _MO_NONE;if(!_moMkQ){_moMkQ=new Map;requestAnimationFrame(_moMkRun)}_moMkQ.set(tr,fam||"ck");return _MO_NONE}
+function _moMkRun(){const q=_moMkQ;_moMkQ=null;if(_animOff())return;const L=[];for(const[tr,fam]of q){if(L.length>5)break;if(!tr.isConnected)continue;const r=tr.getBoundingClientRect(),w=tr.closest(".tw-inner"),c=w?w.getBoundingClientRect():r,x0=Math.max(r.left,c.left),x1=Math.min(r.right,c.right);r.height&&x1>x0&&r.bottom>0&&r.top<innerHeight&&L.push([fam,x0+scrollX,r.top+scrollY,x1-x0,r.height])}
+ L.forEach((([fam,x,y,w,h])=>{const m=document.createElement("div");m.className="mo-mark",m.setAttribute("aria-hidden","true"),m.style.cssText="--mk:var(--fam-"+fam+");left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px",document.body.appendChild(m);const a=_mo(m,"mark","in",{fill:"forwards"}),z=()=>m.remove();a.none?z():a.finished.then(z,z)}))}
 /* sheet: on a phone a panel follows the finger 1:1 from its header (not its buttons, fields or tabs). Let go past a third of its height,
    or with a quick flick down, and it carries on down and its own close button closes it (with no second motion); otherwise it glides back. */
 const _MO_SHEET_NO="button,input,select,textarea,a,label,.stabs,.hsrch,.sdrop,[data-nodrag]";
