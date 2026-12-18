@@ -1,0 +1,11 @@
+/* ICON MOTION: goes with js/icon-motion.js, which plays the movement. */
+@property --im-r{syntax:"<length>";inherits:false;initial-value:0px}
+/* an icon may move past its box only while it plays, so it draws the same as before when still */
+svg.im-go{overflow:visible}
+:is(#mainbar,#ssnbar,#mbar,#obar) :is(.btn,.tbn)>svg:not(#tmr-hg)>*,.si-btn>svg>*,.btn[id^=si-]>svg>*{transform-box:view-box}
+/* an Optional button that is off keeps its own colour, dimmed */
+:is(#obar,.tbb) .tbn:not(.on)>:is(svg,i){color:color-mix(in srgb,hsl(var(--h,200) calc(var(--acc-fs,85)*var(--sm,1)*1%) calc(var(--acc-fl,60)*1%)) 70%,var(--color-background-primary))}
+/* the colour spreading out (turning on) or draining back (turning off); only seen while it plays */
+#obar .tbn{isolation:isolate}
+#obar .tbn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--im-x,50%) 50%,transparent var(--im-r),var(--color-background-primary) calc(var(--im-r) + .5px))}
+#obar .tbn:not(.on)::before{background:radial-gradient(circle at var(--im-x,50%) 50%,hsl(var(--h,200) calc(var(--acc-s,70)*var(--sm,1)*1%) calc(var(--acc-l,20)*1%)/var(--acc-fill,1)) var(--im-r),transparent calc(var(--im-r) + .5px))}
