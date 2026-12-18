@@ -1,0 +1,49 @@
+/* SHARED: motion. One named motion for each kind of surface, made from the three lengths (_DUR) and five curves (_EZ) in core.js.
+   _mo(el, name, way, opt) plays one: way is "in" or "out" (or a number for "tab": 1 forward, -1 back). It moves only transform and opacity,
+   with the browser's own animations, and always gives back something with .finished and .cancel(), so callers never wait on motion:
+   do the work first, let the motion follow. When motion is off, .finished is already done.
+     dialog  Settings, Help, Log, File, Bookmarks and confirm boxes      menu   Sort, Filter, tag popups, dropdowns
+     side    Recall, Scan, Fetch, Sheet, Workspace                        layer  the full-screen layer (rise: its content)
+     tab     the page under a tab or switch                               row    a table row coming or going
+     toast   a toast                                                      mark   a tint behind a row whose score or check changed
+     goal    a target bar reaching its goal (land: the number)            press  a button press
+   _moMove(el, dx, dy)   slides an element from where it was (rows that change place)
+   _moList(els, name)    plays "in" on the elements on screen, up to 12 in turn; skipped when the table draws more than 60 rows
+   _moValue(bar, a, b)   a bar from a to b (0 to 1, scaleX)      _moRoll(el, up)   digits roll in
+   _moSpring(el, x, y, vx, vy)   lets go of a dragged element, keeping the speed of the hand
+   Motion is off with Disable animations or the system reduce-motion preference (_animOff), always.
+   Adaptive, with no setting: while something moves, frames are watched. When many come late the page steps down to light motion
+   (no stagger, no spring), then to fades only, and steps back up once frames are steady again or after a quiet spell. _moLevel() says which. */
+const _MO={
+ dialog:{in:["base","out",[{opacity:0,transform:"translateY(6px) scale(.97)"},{opacity:1,transform:"none"}]],out:["fast","in",[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(4px) scale(.98)"}]]},
+ menu:{in:["fast","out",[{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}]],out:["fast","in",[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.97)"}]]},
+ side:{in:["slow","glide",[{transform:"translateX(100%)"},{transform:"none"}]],out:["base","in",[{transform:"none"},{transform:"translateX(100%)"}]]},
+ layer:{in:["slow","soft",[{opacity:0},{opacity:1}]],out:["base","in",[{opacity:1},{opacity:0}]]},
+ rise:{in:["slow","soft",[{transform:"translateY(10px)"},{transform:"none"}]]},
+ tab:{in:["fast","out",d=>[{opacity:0,transform:"translateX("+6*d+"px)"},{opacity:1,transform:"none"}]]},
+ row:{in:["base","out",[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}]],out:["fast","in",[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(-14px)"}]]},
+ toast:{in:["slow","glide",[{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}]],out:["base","in",[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(14px)"}]]},
+ mark:{in:[480,"out",[{opacity:.4},{opacity:0}]]},
+ goal:{in:["slow","out",[{transform:"none"},{transform:"scale(1.05,1.8)"},{transform:"none"}]]},
+ land:{in:["slow","out",[{transform:"scale(1.25)"},{transform:"none"}]]},
+ press:{in:["fast","out",[{transform:"scale(.94)"},{transform:"none"}]]}
+};
+const _MO_NONE={finished:Promise.resolve(),cancel(){},none:1};
+let _moLv=0,_moRun=0,_moRaf=0,_moLast=0,_moF=[],_moQuiet=0;
+function _moLevel(){return _moLv}
+/* fades only: keep the opacity of each step, drop the movement; a motion with no fade in it becomes a short one */
+function _moFade(K){return K.some((k=>"opacity"in k))?K.map((k=>"opacity"in k?{opacity:k.opacity}:{})):null}
+function _moPlay(el,K,dur,ez,o){if(!el||!el.animate||_animOff())return _MO_NONE;o=o||{};if(2===_moLv&&!(K=_moFade(K)))return _MO_NONE;const k=o.key||"m";el._moA=el._moA||{};el._moA[k]&&el._moA[k].cancel();let a;try{a=el.animate(K,{duration:"number"==typeof dur?dur:_DUR[dur],easing:_EZ[ez]||ez,delay:_moLv?0:o.delay||0,fill:o.fill||"none"})}catch(e){return _MO_NONE}el._moA[k]=a,_moWatch(a);return a}
+function _mo(el,name,way,o){const m=_MO[name];if(!m)return _MO_NONE;const t=m["number"==typeof way?"in":way||"in"];if(!t)return _MO_NONE;const K="function"==typeof t[2]?t[2]("number"==typeof way?way:1):t[2];return _moPlay(el,K,t[0],t[1],Object.assign({key:name,fill:"out"===way?"forwards":"none"},o))}
+function _moMove(el,dx,dy){if(!dx&&!dy)return _MO_NONE;return _moPlay(el,[{transform:"translate("+(dx||0)+"px,"+(dy||0)+"px)"},{transform:"none"}],"slow","glide",{key:"move"})}
+function _moMany(){const t=document.getElementById("mtb");return!!t&&t.childElementCount>60}
+function _moList(els,name){if(_animOff()||_moMany())return;const h=innerHeight;let i=0;[...els].map((e=>[e,e.getBoundingClientRect()])).forEach((([e,r])=>{r.bottom<0||r.top>h||i>=12||_mo(e,name||"row","in",{delay:30*i++})}))}
+function _moValue(bar,a,b){return _moPlay(bar,[{transform:"scaleX("+a+")"},{transform:"scaleX("+b+")"}],"slow","soft",{key:"value"})}
+function _moRoll(el,up){return _moPlay(el,[{opacity:0,transform:"translateY("+(up?70:-70)+"%)"},{opacity:1,transform:"none"}],"slow","soft",{key:"roll"})}
+function _moSpring(el,x,y,vx,vy){if(!el||_animOff())return _MO_NONE;if(_moLv)return _moPlay(el,[{transform:"translate("+x+"px,"+y+"px)"},{transform:"none"}],"slow","glide",{key:"spring"});const m=1500,c=n=>Math.max(-m,Math.min(m,n||0)),F=[];vx=c(vx),vy=c(vy);for(let i=0;i<60;i++){for(let j=0;j<4;j++){const d=1/240;vx+=(-420*x-30*vx)*d,vy+=(-420*y-30*vy)*d,x+=vx*d,y+=vy*d}F.push({transform:"translate("+x+"px,"+y+"px)"});if(Math.abs(x)+Math.abs(y)<.3&&Math.abs(vx)+Math.abs(vy)<8)break}F.push({transform:"none"});return _moPlay(el,F,16.7*F.length,"linear",{key:"spring"})}
+/* frames are only watched while something moves, 20 at a time */
+function _moWatch(a){_moRun++;const done=()=>{_moRun=Math.max(0,_moRun-1),_moQuiet=performance.now()};a.finished.then(done,done);_moRaf||(_moLast=0,_moRaf=requestAnimationFrame(_moTick))}
+function _moTick(t){_moLast&&_moF.push(t-_moLast),_moLast=t;if(_moF.length>=20){const l=_moF.filter((x=>x>25)).length/_moF.length;_moF=[],_moSet(l>.3?_moLv+1:l<.05?_moLv-1:_moLv)}_moRaf=_moRun?requestAnimationFrame(_moTick):(_moF=[],0)}
+function _moSet(n){n=Math.max(0,Math.min(2,n));if(n===_moLv)return;_moLv=n;const r=document.documentElement;r.classList.toggle("mo-l1",1===n),r.classList.toggle("mo-l2",2===n)}
+/* after a quiet half minute with nothing moving, try one step more motion again */
+setInterval((()=>{_moLv&&!_moRun&&performance.now()-_moQuiet>3e4&&(_moQuiet=performance.now(),_moSet(_moLv-1))}),1e4);

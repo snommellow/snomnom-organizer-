@@ -1,0 +1,7 @@
+/* SHARED: motion levels, set by js/motion.js on the page root while the page keeps up or not (no setting).
+   mo-l1 = light motion: no stagger. mo-l2 = fades only. A part that moves with a CSS transition adds .mo-t,
+   so on mo-l2 only its fade and colour change, and its movement lands at once.
+   Only whole class names here: a rule on the page root must never change an inherited value (see CLAUDE.md). */
+html.mo-l1 .mo-t,html.mo-l2 .mo-t{transition-delay:0s!important}
+html.mo-l2 .mo-t{transition-property:opacity,color,background-color,border-color!important}
+html.mo-l2 .mo-a{animation:none!important}
