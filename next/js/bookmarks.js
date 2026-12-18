@@ -115,7 +115,7 @@ if(!_bkmkSaveSlotsArr(e))return
 _bkmkAutoSig=_bkmkStateSig(o)
 showInf("Slot updated.","s")
 _bkmkRender()
-btnFlash("bkmkbtn","s")}function _bkmkDeleteSlot(t){const e=_bkmkLoadSlots().filter((e=>e.id!==t))
+btnFlash("bkmkbtn","s")}function _bkmkDeleteSlot(t){if("function"==typeof _moGone&&!_bkmkDeleteSlot._go){const b=document.querySelector('#bkmk-slots .bkmk-act[data-id="'+CSS.escape(t)+'"]');_bkmkDeleteSlot._go=1;return void _moGone(b&&b.closest(".bkr"),(()=>{try{_bkmkDeleteSlot(t)}finally{_bkmkDeleteSlot._go=0}}))}const e=_bkmkLoadSlots().filter((e=>e.id!==t))
 _bkmkSaveSlotsArr(e)
 if(_bkmkActiveSlotId===t)_bkmkActiveSlotId="auto"
 showInf("Slot deleted.","i")
@@ -155,7 +155,9 @@ function _bkmkTimerLeft(t){const e=t&&t.timer;if(e&&e.paused>0)return{ms:e.pause
 function _bkmkEarned(t){if(!t||!Array.isArray(t.rwRules)||!t.rwRules.length||!Array.isArray(t.stages))return null;const a=stages,n=_rwRules,o=_rwTrigger,r=_rwCurrency,i=_rwCurIcon;let l=null;try{stages=t.stages,_rwRules=t.rwRules.map(_rwNorm),_rwTrigger=t.rwTrigger||o,_rwCurrency=t.rwCurrency||"cookies",_rwCurIcon=t.rwIcon||"";l={n:_rwCalcTotal().total,name:_rwCurName(),ico:_rwCurIco(10)}}catch(e){l=null}finally{stages=a,_rwRules=n,_rwTrigger=o,_rwCurrency=r,_rwCurIcon=i}return l}
 function _bkmkExtraChips(t){let e="";if(bkmkTimer){const a=_bkmkTimerLeft(t);a&&(e+='<span class="stchip bkc-tmr"'+(a.dl?' data-dl="'+a.dl+'"':"")+' data-bkmk-tip="'+(a.paused?"Paused, "+_timerFmtLen(a.ms)+" left":"Ends "+_tm2DateTxt(a.dl)+", "+_tm2Clock(a.dl))+'"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" data-ic=ui:clock></svg><span class="tmr-dg">'+_timerFmt(a.ms)+"</span></span>")}if(bkmkEarn){const a=_bkmkEarned(t);a&&(e+='<span class="stchip bkc-earn" data-bkmk-tip="'+a.n+" "+_escH(a.name)+' earned">'+a.ico+a.n+"</span>")}return e}
 /* the chips tick every second like the session timer, and leave the moment their deadline passes */setInterval((()=>{if(!bkmkTimer)return;document.querySelectorAll("#bkmk-slots .bkc-tmr[data-dl]").forEach((e=>{if(!e.getClientRects().length||e._gone)return;const a=+e.dataset.dl-Date.now(),n=e.querySelector(".tmr-dg");if(a<=0){e._gone=1;const t=()=>e.remove();return void(e.animate&&!_rwOff()?e.animate([{opacity:1,scale:"1"},{opacity:0,scale:".85"}],{duration:220,easing:_EZ.out}).onfinish=t:t())}n&&_tmrDigits(n,_timerFmt(a),!0)}))}),1e3);
-function _bkmkRender(){requestAnimationFrame((()=>_xEdges(document.getElementById("bkmk-slots"))));_bkmkMigrateOldSlots()
+/* entries glide when one is added or removed (shared _moKeep); the auto-save row is keyed too */
+const _bkKey=e=>{const b=e.querySelector(".bkmk-act[data-id]");return b?b.dataset.id:e.classList.contains("bkr-auto")?"auto":null}
+function _bkmkRender(){if("function"==typeof _moKeep&&!_bkmkRender._in){_bkmkRender._in=1;try{return _moKeep(document.getElementById("bkmk-slots"),".bkr",_bkKey,_bkmkRender)}finally{_bkmkRender._in=0}}requestAnimationFrame((()=>_xEdges(document.getElementById("bkmk-slots"))));_bkmkMigrateOldSlots()
 const t=document.getElementById("bkmk-slots")
 if(!t)return
 const e=typeof autoSaveEnabled!=="undefined"&&autoSaveEnabled?_bkmkToSheet()?"sheet":_bkmkActiveSlotId||"auto":null

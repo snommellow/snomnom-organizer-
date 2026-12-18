@@ -12,6 +12,8 @@
    _moList(els, name)    plays "in" on the elements on screen, up to 12 in turn; skipped when the table draws more than 60 rows
    _moValue(bar, a, b)   a bar from a to b (0 to 1, scaleX)      _moRoll(el, up)   digits roll in
    _moSpring(el, x, y, vx, vy)   lets go of a dragged element, keeping the speed of the hand
+   _moKeep(box, sel, key, change)  a list redrawn in place: entries glide, new ones come in;  _moGone(el, then)  an entry fades out, then then()
+   _layFlipSnap() / _layFlipPlay(s)  around a layout switch: toolbar buttons glide, new ones come in, the table settles
    _moMark(row, fam)     the mark tint over a table row, in its family colour (--fam-ck, --fam-sc), on the next frame; only rows on screen, 6 at most
    Phones: a panel follows the finger down from its header and closes past a third of its height or on a quick flick (_moSheet).
    Motion is off with Disable animations or the system reduce-motion preference (_animOff), always.
@@ -62,6 +64,18 @@ let _moMkQ=null;
 function _moMark(tr,fam){if(!tr||_animOff())return _MO_NONE;if(!_moMkQ){_moMkQ=new Map;requestAnimationFrame(_moMkRun)}_moMkQ.set(tr,fam||"ck");return _MO_NONE}
 function _moMkRun(){const q=_moMkQ;_moMkQ=null;if(_animOff())return;const L=[];for(const[tr,fam]of q){if(L.length>5)break;if(!tr.isConnected)continue;const r=tr.getBoundingClientRect(),w=tr.closest(".tw-inner"),c=w?w.getBoundingClientRect():r,x0=Math.max(r.left,c.left),x1=Math.min(r.right,c.right);r.height&&x1>x0&&r.bottom>0&&r.top<innerHeight&&L.push([fam,x0+scrollX,r.top+scrollY,x1-x0,r.height])}
  L.forEach((([fam,x,y,w,h])=>{const m=document.createElement("div");m.className="mo-mark",m.setAttribute("aria-hidden","true"),m.style.cssText="--mk:var(--fam-"+fam+");left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px",document.body.appendChild(m);const a=_mo(m,"mark","in",{fill:"forwards"}),z=()=>m.remove();a.none?z():a.finished.then(z,z)}))}
+/* a list redrawn in place (bookmarks, the log): entries that stay glide from where they were, new ones come in like a row.
+   Only entries on screen move; a list that was not showing (just opened) appears at once. key(el) names an entry across the redraw. */
+function _moKeep(box,sel,key,change,o){if(!box||_animOff()||!box.getClientRects().length)return change();o=o||{};const A=new Map;box.querySelectorAll(sel).forEach((e=>{const k=key(e),r=k!=null&&e.getBoundingClientRect();r&&r.height&&A.set(k,r)}));const v=change();if(!A.size)return v;const H=innerHeight;
+ [...box.querySelectorAll(sel)].map((e=>{const k=key(e),r=e.getBoundingClientRect();return[e,k!=null?A.get(k):null,r]})).forEach((([e,a,r])=>{if(!r.height||r.bottom<0||r.top>H)return;a?_moMove(e,a.left-r.left,a.top-r.top):o.noIn||_mo(e,"row","in")}));return v}
+/* an entry leaving a list fades out first, then the list is redrawn */
+function _moGone(el,then){if(!el||_animOff()||!el.getClientRects().length)return void then();const a=_mo(el,"row","out");a.none?then():a.finished.then(then,then)}
+/* layout switch: the toolbar buttons glide to their new places, new ones come in like a menu, the table's footer glides and the table settles in.
+   Measured once before and once after; rows inside the table are not touched, so it costs the same at any length. */
+const _LAY_B="#obar .tbn,#mbar .tbn";
+function _layFlipSnap(){if(_animOff())return null;const B=new Map;document.querySelectorAll(_LAY_B).forEach((b=>{const r=b.getBoundingClientRect();r.width&&B.set(b,r)}));return{B:B,t:"function"==typeof _twGlideSnap?_twGlideSnap():null}}
+function _layFlipPlay(s){if(!s||_animOff())return;const L=[];document.querySelectorAll(_LAY_B).forEach((b=>{const r=b.getBoundingClientRect();r.width&&L.push([b,s.B.get(b),r])}));
+ L.forEach((([b,o,r])=>{o?_moMove(b,o.left-r.left,o.top-r.top):_mo(b,"menu","in")}));s.t&&_twGlidePlay(s.t);const t=document.getElementById("mt");t&&_moPlay(t,[{opacity:.35},{opacity:1}],"base","out",{key:"lay"})}
 /* sheet: on a phone a panel follows the finger 1:1 from its header (not its buttons, fields or tabs). Let go past a third of its height,
    or with a quick flick down, and it carries on down and its own close button closes it (with no second motion); otherwise it glides back. */
 const _MO_SHEET_NO="button,input,select,textarea,a,label,.stabs,.hsrch,.sdrop,[data-nodrag]";
