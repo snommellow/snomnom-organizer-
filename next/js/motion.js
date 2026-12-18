@@ -12,6 +12,8 @@
    _moList(els, name)    plays "in" on the elements on screen, up to 12 in turn; skipped when the table draws more than 60 rows
    _moValue(bar, a, b)   a bar from a to b (0 to 1, scaleX)      _moRoll(el, up)   digits roll in
    _moSpring(el, x, y, vx, vy)   lets go of a dragged element, keeping the speed of the hand
+   _moMark(row, fam)     the mark tint over a table row, in its family colour (--fam-ck, --fam-sc); more than 6 at once are skipped
+   Phones: a panel follows the finger down from its header and closes past a third of its height or on a quick flick (_moSheet).
    Motion is off with Disable animations or the system reduce-motion preference (_animOff), always.
    Adaptive, with no setting: while something moves, frames are watched. When many come late the page steps down to light motion
    (no stagger, no spring), then to fades only, and steps back up once frames are steady again or after a quiet spell. _moLevel() says which. */
@@ -53,3 +55,18 @@ setInterval((()=>{_moLv&&!_moRun&&performance.now()-_moQuiet>3e4&&(_moQuiet=perf
 const _MO_PRESS=".btn,.tbn,.pt,.fchip,.hpx-b";let _moPrs=null;
 document.addEventListener("pointerdown",(e=>{const b=e.target.closest&&e.target.closest(_MO_PRESS);_moPrs=b&&!b.disabled&&!b.classList.contains("pill")?b:null}),{passive:!0,capture:!0});
 document.addEventListener("pointerup",(e=>{const b=_moPrs;_moPrs=null;b&&b.isConnected&&"win95"!==document.documentElement.dataset.theme&&_mo(b,"press","in")}),{passive:!0,capture:!0});
+
+/* mark: a layer laid over the row from outside the table (the row itself is never touched, so it is kept on the next redraw), faded by opacity */
+let _moMkN=0;
+function _moMark(tr,fam){if(!tr||!tr.isConnected||_animOff()||_moMkN>5)return _MO_NONE;_moMkN++||requestAnimationFrame((()=>{_moMkN=0}));const r=tr.getBoundingClientRect(),w=tr.closest(".tw-inner"),c=w?w.getBoundingClientRect():r,L=Math.max(r.left,c.left),R=Math.min(r.right,c.right);if(!r.height||R<=L||r.bottom<0||r.top>innerHeight)return _MO_NONE;const m=document.createElement("div");m.className="mo-mark",m.setAttribute("aria-hidden","true"),m.style.cssText="--mk:var(--fam-"+(fam||"ck")+");left:"+(L+scrollX)+"px;top:"+(r.top+scrollY)+"px;width:"+(R-L)+"px;height:"+r.height+"px",document.body.appendChild(m);const a=_mo(m,"mark","in",{fill:"forwards"}),x=()=>m.remove();a.none?x():a.finished.then(x,x);return a}
+/* sheet: on a phone a panel follows the finger 1:1 from its header (not its buttons, fields or tabs). Let go past a third of its height,
+   or with a quick flick down, and it carries on down and its own close button closes it (with no second motion); otherwise it glides back. */
+const _MO_SHEET_NO="button,input,select,textarea,a,label,.stabs,.hsrch,.sdrop,[data-nodrag]";
+document.addEventListener("pointerdown",(e=>{if("touch"!==e.pointerType||!e.isPrimary||_animOff()||!matchMedia("(max-width:600px)").matches)return;const h=e.target.closest&&e.target.closest(".pnl .hhead");if(!h||e.target.closest(_MO_SHEET_NO))return;const el=h.closest(".pnl"),x=el&&el.querySelector(".hclose");x&&_moSheet(el,x,e)}),{passive:!0});
+function _moSheet(el,x,e){const y0=e.clientY,id=e.pointerId;let y=0,on=0,vy=0,t=e.timeStamp,ly=y0;el._moSh&&(el._moSh.cancel(),el._moSh=null);
+ const mv=e=>{if(e.pointerId!==id)return;const d=e.clientY-y0;if(!on){if(Math.abs(d)<6)return;on=1}const dt=Math.max(1,e.timeStamp-t)/1e3;vy=.7*((e.clientY-ly)/dt)+.3*vy,t=e.timeStamp,ly=e.clientY;y=d>0?d:d/4;el.style.translate="0 "+y.toFixed(1)+"px"},
+ up=e=>{if(e.pointerId!==id)return;off();if(!on)return;el.style.translate="";e.timeStamp-t>90&&(vy=0);const H=el.offsetHeight+el.getBoundingClientRect().top;
+  if("pointerup"===e.type&&y>0&&(y>el.offsetHeight/3||vy>900&&y>24)){const a=_moPlay(el,[{translate:"0 "+y+"px"},{translate:"0 "+H+"px"}],"base","in",{key:"sheet",fill:"forwards"});el._moSh=a;const shut=()=>{el._moSw=1;try{x.click()}finally{el._moSw=0}el._moSh===a&&(el._moSh=null);const back=()=>{a.cancel();el.getClientRects().length&&getComputedStyle(el).display!=="none"&&_moPlay(el,[{translate:"0 "+H+"px"},{translate:"0 0"}],"slow","glide",{key:"sheet"})};requestAnimationFrame(back)};a.none?shut():a.finished.then(shut,(()=>{}))}
+  else y&&_moPlay(el,[{translate:"0 "+y+"px"},{translate:"0 0"}],"slow","glide",{key:"sheet"})},
+ off=()=>{removeEventListener("pointermove",mv),removeEventListener("pointerup",up),removeEventListener("pointercancel",up)};
+ addEventListener("pointermove",mv,{passive:!0}),addEventListener("pointerup",up),addEventListener("pointercancel",up)}

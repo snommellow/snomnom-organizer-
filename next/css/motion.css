@@ -17,3 +17,7 @@ html.mo-l2 .tcard{animation-name:moFade}
 html.mo-l2 .tcard.tout{animation-name:moFadeOut}
 /* theme change: one fade for the whole page */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--d-slow);animation-timing-function:var(--e-std)}
+
+/* the mark tint over a changed row (_moMark), and a phone panel's header, which the finger drags (_moSheet) */
+.mo-mark{position:absolute;z-index:5;pointer-events:none;border-radius:3px;opacity:0;background:color-mix(in srgb,var(--mk) 38%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--mk) 70%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--mk) 70%,transparent)}
+@media(max-width:600px){.pnl .hhead{touch-action:none}.pnl .hhead :is(.stabs,.hsrch){touch-action:pan-x}}
