@@ -5,3 +5,15 @@
 html.mo-l1 .mo-t,html.mo-l2 .mo-t{transition-delay:0s!important}
 html.mo-l2 .mo-t{transition-property:opacity,color,background-color,border-color!important}
 html.mo-l2 .mo-a{animation:none!important}
+html.mo-l2 :is(.sdrop-menu.open,.thpop.open){animation-name:moFade}
+@keyframes moFade{from{opacity:0}}
+/* SHARED: press. A button goes down at once while held (scale .94) and the shared "press" motion lets it back up (js/motion.js). */
+:root:not([data-theme=win95]) :is(.btn,.tbn,.pt,.fchip,.hpx-b):not(.pill):not(:disabled):active{scale:.94}
+html.no-anim :is(.btn,.tbn,.pt,.fchip,.hpx-b):active{scale:none}
+html.mo-l2 tr.rw-in{animation-name:moFade}
+html.mo-l2 tr.rw-out{animation-name:moFadeOut}
+@keyframes moFadeOut{to{opacity:0}}
+html.mo-l2 .tcard{animation-name:moFade}
+html.mo-l2 .tcard.tout{animation-name:moFadeOut}
+/* theme change: one fade for the whole page */
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--d-slow);animation-timing-function:var(--e-std)}
